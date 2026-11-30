@@ -61,6 +61,8 @@ def test_macro_inputs_match_alfred_vintage_at_as_of():
     mm, checked = _macro_map(), 0
     for rec, log in _points():
         macro = log[log["entity"].isin(["US", "FX"])]
+        # store-row frequency: more than one row per month means the store holds the series at daily/weekly grain
+        per_month = macro.assign(m=macro["period_end"].str[:7]).groupby(["entity", "leaf", "m"]).size().groupby(level=[0, 1]).median()
         for r in macro.itertuples():
             ser = mm.get((r.entity, r.leaf))
             v = vint[(vint["series"] == ser) & (vint["vintage_as_of"] == rec["as_of"])] if ser else pd.DataFrame()
@@ -69,10 +71,11 @@ def test_macro_inputs_match_alfred_vintage_at_as_of():
             assert getattr(r, "alfred_vintage", True), f"{rec['entity']} {rec['quarter']}: {ser} row not rebuilt from ALFRED"
             pe = pd.Timestamp(r.period_end[:10])
             d = pd.to_datetime(v["date"])
-            month = v[(d.dt.year == pe.year) & (d.dt.month == pe.month)]["value"]
-            if month.empty:  # the store has a value ALFRED did not have yet at as-of: leakage
+            daily = per_month[(r.entity, r.leaf)] > 1  # daily/weekly store rows: compare the same observation
+            sel = v[d == pe]["value"] if daily else v[(d.dt.year == pe.year) & (d.dt.month == pe.month)]["value"]
+            if sel.empty:  # the store has a value ALFRED did not have yet at as-of: leakage
                 raise AssertionError(f"{rec['entity']} {rec['quarter']}: {ser} {pe.date()} not published by {rec['as_of']}")
-            ref = month.mean()
+            ref = sel.astype(float).mean()
             # store leaves are USD per foreign unit; DEX??US / CCUS* series are quoted foreign per USD
             if r.leaf.startswith("usd_per_") and (re.fullmatch(r"DEX[A-Z]{2}US", ser) or ser.startswith("CCUS")):
                 ref = 1 / ref

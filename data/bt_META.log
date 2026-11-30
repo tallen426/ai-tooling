@@ -1,1 +1,75 @@
 == META 2024-12-31
+E1130 15:25:21.152750 101294349 slow_operation_alarm.cc:74] 
+********************************
+[Compiling module jit_scan for CPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+E1130 15:25:33.829015 101286315 slow_operation_alarm.cc:141] The operation took 2m12.682845s
+
+********************************
+[Compiling module jit_scan for CPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+META 2024-12-31 {'revenue': 47711.12890625, 'ad_revenue': 46338.8828125, 'dap': 3342.563720703125, 'other_revenue': 1367.284912109375} 848.2 removed: 0
+== META 2025-03-31
+E1130 15:37:47.911287 101307019 slow_operation_alarm.cc:74] 
+********************************
+[Compiling module jit_scan for CPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+E1130 15:38:00.387643 101301202 slow_operation_alarm.cc:141] The operation took 2m12.478657s
+
+********************************
+[Compiling module jit_scan for CPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+META 2025-03-31 {'revenue': 42076.8125, 'ad_revenue': 41040.94921875, 'dap': 3373.75830078125, 'other_revenue': 1028.03173828125} 752.6 removed: 0
+== META 2025-06-30
+E1130 15:58:30.327887 101324897 slow_operation_alarm.cc:74] 
+********************************
+[Compiling module jit_scan for CPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+E1130 15:58:53.997554 101312942 slow_operation_alarm.cc:141] The operation took 2m23.67516s
+
+********************************
+[Compiling module jit_scan for CPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+META 2025-06-30 {'revenue': 45101.61328125, 'ad_revenue': 44222.06640625, 'dap': 3445.7060546875, 'other_revenue': 879.3421630859375} 1225.3 removed: 0
+== META 2025-09-30
+E1130 16:18:00.328727 101338553 slow_operation_alarm.cc:74] 
+********************************
+[Compiling module jit_scan for CPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+E1130 16:18:29.312227 101330437 slow_operation_alarm.cc:141] The operation took 2m28.993733s
+
+********************************
+[Compiling module jit_scan for CPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+META 2025-09-30 {'revenue': 49829.0546875, 'ad_revenue': 48696.05859375, 'dap': 3512.8525390625, 'other_revenue': 1118.031005859375} 1190.9 removed: 5
+== META 2025-12-31
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/Users/thomasallen/Claude/forecast-site/fsite/backtest.py", line 230, in <module>
+    main(sys.argv[1:])
+  File "/Users/thomasallen/Claude/forecast-site/fsite/backtest.py", line 223, in main
+    rec = run_point(e, q)
+          ^^^^^^^^^^^^^^^
+  File "/Users/thomasallen/Claude/forecast-site/fsite/backtest.py", line 174, in run_point
+    spec = compile_spec(g, snap, entity, first_quarter=fq)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/thomasallen/Claude/digital-twin/twin/estimate/compile.py", line 224, in compile_spec
+    raise ValueError(f"exogenous {nid} has no data for quarters "
+ValueError: exogenous US:real_dpi has no data for quarters ['2025-12-31'] as of 2026-01-21
+   FAILED META 2025-12-31 (exit 1)
+== META 2026-03-31
+E1130 16:36:14.097155 101350843 slow_operation_alarm.cc:74] 
+********************************
+[Compiling module jit_scan for CPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+E1130 16:36:31.247325 101346360 slow_operation_alarm.cc:141] The operation took 2m17.157067s
+
+********************************
+[Compiling module jit_scan for CPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+META 2026-03-31 {'revenue': 55735.3515625, 'ad_revenue': 54568.8671875, 'dap': 3645.4853515625, 'other_revenue': 1166.815673828125} 803.8 removed: 0
+== META 2026-06-30
+META 2026-06-30 {'revenue': 62428.08203125, 'ad_revenue': 61127.8046875, 'dap': 3629.95556640625, 'other_revenue': 1286.5244140625} 614.8 removed: 0
+== META 2026-09-30
+META 2026-09-30 {'revenue': 64777.46875, 'ad_revenue': 63549.7265625, 'dap': 3605.7197265625, 'other_revenue': 1232.1767578125} 548.2 removed: 0

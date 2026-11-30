@@ -171,10 +171,19 @@ def run_point(entity: str, quarter: str, steps=15000, restarts=2, samples=1000, 
     fqs = c.get("first_quarter", {}).get(entity)  # DASH uses the estimator default grid start
     fq = dt.date.fromisoformat(str(fqs)) if fqs else None
     t0 = time.time()
-    spec = compile_spec(g, snap, entity, first_quarter=fq)
     qe = dt.date.fromisoformat(quarter)
     rec = {"entity": entity, "quarter": quarter, "as_of": str(as_of), "print_utc": str(print_utc), "graph": GRAPH,
            "label": "BACKTEST", "seed": seed, "steps": steps, "restarts": restarts}
+    try:
+        spec = compile_spec(g, snap, entity, first_quarter=fq)
+    except ValueError as err:
+        # an exogenous input the twin needs was not yet published at as-of (no assumption in the ontology):
+        # the point is recorded as NOT RUNNABLE, never patched with a guessed value
+        if "has no data for quarters" not in str(err):
+            raise
+        rec["skipped"] = f"NOT RUNNABLE at as-of: {err}"
+        rec["not_runnable"] = True
+        return rec
     if qe not in spec.quarters or qe <= spec.last_reported:
         rec["skipped"] = f"grid ends {spec.quarters[-1]}, last reported {spec.last_reported}"
         return rec

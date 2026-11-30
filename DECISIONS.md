@@ -82,3 +82,24 @@ Actuals never come from the Excel models.
 **Rule.** EPS consensus is used only from the vendor slot (BBG/FactSet), and only when its `basis` column says GAAP. Until then, EPS gets no consensus baseline, no consensus skill score and no direction test. Seasonal-naive and ETS still apply.
 
 **Disclosure.** This rule was adopted after the first scoring run. It removes one direction *hit* from the headline record (ABNB EPS) and one from the appendix (PINS EPS), so it does not flatter the record.
+
+## R8. Flagship walk-forward backtest protocol (fixed 2026-11-30, before any backtest run)
+**Scope.** META, GOOGL and DASH, the last 8 reported quarters (Q4 24 → Q3 26). Each point is labelled BACKTEST and never mixed with the live record.
+
+**As-of date.** As-of = the print date (US/Eastern) − 7 days. This is the same date as the ALFRED vintages and close to the live freezes' typical lead.
+
+**Model.** The current approved twin graph (`g-7d71da5b6bc7`), using the twin's own estimator unmodified: SVI, 15,000 steps, 2 restarts, 1,000 posterior samples, fixed seed. All outputs depend on it.
+- **Hindsight caveat:** the structure and the ontology priors were designed in Oct–Nov 2026, so this tests the estimator plus point-in-time data, not whether the model could have been built in 2024.
+- A hindsight register lists the ontology objects that cite facts dated after each as-of date.
+
+**Point-in-time guard.** The store's `known_at` is not trusted for reported or derived company data.
+- A reported or derived row counts as known only once EDGAR shows its quarter had printed: effective known_at = max(stored known_at, print_utc for that quarter).
+- Rows that fail this are removed before the estimator sees them, and are counted.
+- The trigger was 37 DASH rows (plus a few for AAPL, RDDT, PINS, NFLX and ADMKT) stamped with the previous quarter's release date. These were written to the store on 2026-11-06, after the live DASH freeze, so the live record is unaffected.
+
+**Leakage tests** fail the run if any consumed input is dated after the as-of date:
+- every consumed row's effective known_at ≤ as-of;
+- macro rows must equal the ALFRED vintage as of that date where one exists;
+- consensus snapshots and guidance must be dated before the as-of date.
+
+**Scoring.** With the Phase 2 engine, using posterior samples for CRPS and PIT (exact, not the two-piece approximation).

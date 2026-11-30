@@ -1,0 +1,25 @@
+== GOOGL 2024-12-31
+GOOGL 2024-12-31 {'revenue': 100352.9765625, 'search_revenue': 49841.6875, 'youtube_revenue': 11487.59375, 'cloud_revenue': 17120.66015625, 'capex': 15534.583984375} 721.7 removed: 0
+== GOOGL 2025-03-31
+GOOGL 2025-03-31 {'revenue': 93122.953125, 'search_revenue': 51411.046875, 'youtube_revenue': 8677.630859375, 'cloud_revenue': 16729.1015625, 'capex': 17252.091796875} 584.3 removed: 0
+== GOOGL 2025-06-30
+E1130 15:44:44.199858 101312448 slow_operation_alarm.cc:74] 
+********************************
+[Compiling module jit_scan for CPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+E1130 15:44:47.962461 101308905 slow_operation_alarm.cc:141] The operation took 2m3.770985s
+
+********************************
+[Compiling module jit_scan for CPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+GOOGL 2025-06-30 {'revenue': 96433.015625, 'search_revenue': 48325.3828125, 'youtube_revenue': 10004.80859375, 'cloud_revenue': 18324.814453125, 'capex': 20120.82421875} 717.2 removed: 2
+== GOOGL 2025-09-30
+GOOGL 2025-09-30 {'revenue': 98945.734375, 'search_revenue': 60423.3671875, 'youtube_revenue': 9482.490234375, 'cloud_revenue': 12531.6025390625, 'capex': 25618.515625} 859.9 removed: 5
+== GOOGL 2025-12-31
+GOOGL 2025-12-31 {'revenue': 115269.8671875, 'search_revenue': 57801.5390625, 'youtube_revenue': 9845.01171875, 'cloud_revenue': 20372.123046875, 'capex': 25484.333984375} 1051.2 removed: 2
+== GOOGL 2026-03-31
+GOOGL 2026-03-31 {'revenue': 108789.1953125, 'search_revenue': 63399.3828125, 'youtube_revenue': 2722.283203125, 'cloud_revenue': 22938.296875, 'capex': 31937.4296875} 672.6 removed: 0
+== GOOGL 2026-06-30
+GOOGL 2026-06-30 {'revenue': 117673.4609375, 'search_revenue': 42335.828125, 'youtube_revenue': 13351.078125, 'cloud_revenue': 34955.3984375, 'capex': 41070.77734375} 512.8 removed: 1
+== GOOGL 2026-09-30
+GOOGL 2026-09-30 {'revenue': 126345.6875, 'search_revenue': 56703.2734375, 'youtube_revenue': 8966.77734375, 'cloud_revenue': 34589.91015625, 'capex': 53602.75} 482.5 removed: 0

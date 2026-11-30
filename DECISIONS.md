@@ -114,3 +114,12 @@ Actuals never come from the Excel models.
 - Two further guard rules were added before the first run completed:
   - release-disclosed sources (META legal charges) get the print-time clamp even when tagged "soft";
   - for not-yet-released quarters, the ontology's stated assumption is used: zero legal charges, per META `ai_spend.yaml`.
+
+## R9. Backtest harness bug: observation-noise floor omitted (found 2026-11-30, after the Phase 3 v2 results were seen)
+**What was wrong.** The twin's own estimate command (`twin/__main__.py cmd_estimate`) and its own backtests apply `apply_obs_floor(spec, obs_sd_floor[entity])` from `config.yaml` before fitting: GOOGL 1%, META 1%, DASH 0.5%. `fsite/backtest.py` called `compile_spec` and `run` directly and skipped that step, so the v1 and v2 backtests ran a different likelihood from the live twin. Without the floor, reported figures carry rounding-level sd (~1e-5 of the level) and soft identities carry sd of a few $mm. The fit is a needle-thin ridge that SVI does not settle on: GOOGL and META restart losses were in the millions and differed by up to 1.2m between restarts, and GOOGL segment forecasts swung by $20bn a quarter. R8 promised "the twin's own estimator unmodified", so v1 and v2 breached the protocol.
+
+**How it was found, disclosed because it matters.** The bug was found only because the v2 GOOGL segment results were bad and you asked for the GOOGL model to be fixed. Bugs found by looking at bad results are a selection effect: a bug that had flattered the results might not have been looked for. To limit this:
+- **No model change.** The twin's graph, priors, the R8 fit settings (SVI, 15,000 steps, 2 restarts, seed 0) and the R8a guard are unchanged. Only the missing step is added, with the floor values the twin's config already holds.
+- **All three flagships are re-run**, not only GOOGL. The fix applies to every point, whichever way it moves the results.
+- **v2 is kept and published next to v3**: outputs in `data/backtests/_superseded_v2/`, scores in `data/scores/_superseded_v2/`. The site shows both and says why v3 replaced v2.
+- **GOOGL's 1% floor** sits in the twin's *uncommitted* working `config.yaml`, labelled "G001: same floor as META until the fit is tested". META's (committed 2026-10-14) and DASH's (2026-10-15) predate the live freezes. Whether GOOGL's was in place for the live 10-19 freeze can't be shown from git.

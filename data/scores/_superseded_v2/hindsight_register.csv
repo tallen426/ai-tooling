@@ -1,0 +1,92 @@
+entity,file,object,latest_date_cited,n_dates_after_first_as_of,excerpt
+DASH,instacart_deal.yaml,dash.r.instacart,2028-06-30,1,Planned: Instacart consolidated from the closing date (company: end-2027 or 1H28). Probability = clean + mid-2028 + remedied scenarios. Not realised; no estimate reads it.
+DASH,instacart_sim.yaml,dash.j.sim_p_extend,2027-10-28,2,Outside date 28 Oct 2027 plus four 3-month extensions (8-K).
+DASH,instacart_deal.yaml,dash.j.deal_dash_ebitda_fy27,2026-12-31,2,"FY26 ~$3.77bn (twin, incl. Q4 26 nowcast) +30%."
+DASH,advertising.yaml,dash.j.ads_dash_load_2026,2026-10-29,1,Twin revenue.ads FY26 ~$1.82bn on $134.6bn GOV = 1.35% (p10-p90 ~1.0-1.95%); research derives $1.9-2.6bn incl. Deliveroo (1.4-1.9%). No dollar disclosure since '$1bn+' (2024).
+DASH,advertising.yaml,dash.j.ads_dash_load_2030,2026-10-29,2,Uber Delivery passed 2% of bookings (Q4 25) and grows >50%; Delivery Hero 3.0% (target >4%); Grab 1.7%; Instacart 3.1%; management cites a 'much lower ad load' than peers.
+DASH,advertising.yaml,dash.j.ads_dash_gov_growth_2027,2026-10-29,1,FY26 ~+30% incl. Deliveroo; organic high-teens.
+DASH,advertising.yaml,dash.j.ads_dash_gov_growth_2030,2026-10-29,1,Linear fade from FY27.
+DASH,advertising.yaml,dash.j.ads_cart_load_2030,2026-10-29,2,"3.0% FY26 (Q3 26 3.1%, ads +23% vs GTV +15%); 5% target mentioned in 2024; retailer revenue share and Carrot Ads payouts squeeze."
+DASH,advertising.yaml,dash.j.ads_uber_load_2030,2026-10-29,1,"~1.9-2.0% in 2026 (derived from run-rate and 10-Q MD&A increments), +50% growth."
+DASH,advertising.yaml,dash.j.ads_uber_gb_growth,2026-10-29,2,+26% Q2 26 incl. acquisitions; organic high-teens fading.
+DASH,advertising.yaml,dash.j.ads_carrot_uber_loss,2026-10-29,1,Carrot Ads powers Uber Eats sponsored grocery items; Uber unlikely to route ads through a DoorDash subsidiary.
+DASH,advertising.yaml,dash.j.ads_leak_pass_through,2026-10-29,1,Retailers that move volume take their shelf; CPG budgets partly follow volume.
+DASH,advertising.yaml,dash.j.ads_margin,2026-10-29,1,BCG onsite retail media 70-90%; offsite lower; DoorDash's mix includes Symbiosys offsite.
+DASH,instacart_deal.yaml,dash.j.deal_p_clean_2027,2026-10-29,1,"Early clearance is unusual for a deal that raises third-party grocery HHI by ~1,900 (X002 shares)."
+DASH,instacart_deal.yaml,dash.j.deal_p_mid_2028,2026-10-29,1,Second request is the base case; matches the company's 1H28 guide.
+DASH,instacart_deal.yaml,dash.j.deal_p_remedied,2026-10-29,1,Remedy obligations run up to a Regulatory MAE cap; the grocery technology platform is excluded from divestiture.
+DASH,instacart_deal.yaml,dash.j.deal_p_blocked,2026-10-29,1,Market-implied clearance ~73% (27 Oct simulations); 2021 talks failed partly on antitrust; $1.25bn reverse fee (7.4%).
+DASH,instacart_deal.yaml,dash.j.deal_p_other_break,2026-10-29,1,No go-shop; 19% of the vote committed; Uber walked away.
+DASH,instacart_deal.yaml,dash.j.deal_net_synergies,2026-10-29,1,Company floor $500mm+ net; ramp -20% / 60% / 100% of run-rate in years 1-3 (company: >100% reinvested in year one).
+DASH,instacart_deal.yaml,dash.j.deal_cost_of_debt,2026-10-29,1,Investment-grade new issue (company target).
+DASH,instacart_deal.yaml,dash.j.deal_dash_net_cash_close,2026-10-29,2,"~$4.0bn net cash at Q3 26 (incl. LT investments, less converts) + 2027 FCF less buybacks; keeps a $2.5bn floor."
+DASH,instacart_deal.yaml,dash.j.deal_cart_sbc,2026-10-29,1,Instacart SBC run-rate; unvested RSUs roll into DASH RSUs.
+DASH,instacart_deal.yaml,dash.j.deal_dash_ebitda_fy28,2026-10-29,1,+22%.
+DASH,instacart_deal.yaml,dash.j.deal_dash_ebitda_fy29,2026-10-29,1,+18%.
+DASH,instacart_deal.yaml,dash.j.deal_cart_ebitda_fy27,2026-10-29,1,FY26 ~$1.3bn +14% (CART twin C010 base $1.56bn).
+DASH,instacart_deal.yaml,dash.j.deal_cart_ebitda_fy28,2026-10-29,1,+12%.
+DASH,instacart_deal.yaml,dash.j.deal_cart_ebitda_fy29,2026-10-29,1,+11%.
+DASH,instacart_sim.yaml,dash.j.sim_p_second_request,2026-10-29,1,"47% of >$10bn HSR deals get one; HHI increase ~2,100-3,000 in third-party grocery delivery."
+DASH,instacart_sim.yaml,dash.j.sim_p_unconditional,2026-10-29,1,Dirichlet(20 x 0.20/0.40/0.40) with consent and challenge.
+DASH,instacart_sim.yaml,dash.j.sim_p_consent,2026-10-29,1,DAMITT 2025: 50% of significant investigations ended in consent.
+DASH,instacart_sim.yaml,dash.j.sim_p_challenge,2026-10-29,1,"DAMITT 2025: 31% complaint; set higher for a ~2,100-3,000 HHI increase, so the prior's P(close) (~75%) is near P015's 70%."
+DASH,instacart_sim.yaml,dash.j.sim_review_months,2026-10-29,1,DAMITT significant investigations average 12.3 months (2025); lognormal sd 0.25.
+DASH,instacart_sim.yaml,dash.j.sim_trial_months,2026-10-29,1,DAMITT: litigation adds ~6.8 months.
+DASH,instacart_sim.yaml,dash.j.sim_p_agency_win,2026-10-29,1,DAMITT 50-62%.
+DASH,instacart_sim.yaml,dash.j.sim_p_settle,2026-10-29,1,Judgment.
+DASH,instacart_sim.yaml,dash.j.sim_p_abandon,2026-10-29,1,DAMITT 6% (2025).
+DASH,instacart_sim.yaml,dash.j.sim_arb_p_close,2026-10-29,1,CART $58.35 vs $65 cash on 29 Oct.
+DASH,instacart_sim.yaml,dash.j.sim_remedy_synergy_mult,2026-10-29,1,"Consent U(0.55,0.95); settled challenge U(0.35,0.80); behavioural commitments stop price increases."
+DASH,instacart_sim.yaml,dash.j.sim_online_share_2030,2026-10-29,1,BMC 20.9% in 3Q26; NIQ growth rates imply ~24.5% by 2028; McKinsey mid-20s by 2030.
+DASH,instacart_sim.yaml,dash.j.sim_delivery_share_2030,2026-10-29,1,"~48% in 2026 (BMC, derived), 37% in 2022; delivery +30% vs pickup +5%."
+DASH,instacart_sim.yaml,dash.j.sim_first_party_pull,2026-10-29,1,"Walmart store-fulfilled delivery +43%; Amazon same-day perishables in 2,300+ cities."
+DASH,instacart_sim.yaml,dash.j.sim_cart_share_drift,2026-10-29,1,eMarketer 73% (2023) to 58-68% (2025); Consumer Edge 26% to 18% of delivery-app spend.
+DASH,instacart_sim.yaml,dash.j.sim_cart_margin_drift,2026-10-29,1,3.1% in 2026.
+DASH,instacart_sim.yaml,dash.j.sim_capture_corp,2026-10-29,1,Plus O&S 280 at 10-35%.
+DASH,instacart_sim.yaml,dash.j.sim_capture_sm,2026-10-29,1,"Same households, brand and performance spend."
+DASH,instacart_sim.yaml,dash.j.sim_exec_cost,2026-10-29,1,~60% of deals hit cost targets (McKinsey).
+DASH,instacart_sim.yaml,dash.j.sim_exec_revenue,2026-10-29,1,~70% of deals miss revenue targets.
+DASH,instacart_sim.yaml,dash.j.sim_membership_bundle_cost,2026-10-29,1,Company: about $100mm of member savings.
+DASH,instacart_sim.yaml,dash.j.sim_retailer_leakage,2026-10-29,1,Diffuse Beta(mean 3%) plus 20% chance a top-3 retailer (42% of GTV together) moves 4-17%; 20-50% recaptured through DoorDash.
+DASH,instacart_sim.yaml,dash.j.sim_pricing_change,2026-10-29,1,Zero under behavioural remedies; volume elasticity 0.8-2.0 on the all-in price.
+DASH,instacart_sim.yaml,dash.j.sim_dash_multiple,2026-10-29,1,~15x FY27 today.
+DASH,instacart_sim.yaml,dash.j.sim_cart_multiple_ratio,2026-10-29,1,Unaffected CART ~8x FY27 vs DASH ~15x (0.53).
+DASH,instacart_sim.yaml,dash.j.sim_integration_cost,2026-10-29,1,BCG ~1x.
+DASH,instacart_sim.yaml,dash.j.sim_distraction,2026-10-29,1,Judgment.
+DASH,aov_tree.yaml,revenue.deliveroo,2025-12-31,1,Revenue attributable to Deliveroo (from Q4 25).
+DASH,aov_tree.yaml,members.period_end,2025-12-31,1,Membership programs members at period end (DashPass; + Wolt+ from 2022; + Deliveroo Plus from Q4 25). Disclosed annually.
+DASH,aov_tree.yaml,dash.r.deliveroo,2025-12-31,2,"Deliveroo consolidated from October 2, 2025; membership count adds Deliveroo Plus from Q4 25."
+DASH,aov_tree.yaml,nv.user_penetration,2025-12-01,1,Share of December monthly users ordering from a non-restaurant category (reported; US-only from Dec 2025).
+DASH,aov_tree.yaml,orders.intl.deliveroo,2025-10-02,2,"Deliveroo marketplace orders, consolidated from 2025-10-02."
+DASH,aov_tree.yaml,nrm.intl.deliveroo,2025-10-02,1,
+DASH,aov_tree.yaml,aov_local.intl.deliveroo,2025-10-02,1,
+DASH,aov_tree.yaml,dash.i.revenue_deliveroo,2025-10-02,1,
+DASH,consumers.yaml,mau.deliveroo,2025-10-02,2,Deliveroo monthly active consumers counted in DoorDash MAU from the close (2025-10-02).
+GOOGL,closure.yaml,pref_issuance,2029-05-01,1,"Proceeds from mandatory convertible preferred (6.25%, May 2029)."
+GOOGL,search_engine.yaml,googl.r.search_engine,2026-10-29,1,"[judgment, G006] Structural Search engine: commercial queries net of chatbot substitution and agents, monetised by surface (classic, AI Overviews, AI Mode, Gemini app), with advertiser budgets that follow value and relat"
+GOOGL,closure.yaml,interest_expense,2026-06-30,2,"Interest expense, after capitalised interest ($363mm capitalised in Q2 26). Q2 26 $1,278mm vs $263mm a year earlier: $51.8bn of debt issued in 2026."
+GOOGL,closure.yaml,eq_gain_total,2026-06-30,2,"Gain (loss) on equity securities, net: marketable ($21.4bn Q2 26) plus non-marketable ($77.4bn Q2 26, measurement-alternative upward adjustments). Not a forecastable driver."
+GOOGL,closure.yaml,tax_rate,2026-06-30,1,Effective tax rate (Q2 26 19.1% vs 16.9% a year ago). The $99bn equity gain carried $21.9bn of tax; FDII benefit has shrunk to 2.5pts (FY25).
+GOOGL,closure.yaml,debt_lt,2026-06-30,1,"Long-term debt, non-current (period end). $98.2bn at Q2 26 (face $101.1bn)."
+GOOGL,costs.yaml,tac_rate,2026-06-30,2,"TAC as a share of advertising revenue (Search + YouTube + Network). 21.5% in Q1 23, 20.6% in Q2 25, 19.8% in Q2 26."
+GOOGL,costs.yaml,cor_other,2026-06-30,1,"Other cost of revenues: data-center operations, depreciation, YouTube content, TPU-system inventory cost (new Q2 26), energy."
+GOOGL,costs.yaml,gna,2026-06-30,1,General and administrative (includes fines and settlements; Q2 26 included about $1.5bn).
+GOOGL,costs.yaml,dep_amort,2026-06-30,1,"Depreciation of property and equipment (cash-flow statement). Quarterly only from Q1 24: 3.4bn, then 7.1bn in Q2 26 (+42% yoy)."
+GOOGL,costs.yaml,ppe_net,2026-06-30,1,"Property and equipment, net, period end ($321.2bn at Q2 26 incl. $122.8bn not yet in service)."
+GOOGL,costs.yaml,oi.cloud,2026-06-30,2,Google Cloud segment operating income (margin 17.8% Q1 25 -> 35.6% Q2 26).
+GOOGL,costs.yaml,googl.i.tac,2026-06-30,1,"TAC is paid on Search, YouTube and Network revenue; rate 19.8% in Q2 26."
+GOOGL,costs.yaml,googl.i.oi_services,2026-06-30,1,"Segment operating income plus Alphabet-level activities sums to consolidated operating income (Q2 26: 39,544 + 8,814 - 1,799 - 5,789 = 40,770)."
+GOOGL,costs.yaml,googl.v.dep_capex,2026-06-30,2,"[judgment] Priors centred by reasoning, not fitted. Server life is 6 years since Jan 2023, so 1/(4k) with the META convention (NBV basis, half-year additions) implies about 4 years effective; the 60% servers share is man"
+GOOGL,closure.yaml,eq_issuance,2026-06-01,1,Proceeds from common-stock issuance (June 2026 raise).
+GOOGL,closure.yaml,acquisitions,2026-03-31,1,"Cash paid for acquisitions, net ($33.6bn Q1 26)."
+META,ai_spend.yaml,legal_disclosed,2026-10-21,3,Legal charges Meta discloses separately in the release (Q2 26 $2.4bn; Q3 26 $9.89bn state AG youth settlement). Zero otherwise. Future quarters are an ASSUMPTION (0) unless a scenario sets them; the $25bn New Mexico pena
+META,behaviour.yaml,meta.r.capex_cash,2026-10-19,3,"[judgment, M010] Re-anchored on the capex evidence of 19 Oct 2026: (1) hindcast of the intensity target at four cutoffs prefers iota 0.64-0.70 over 0.58 (signed capex error at 5-6 quarters -12% -> -6% / -2%, at 7-12 quar"
+META,ad_chain.yaml,meta.i.revenue_total,2026-06-30,1,"Revenue by user geography: advertising + other revenue (other includes Reality Labs). Ties exactly to reported revenue (Q2 26: 59,363 + 1,438 = 60,801)."
+META,ai_spend.yaml,gna,2026-06-30,1,General and administrative expense (includes legal settlements and accruals; Q2 26 included $2.4bn of legal charges).
+META,ai_spend.yaml,ppe_net,2026-06-30,1,"Property and equipment, net, at quarter end (servers and network 119.7bn gross, buildings 61.0bn, construction in progress 80.3bn at 30 Jun 26)."
+META,behaviour.yaml,meta.r.capex_fin_lease,2026-06-30,1,"[judgment] Finance-lease principal ~1.7% of revenue (Q2 26: 962 / 60,801)."
+META,behaviour.yaml,meta.r.buybacks_fcf,2026-06-30,1,"[judgment] Repurchases are ~55% of trailing-4-quarter free cash flow when positive (2024: 30bn on 52bn FCF), smoothed; none while FCF is negative (Q1-Q2 26); scaled down linearly to zero as net debt approaches nd_limit ("
+META,closure.yaml,tax_rate_u,2026-03-31,1,Underlying effective tax rate on pre-tax income (disclosed one-offs removed). Q1 26 release guides 13-16% for the rest of 2026.
+META,closure.yaml,net_income_u,2026-03-31,2,"Net income excluding the disclosed tax one-offs (Q3 25 +15.93bn charge, Q1 26 -8.03bn benefit)."
+META,closure.yaml,buybacks,2025-12-31,1,Cash paid for repurchases of Class A stock (zero since Q4 25). A random walk here; the buyback rule is milestone 2.
+META,dep_link.yaml,meta.v.dep_capex,2025-03-31,1,"Offline fit (lag 6 best of 4/6/8): D&A within 3% since Q1 25. 1/(4k) implies server life ~2.9y pre-2025, ~3.3y post (blended with partial-year convention), buildings ~8y."

@@ -174,8 +174,13 @@ def run_point(entity: str, quarter: str, steps=15000, restarts=2, samples=1000, 
     qe = dt.date.fromisoformat(quarter)
     rec = {"entity": entity, "quarter": quarter, "as_of": str(as_of), "print_utc": str(print_utc), "graph": GRAPH,
            "label": "BACKTEST", "seed": seed, "steps": steps, "restarts": restarts}
+    floor = float((c.get("obs_sd_floor") or {}).get(entity) or 0)  # R9: the twin's own estimate applies this floor
+    rec["obs_sd_floor"] = floor
     try:
         spec = compile_spec(g, snap, entity, first_quarter=fq)
+        if floor:
+            from twin.estimate.compile import apply_obs_floor
+            apply_obs_floor(spec, floor)
     except ValueError as err:
         # an exogenous input the twin needs was not yet published at as-of (no assumption in the ontology):
         # the point is recorded as NOT RUNNABLE, never patched with a guessed value

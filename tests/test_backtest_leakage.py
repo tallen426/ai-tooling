@@ -58,29 +58,37 @@ def _macro_map():
 
 def test_macro_inputs_match_alfred_vintage_at_as_of():
     vint = pd.read_parquet(ROOT / "data/warehouse/macro_vintages.parquet")
+    vint["date"] = pd.to_datetime(vint["date"])
+    vint["value"] = vint["value"].astype(float)
+    vint["m"] = vint["date"].dt.to_period("M")
     mm, checked = _macro_map(), 0
     for rec, log in _points():
-        macro = log[log["entity"].isin(["US", "FX"])]
-        # store-row frequency: more than one row per month means the store holds the series at daily/weekly grain
-        per_month = macro.assign(m=macro["period_end"].str[:7]).groupby(["entity", "leaf", "m"]).size().groupby(level=[0, 1]).median()
-        for r in macro.itertuples():
-            ser = mm.get((r.entity, r.leaf))
-            v = vint[(vint["series"] == ser) & (vint["vintage_as_of"] == rec["as_of"])] if ser else pd.DataFrame()
-            if v.empty:
-                continue
-            assert getattr(r, "alfred_vintage", True), f"{rec['entity']} {rec['quarter']}: {ser} row not rebuilt from ALFRED"
-            pe = pd.Timestamp(r.period_end[:10])
-            d = pd.to_datetime(v["date"])
-            daily = per_month[(r.entity, r.leaf)] > 1  # daily/weekly store rows: compare the same observation
-            sel = v[d == pe]["value"] if daily else v[(d.dt.year == pe.year) & (d.dt.month == pe.month)]["value"]
-            if sel.empty:  # the store has a value ALFRED did not have yet at as-of: leakage
-                raise AssertionError(f"{rec['entity']} {rec['quarter']}: {ser} {pe.date()} not published by {rec['as_of']}")
-            ref = sel.astype(float).mean()
-            # store leaves are USD per foreign unit; DEX??US / CCUS* series are quoted foreign per USD
-            if r.leaf.startswith("usd_per_") and (re.fullmatch(r"DEX[A-Z]{2}US", ser) or ser.startswith("CCUS")):
-                ref = 1 / ref
-            assert abs(r.value / ref - 1) < 0.005, f"{rec['entity']} {rec['quarter']}: {ser} {pe.date()} store {r.value} vs ALFRED {ref}"
-            checked += 1
+        macro = log[log["entity"].isin(["US", "FX"])].copy()
+        macro["series"] = [mm.get((e, l)) for e, l in zip(macro["entity"], macro["leaf"])]
+        v = vint[vint["vintage_as_of"] == rec["as_of"]]
+        macro = macro[macro["series"].isin(set(v["series"]))]
+        if macro.empty:
+            continue
+        bad = macro[~macro["alfred_vintage"].fillna(False).astype(bool)]
+        assert bad.empty, f"{rec['entity']} {rec['quarter']}: {len(bad)} macro rows not rebuilt from ALFRED, e.g. {bad.iloc[0].to_dict()}"
+        macro["pe"] = pd.to_datetime(macro["period_end"].str[:10])
+        macro["m"] = macro["pe"].dt.to_period("M")
+        # store-row grain: more than one row per month means daily/weekly rows, compared with the same ALFRED observation
+        grain = macro.groupby(["entity", "leaf", "m"]).size().groupby(level=[0, 1]).median().rename("per_month").reset_index()
+        macro = macro.merge(grain, on=["entity", "leaf"])
+        fine, coarse = macro[macro["per_month"] > 1], macro[macro["per_month"] <= 1]
+        a = fine.merge(v[["series", "date", "value"]].rename(columns={"date": "pe", "value": "ref"}), on=["series", "pe"], how="left")
+        mon = v.groupby(["series", "m"])["value"].mean().rename("ref").reset_index()
+        b = coarse.merge(mon, on=["series", "m"], how="left")
+        both = pd.concat([a, b], ignore_index=True)
+        unpub = both[both["ref"].isna()]  # the store has a value ALFRED did not have yet at as-of: leakage
+        assert unpub.empty, f"{rec['entity']} {rec['quarter']}: {len(unpub)} macro rows not published by {rec['as_of']}, e.g. {unpub.iloc[0][['series', 'pe']].tolist()}"
+        # store leaves are USD per foreign unit; DEX??US / CCUS* series are quoted foreign per USD
+        inv = both["leaf"].str.startswith("usd_per_") & (both["series"].str.fullmatch(r"DEX[A-Z]{2}US") | both["series"].str.startswith("CCUS"))
+        ref = both["ref"].where(~inv, 1 / both["ref"])
+        off = both[(both["value"] / ref - 1).abs() >= 0.005]
+        assert off.empty, f"{rec['entity']} {rec['quarter']}: {len(off)} macro rows differ from ALFRED, e.g. {off.iloc[0][['series', 'pe', 'value']].tolist()}"
+        checked += len(both)
     print("macro rows checked against ALFRED:", checked)
 
 

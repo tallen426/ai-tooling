@@ -12,7 +12,7 @@ def test_every_raw_file_has_a_manifest_row_and_matching_hash():
         rows[r["path"]] = r  # the latest row for a path wins (a refresh appends a new row)
     missing, changed = [], []
     for p in RAW.rglob("*"):
-        if not p.is_file():
+        if not p.is_file() or p.name == ".DS_Store" or p.name.endswith(".part"):
             continue
         rel = str(p.relative_to(ROOT))
         r = rows.get(rel)

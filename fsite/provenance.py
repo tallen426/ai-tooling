@@ -24,7 +24,7 @@ MANIFEST = ROOT / "data" / "manifest.jsonl"
 # the default is a generic research identifier.
 USER_AGENT = os.environ.get("SEC_USER_AGENT", "forecast-site research-bot research@example.org")
 _last_call: dict[str, float] = {}
-MIN_INTERVAL = {"sec.gov": 0.12, "default": 0.5}  # SEC fair access: <=10 req/s
+MIN_INTERVAL = {"sec.gov": 0.12, "archive.org": 2.0, "default": 0.5}  # SEC fair access: <=10 req/s
 
 
 @dataclass
@@ -44,7 +44,7 @@ def _now() -> str:
 
 
 def _throttle(url: str) -> None:
-    host = "sec.gov" if "sec.gov" in url else "default"
+    host = "sec.gov" if "sec.gov" in url else "archive.org" if "archive.org" in url else "default"
     wait = MIN_INTERVAL[host] - (time.time() - _last_call.get(host, 0))
     if wait > 0:
         time.sleep(wait)
@@ -52,28 +52,41 @@ def _throttle(url: str) -> None:
 
 
 def fetch(url: str, *, source: str, as_of: str, relpath: str, note: str = "", refresh: bool = False,
-          headers: dict | None = None) -> Path:
+          headers: dict | None = None, json_body: dict | None = None) -> Path:
     """Download `url` to data/raw/<relpath> and record it. If the file exists and refresh is False,
     the existing bytes are reused and no new manifest row is written."""
     dest = RAW / relpath
     if dest.exists() and not refresh:
         return dest
+    if os.environ.get("FSITE_OFFLINE"):
+        raise FileNotFoundError(f"offline rebuild: {relpath} not in data/raw (re-run online to fetch {url})")
     _throttle(url)
     h = {"User-Agent": USER_AGENT, "Accept-Encoding": "gzip, deflate"}
     h.update(headers or {})
-    for attempt in range(4):
-        r = requests.get(url, headers=h, timeout=60)
-        if r.status_code in (429, 503):
-            time.sleep(2 ** attempt)
+    r = None
+    for attempt in range(6):
+        try:
+            r = (requests.post(url, headers=h, json=json_body, timeout=90) if json_body is not None
+                 else requests.get(url, headers=h, timeout=90))
+        except (requests.ConnectionError, requests.Timeout):
+            time.sleep(min(120, 5 * 2 ** attempt))
+            continue
+        if r.status_code in (429, 503, 502, 504):
+            time.sleep(min(120, 5 * 2 ** attempt))
             continue
         r.raise_for_status()
         break
+    if r is None or r.status_code != 200:
+        raise requests.ConnectionError(f"giving up on {url}")
     body = r.content
     dest.parent.mkdir(parents=True, exist_ok=True)
-    dest.write_bytes(body)
+    tmp = dest.with_name(dest.name + ".part")
+    tmp.write_bytes(body)
+    # manifest row first, then the atomic rename: a raw file never exists without its provenance row
     record(ManifestRow(source=source, url=url, retrieved_utc=_now(), as_of=as_of,
                        sha256=hashlib.sha256(body).hexdigest(), path=str(dest.relative_to(ROOT)),
-                       bytes=len(body), note=note))
+                       bytes=len(body), note=(note + (" POST " + json.dumps(json_body, sort_keys=True) if json_body else "")).strip()))
+    os.replace(tmp, dest)
     return dest
 
 

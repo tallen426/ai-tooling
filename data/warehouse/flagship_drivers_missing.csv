@@ -1,0 +1,3 @@
+ticker,driver,status,reason
+DASH,app_downloads_mau_panel,MISSING,no free point-in-time source (Sensor Tower/data.ai are vendor data)
+META,app_usage_panel,MISSING,no free point-in-time source

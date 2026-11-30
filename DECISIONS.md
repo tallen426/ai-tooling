@@ -70,3 +70,8 @@ Actuals never come from the Excel models.
   - META: DAP × ad revenue per DAP + other revenue;
   - GOOGL: Search + YouTube + Cloud + rest.
 - Misses (actual outside p10–p90) are flagged, not selected.
+
+## R6. BABA excluded from scoring (2026-11-30, at Thomas's direction, before any actual was computed)
+- BABA is out of every Phase 2/3 scoring table, headline and appendix alike. Its ledger rows stay in `phase0/` for the record.
+- The headline live record is therefore META, DASH and ABNB (Sept-2026 quarter, git evidence).
+- The exclusion and its date are disclosed on the methodology page. A reader can then see it was made before results were known.

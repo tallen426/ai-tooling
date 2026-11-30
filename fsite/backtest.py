@@ -55,6 +55,27 @@ RELEASE_DISCLOSED = {"evidence_meta_legal"}
 ONTOLOGY_ASSUMPTION = {("META", "legal_disclosed", "evidence_meta_legal"): 0.0}
 
 
+def _macro_map() -> dict:
+    import re as _re
+    m = {}
+    for y in (TWIN / "ontology" / "macro").glob("*.yaml"):
+        for ent, leaf, ser in _re.findall(r"entity: (\w+), leaf: ([\w.]+), series: (\w+)", y.read_text()):
+            m[(ent, leaf)] = ser
+    return m
+
+
+MACRO = _macro_map()
+VINT = None
+
+
+def _alfred(series: str, as_of: str) -> pd.DataFrame | None:
+    global VINT
+    if VINT is None:
+        VINT = pd.read_parquet(WH / "macro_vintages.parquet")
+    v = VINT[(VINT["series"] == series) & (VINT["vintage_as_of"] == as_of)]
+    return v if len(v) else None
+
+
 class GuardedSnapshot:
     """Wraps twin.store.Snapshot: applies the EDGAR print-time clamp and logs every row returned."""
 
@@ -83,8 +104,35 @@ class GuardedSnapshot:
             self.removed.append(df[bad])
         df = df[~bad]
         df["assumption"] = False
+        df["alfred_vintage"] = False
+        # Macro rows: replace with the ALFRED vintage as of this date (monthly mean of the observations published by
+        # then); months not yet published are dropped. Store values are current-vintage CSV drops with estimated lags.
+        mac = df["entity"].isin(["US", "FX"])
+        if mac.any():
+            keep = pd.Series(True, index=df.index)
+            for i in df[mac].index:
+                ser = MACRO.get((df.at[i, "entity"], df.at[i, "leaf"]))
+                v = _alfred(ser, str(self.as_of)) if ser else None
+                if v is None:
+                    continue
+                pe = pd.Timestamp(df.at[i, "period_end"])
+                d = pd.to_datetime(v["date"])
+                ps = pd.Timestamp(df.at[i, "period_start"])
+                sel = v[(d >= ps) & (d <= pe)]["value"]
+                if sel.empty:
+                    keep[i] = False
+                    continue
+                val = float(sel.mean())
+                if df.at[i, "leaf"].startswith("usd_per_") and (ser.startswith("DEX") and ser.endswith("US") or ser.startswith("CCUS")):
+                    val = 1 / val
+                df.at[i, "value"] = val
+                df.at[i, "alfred_vintage"] = True
+            if (~keep).any():
+                self.removed.append(df[~keep])
+            df = df[keep]
         key = (entity, leaf, source_id)
         if key in ONTOLOGY_ASSUMPTION and len(df):
+            df = df.copy()
             last = max(pd.Timestamp(x) for x in df["period_end"])
             fill, q = [], last
             while q <= pd.Timestamp(self.as_of) + pd.offsets.QuarterEnd(3):
@@ -94,8 +142,9 @@ class GuardedSnapshot:
                                  "period_end": x.date(), "known_at": self.as_of, "effective_known_at": pd.Timestamp(self.as_of),
                                  "value": ONTOLOGY_ASSUMPTION[key], "obs_kind": "soft", "assumption": True} for x in fill])
             df = pd.concat([df, add], ignore_index=True)
-        self.log.append(df[["entity", "leaf", "period_end", "known_at", "effective_known_at", "obs_kind", "source_id", "value", "assumption"]])
-        return df.drop(columns=["effective_known_at", "assumption"])
+        self.log.append(df[["entity", "leaf", "period_end", "known_at", "effective_known_at", "obs_kind", "source_id", "value",
+                            "assumption", "alfred_vintage"]])
+        return df.drop(columns=["effective_known_at", "assumption", "alfred_vintage"])
 
     def series(self, entity, leaf, source_id=None):
         return {r.period_end: r.value for r in self.latest(entity, leaf, source_id).itertuples()}

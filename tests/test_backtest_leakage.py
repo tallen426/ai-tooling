@@ -66,6 +66,7 @@ def test_macro_inputs_match_alfred_vintage_at_as_of():
             v = vint[(vint["series"] == ser) & (vint["vintage_as_of"] == rec["as_of"])] if ser else pd.DataFrame()
             if v.empty:
                 continue
+            assert getattr(r, "alfred_vintage", True), f"{rec['entity']} {rec['quarter']}: {ser} row not rebuilt from ALFRED"
             pe = pd.Timestamp(r.period_end[:10])
             d = pd.to_datetime(v["date"])
             month = v[(d.dt.year == pe.year) & (d.dt.month == pe.month)]["value"]

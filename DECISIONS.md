@@ -103,3 +103,14 @@ Actuals never come from the Excel models.
 - consensus snapshots and guidance must be dated before the as-of date.
 
 **Scoring.** With the Phase 2 engine, using posterior samples for CRPS and PIT (exact, not the two-piece approximation).
+
+### R8a. Amendment after the first backtest run (2026-11-30)
+**What happened.** The leakage test failed on the first run. The DASH Q4 24 point read January 2025 WTI at its full-month average. On its as-of date only part of the month had been published (the store uses estimated publication lags for macro CSV drops).
+
+**The fix.** The guard now rebuilds every macro row from the ALFRED vintage as of the backtest date, using the mean of the observations published by then. Months not yet published are dropped.
+
+**Scope.**
+- All 24 points were re-run under the amended guard. The first-run outputs are kept in `data/backtests/_superseded_v1/` and are not scored.
+- Two further guard rules were added before the first run completed:
+  - release-disclosed sources (META legal charges) get the print-time clamp even when tagged "soft";
+  - for not-yet-released quarters, the ontology's stated assumption is used: zero legal charges, per META `ai_spend.yaml`.

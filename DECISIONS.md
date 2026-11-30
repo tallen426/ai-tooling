@@ -75,3 +75,10 @@ Actuals never come from the Excel models.
 - BABA is out of every Phase 2/3 scoring table, headline and appendix alike. Its ledger rows stay in `phase0/` for the record.
 - The headline live record is therefore META, DASH and ABNB (Sept-2026 quarter, git evidence).
 - The exclusion and its date are disclosed on the methodology page. A reader can then see it was made before results were known.
+
+## R7. GAAP EPS is not compared with public EPS consensus (2026-11-30, after a first scoring run)
+**Why.** Yahoo and WSJ EPS consensus is mostly *adjusted* EPS, while R5 scores GAAP diluted EPS. Example: PINS Q3 26 consensus is 0.49 against a GAAP actual of 0.04. That mismatch makes the comparison meaningless.
+
+**Rule.** EPS consensus is used only from the vendor slot (BBG/FactSet), and only when its `basis` column says GAAP. Until then, EPS gets no consensus baseline, no consensus skill score and no direction test. Seasonal-naive and ETS still apply.
+
+**Disclosure.** This rule was adopted after the first scoring run. It removes one direction *hit* from the headline record (ABNB EPS) and one from the appendix (PINS EPS), so it does not flatter the record.

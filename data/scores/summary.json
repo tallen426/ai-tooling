@@ -1,0 +1,1058 @@
+{
+ "headline": {
+  "all": {
+   "n_forecasts": 9,
+   "n_company_quarters": 3,
+   "entities": [
+    "ABNB",
+    "DASH",
+    "META"
+   ],
+   "point": {
+    "consensus": {
+     "n": 1,
+     "mape_mine": 0.031052755568799245,
+     "mape_baseline": 0.019674618039968422,
+     "skill_pooled": -0.5783155487804879,
+     "beats": 0,
+     "loses": 1
+    },
+    "guidance_mid": {
+     "n": 4,
+     "mape_mine": 0.014611237496665434,
+     "mape_baseline": 0.026770668974165787,
+     "skill_pooled": 0.45420723289486864,
+     "beats": 4,
+     "loses": 0
+    },
+    "seasonal_naive": {
+     "n": 9,
+     "mape_mine": 0.022130889635829525,
+     "mape_baseline": 0.21370447785375263,
+     "skill_pooled": 0.8964416194827014,
+     "beats": 9,
+     "loses": 0
+    },
+    "ets": {
+     "n": 9,
+     "mape_mine": 0.022130889635829525,
+     "mape_baseline": 0.10263625516037794,
+     "skill_pooled": 0.7843755152480172,
+     "beats": 6,
+     "loses": 3
+    }
+   },
+   "distribution": {
+    "n": 9,
+    "coverage80": 0.8888888888888888,
+    "coverage50": 0.5555555555555556,
+    "mean_crps_rel": 0.01391253489770449,
+    "mean_pinball_rel": 0.006654294336235531,
+    "pit_values": [
+     0.5978,
+     0.3009,
+     0.0702,
+     0.138,
+     0.1686,
+     0.6684,
+     0.7317,
+     0.727,
+     0.1172
+    ],
+    "pit_ks_p": 0.42421769397767983,
+    "coverage80_binom_ci": [
+     0.565,
+     0.98
+    ]
+   },
+   "direction": {
+    "n": 1,
+    "hits": 0,
+    "hit_rate": 0.0,
+    "ci95": [
+     0.0,
+     0.793
+    ],
+    "binom_p_one_sided": 1.0,
+    "diebold_mariano": "n too small (1 < 10)"
+   },
+   "market": {
+    "n": 1,
+    "sign_matches": 1,
+    "ci95": [
+     0.207,
+     1.0
+    ]
+   }
+  },
+  "revenue": {
+   "n_forecasts": 3,
+   "n_company_quarters": 3,
+   "entities": [
+    "ABNB",
+    "DASH",
+    "META"
+   ],
+   "point": {
+    "consensus": {
+     "n": 1,
+     "mape_mine": 0.031052755568799245,
+     "mape_baseline": 0.019674618039968422,
+     "skill_pooled": -0.5783155487804879,
+     "beats": 0,
+     "loses": 1
+    },
+    "guidance_mid": {
+     "n": 2,
+     "mape_mine": 0.016771700553448707,
+     "mape_baseline": 0.030535336412925794,
+     "skill_pooled": 0.4507445299882419,
+     "beats": 2,
+     "loses": 0
+    },
+    "seasonal_naive": {
+     "n": 3,
+     "mape_mine": 0.018254159816178398,
+     "mape_baseline": 0.20640784962370828,
+     "skill_pooled": 0.9115626665872609,
+     "beats": 3,
+     "loses": 0
+    },
+    "ets": {
+     "n": 3,
+     "mape_mine": 0.018254159816178398,
+     "mape_baseline": 0.019946665303021426,
+     "skill_pooled": 0.08485155093000196,
+     "beats": 2,
+     "loses": 1
+    }
+   },
+   "distribution": {
+    "n": 3,
+    "coverage80": 1.0,
+    "coverage50": 0.6666666666666666,
+    "mean_crps_rel": 0.010967996879696384,
+    "mean_pinball_rel": 0.005282887693698698,
+    "pit_values": [
+     0.5978,
+     0.1686,
+     0.7317
+    ],
+    "pit_ks_p": null,
+    "coverage80_binom_ci": [
+     0.439,
+     1.0
+    ]
+   },
+   "direction": {
+    "n": 1,
+    "hits": 0,
+    "hit_rate": 0.0,
+    "ci95": [
+     0.0,
+     0.793
+    ],
+    "binom_p_one_sided": 1.0,
+    "diebold_mariano": "n too small (1 < 10)"
+   },
+   "market": {
+    "n": 1,
+    "sign_matches": 1,
+    "ci95": [
+     0.207,
+     1.0
+    ]
+   }
+  },
+  "eps": {
+   "n_forecasts": 1,
+   "n_company_quarters": 1,
+   "entities": [
+    "ABNB"
+   ],
+   "point": {
+    "consensus": {
+     "n": 0,
+     "mape_mine": null,
+     "mape_baseline": null,
+     "skill_pooled": null,
+     "beats": 0,
+     "loses": 0
+    },
+    "guidance_mid": {
+     "n": 0,
+     "mape_mine": null,
+     "mape_baseline": null,
+     "skill_pooled": null,
+     "beats": 0,
+     "loses": 0
+    },
+    "seasonal_naive": {
+     "n": 1,
+     "mape_mine": 0.05822478668599184,
+     "mape_baseline": 0.3006329113924051,
+     "skill_pooled": 0.8063259727076482,
+     "beats": 1,
+     "loses": 0
+    },
+    "ets": {
+     "n": 1,
+     "mape_mine": 0.05822478668599184,
+     "mape_baseline": 0.6525605303869083,
+     "skill_pooled": 0.910774887577908,
+     "beats": 1,
+     "loses": 0
+    }
+   },
+   "distribution": {
+    "n": 1,
+    "coverage80": 1.0,
+    "coverage50": 1.0,
+    "mean_crps_rel": 0.03880487210764209,
+    "mean_pinball_rel": 0.019466310613769005,
+    "pit_values": [
+     0.3009
+    ],
+    "pit_ks_p": null,
+    "coverage80_binom_ci": [
+     0.207,
+     1.0
+    ]
+   },
+   "direction": {
+    "n": 0,
+    "hits": 0,
+    "hit_rate": null,
+    "ci95": null,
+    "binom_p_one_sided": null,
+    "diebold_mariano": "n too small (0 < 10)"
+   },
+   "market": {
+    "n": 0,
+    "sign_matches": 0,
+    "ci95": null
+   }
+  },
+  "kpi": {
+   "n_forecasts": 5,
+   "n_company_quarters": 2,
+   "entities": [
+    "DASH",
+    "META"
+   ],
+   "point": {
+    "consensus": {
+     "n": 0,
+     "mape_mine": null,
+     "mape_baseline": null,
+     "skill_pooled": null,
+     "beats": 0,
+     "loses": 0
+    },
+    "guidance_mid": {
+     "n": 2,
+     "mape_mine": 0.01245077443988216,
+     "mape_baseline": 0.02300600153540578,
+     "skill_pooled": 0.45880319877747266,
+     "beats": 2,
+     "loses": 0
+    },
+    "seasonal_naive": {
+     "n": 5,
+     "mape_mine": 0.017238148117587736,
+     "mape_baseline": 0.2006967680840488,
+     "skill_pooled": 0.9141084917203617,
+     "beats": 5,
+     "loses": 0
+    },
+    "ets": {
+     "n": 5,
+     "mape_mine": 0.017238148117587736,
+     "mape_baseline": 0.04226515402948579,
+     "skill_pooled": 0.5921427825493846,
+     "beats": 3,
+     "loses": 2
+    }
+   },
+   "distribution": {
+    "n": 5,
+    "coverage80": 0.8,
+    "coverage50": 0.4,
+    "mean_crps_rel": 0.010700790266521838,
+    "mean_pinball_rel": 0.004914735066250934,
+    "pit_values": [
+     0.0702,
+     0.138,
+     0.6684,
+     0.727,
+     0.1172
+    ],
+    "pit_ks_p": 0.17136319539405798,
+    "coverage80_binom_ci": [
+     0.376,
+     0.964
+    ]
+   },
+   "direction": {
+    "n": 0,
+    "hits": 0,
+    "hit_rate": null,
+    "ci95": null,
+    "binom_p_one_sided": null,
+    "diebold_mariano": "n too small (0 < 10)"
+   },
+   "market": {
+    "n": 0,
+    "sign_matches": 0,
+    "ci95": null
+   }
+  }
+ },
+ "appendix_file_time_official": {
+  "all": {
+   "n_forecasts": 18,
+   "n_company_quarters": 9,
+   "entities": [
+    "APP",
+    "CART",
+    "EXPE",
+    "GOOGL",
+    "MSFT",
+    "PINS",
+    "RBLX",
+    "RDDT",
+    "UBER"
+   ],
+   "point": {
+    "consensus": {
+     "n": 1,
+     "mape_mine": 0.031850372716085186,
+     "mape_baseline": 0.0009170932064557091,
+     "skill_pooled": -33.72970085470085,
+     "beats": 0,
+     "loses": 1
+    },
+    "guidance_mid": {
+     "n": 4,
+     "mape_mine": 0.03373371621795228,
+     "mape_baseline": 0.03910761385024496,
+     "skill_pooled": 0.1374130790201361,
+     "beats": 2,
+     "loses": 2
+    },
+    "seasonal_naive": {
+     "n": 18,
+     "mape_mine": 0.20686366714214507,
+     "mape_baseline": 0.35684306342480165,
+     "skill_pooled": 0.42029511472978953,
+     "beats": 16,
+     "loses": 2
+    },
+    "ets": {
+     "n": 18,
+     "mape_mine": 0.20686366714214507,
+     "mape_baseline": 0.2811227542850777,
+     "skill_pooled": 0.2641518198403422,
+     "beats": 14,
+     "loses": 4
+    }
+   },
+   "distribution": {
+    "n": 18,
+    "coverage80": 0.5555555555555556,
+    "coverage50": 0.3888888888888889,
+    "mean_crps_rel": 0.1428316686424318,
+    "mean_pinball_rel": 0.057541238071020295,
+    "pit_values": [
+     0.6865,
+     0.3808,
+     0.6207,
+     0.9645,
+     0.127,
+     0.9395,
+     0.3683,
+     0.9991,
+     0.1007,
+     0.7433,
+     0.3403,
+     0.014,
+     0.8399,
+     1.0,
+     0.9522,
+     0.0651,
+     0.0654,
+     0.6249
+    ],
+    "pit_ks_p": 0.315877329771449,
+    "coverage80_binom_ci": [
+     0.337,
+     0.754
+    ]
+   },
+   "direction": {
+    "n": 1,
+    "hits": 0,
+    "hit_rate": 0.0,
+    "ci95": [
+     0.0,
+     0.793
+    ],
+    "binom_p_one_sided": 1.0,
+    "diebold_mariano": "n too small (1 < 10)"
+   },
+   "market": {
+    "n": 1,
+    "sign_matches": 1,
+    "ci95": [
+     0.207,
+     1.0
+    ]
+   }
+  },
+  "revenue": {
+   "n_forecasts": 9,
+   "n_company_quarters": 9,
+   "entities": [
+    "APP",
+    "CART",
+    "EXPE",
+    "GOOGL",
+    "MSFT",
+    "PINS",
+    "RBLX",
+    "RDDT",
+    "UBER"
+   ],
+   "point": {
+    "consensus": {
+     "n": 1,
+     "mape_mine": 0.031850372716085186,
+     "mape_baseline": 0.0009170932064557091,
+     "skill_pooled": -33.72970085470085,
+     "beats": 0,
+     "loses": 1
+    },
+    "guidance_mid": {
+     "n": 4,
+     "mape_mine": 0.03373371621795228,
+     "mape_baseline": 0.03910761385024496,
+     "skill_pooled": 0.1374130790201361,
+     "beats": 2,
+     "loses": 2
+    },
+    "seasonal_naive": {
+     "n": 9,
+     "mape_mine": 0.02968631103884127,
+     "mape_baseline": 0.18196465435274908,
+     "skill_pooled": 0.83685671734197,
+     "beats": 9,
+     "loses": 0
+    },
+    "ets": {
+     "n": 9,
+     "mape_mine": 0.02968631103884127,
+     "mape_baseline": 0.04841040701800733,
+     "skill_pooled": 0.3867783216984978,
+     "beats": 7,
+     "loses": 2
+    }
+   },
+   "distribution": {
+    "n": 9,
+    "coverage80": 0.4444444444444444,
+    "coverage50": 0.4444444444444444,
+    "mean_crps_rel": 0.023136723376065246,
+    "mean_pinball_rel": 0.010821081143066905,
+    "pit_values": [
+     0.6865,
+     0.6207,
+     0.9645,
+     0.9395,
+     0.7433,
+     0.014,
+     1.0,
+     0.0651,
+     0.6249
+    ],
+    "pit_ks_p": 0.08421857644197162,
+    "coverage80_binom_ci": [
+     0.189,
+     0.733
+    ]
+   },
+   "direction": {
+    "n": 1,
+    "hits": 0,
+    "hit_rate": 0.0,
+    "ci95": [
+     0.0,
+     0.793
+    ],
+    "binom_p_one_sided": 1.0,
+    "diebold_mariano": "n too small (1 < 10)"
+   },
+   "market": {
+    "n": 1,
+    "sign_matches": 1,
+    "ci95": [
+     0.207,
+     1.0
+    ]
+   }
+  },
+  "eps": {
+   "n_forecasts": 6,
+   "n_company_quarters": 6,
+   "entities": [
+    "APP",
+    "EXPE",
+    "MSFT",
+    "PINS",
+    "RBLX",
+    "RDDT"
+   ],
+   "point": {
+    "consensus": {
+     "n": 0,
+     "mape_mine": null,
+     "mape_baseline": null,
+     "skill_pooled": null,
+     "beats": 0,
+     "loses": 0
+    },
+    "guidance_mid": {
+     "n": 0,
+     "mape_mine": null,
+     "mape_baseline": null,
+     "skill_pooled": null,
+     "beats": 0,
+     "loses": 0
+    },
+    "seasonal_naive": {
+     "n": 6,
+     "mape_mine": 0.5373937439994819,
+     "mape_baseline": 0.6064016845742611,
+     "skill_pooled": 0.11379905816592173,
+     "beats": 4,
+     "loses": 2
+    },
+    "ets": {
+     "n": 6,
+     "mape_mine": 0.5373937439994819,
+     "mape_baseline": 0.7193132302794671,
+     "skill_pooled": 0.25290718788712674,
+     "beats": 4,
+     "loses": 2
+    }
+   },
+   "distribution": {
+    "n": 6,
+    "coverage80": 0.6666666666666666,
+    "coverage50": 0.3333333333333333,
+    "mean_crps_rel": 0.362826654167376,
+    "mean_pinball_rel": 0.14317843560068977,
+    "pit_values": [
+     0.3808,
+     0.127,
+     0.3403,
+     0.8399,
+     0.9522,
+     0.0654
+    ],
+    "pit_ks_p": 0.6161449402021633,
+    "coverage80_binom_ci": [
+     0.3,
+     0.903
+    ]
+   },
+   "direction": {
+    "n": 0,
+    "hits": 0,
+    "hit_rate": null,
+    "ci95": null,
+    "binom_p_one_sided": null,
+    "diebold_mariano": "n too small (0 < 10)"
+   },
+   "market": {
+    "n": 0,
+    "sign_matches": 0,
+    "ci95": null
+   }
+  },
+  "kpi": {
+   "n_forecasts": 3,
+   "n_company_quarters": 1,
+   "entities": [
+    "GOOGL"
+   ],
+   "point": {
+    "consensus": {
+     "n": 0,
+     "mape_mine": null,
+     "mape_baseline": null,
+     "skill_pooled": null,
+     "beats": 0,
+     "loses": 0
+    },
+    "guidance_mid": {
+     "n": 0,
+     "mape_mine": null,
+     "mape_baseline": null,
+     "skill_pooled": null,
+     "beats": 0,
+     "loses": 0
+    },
+    "seasonal_naive": {
+     "n": 3,
+     "mape_mine": 0.07733558173738303,
+     "mape_baseline": 0.38236104834204027,
+     "skill_pooled": 0.7977419978506737,
+     "beats": 3,
+     "loses": 0
+    },
+    "ets": {
+     "n": 3,
+     "mape_mine": 0.07733558173738303,
+     "mape_baseline": 0.1028788440975102,
+     "skill_pooled": 0.24828488873686083,
+     "beats": 3,
+     "loses": 0
+    }
+   },
+   "distribution": {
+    "n": 3,
+    "coverage80": 0.6666666666666666,
+    "coverage50": 0.3333333333333333,
+    "mean_crps_rel": 0.06192653339164305,
+    "mean_pinball_rel": 0.026427313795541505,
+    "pit_values": [
+     0.3683,
+     0.9991,
+     0.1007
+    ],
+    "pit_ks_p": null,
+    "coverage80_binom_ci": [
+     0.208,
+     0.939
+    ]
+   },
+   "direction": {
+    "n": 0,
+    "hits": 0,
+    "hit_rate": null,
+    "ci95": null,
+    "binom_p_one_sided": null,
+    "diebold_mariano": "n too small (0 < 10)"
+   },
+   "market": {
+    "n": 0,
+    "sign_matches": 0,
+    "ci95": null
+   }
+  }
+ },
+ "appendix_all_preprint_freezes_incl_headline": {
+  "all": {
+   "n_forecasts": 44,
+   "n_company_quarters": 12,
+   "entities": [
+    "ABNB",
+    "APP",
+    "CART",
+    "DASH",
+    "EXPE",
+    "GOOGL",
+    "META",
+    "MSFT",
+    "PINS",
+    "RBLX",
+    "RDDT",
+    "UBER"
+   ],
+   "point": {
+    "consensus": {
+     "n": 2,
+     "mape_mine": 0.03145156414244221,
+     "mape_baseline": 0.010295855623212065,
+     "skill_pooled": -2.054779058044917,
+     "beats": 0,
+     "loses": 2
+    },
+    "guidance_mid": {
+     "n": 12,
+     "mape_mine": 0.02914529180316992,
+     "mape_baseline": 0.02912257320207619,
+     "skill_pooled": -0.00078010280671581,
+     "beats": 7,
+     "loses": 5
+    },
+    "seasonal_naive": {
+     "n": 44,
+     "mape_mine": 0.14006414890282917,
+     "mape_baseline": 0.35536544135919185,
+     "skill_pooled": 0.6058588354367951,
+     "beats": 42,
+     "loses": 2
+    },
+    "ets": {
+     "n": 44,
+     "mape_mine": 0.14006414890282917,
+     "mape_baseline": 0.2960550845687301,
+     "skill_pooled": 0.5268983503294202,
+     "beats": 29,
+     "loses": 15
+    }
+   },
+   "distribution": {
+    "n": 44,
+    "coverage80": 0.75,
+    "coverage50": 0.5227272727272727,
+    "mean_crps_rel": 0.12769633802874172,
+    "mean_pinball_rel": 0.054088484794835544,
+    "pit_values": [
+     0.4896,
+     0.4607,
+     0.5978,
+     0.3009,
+     0.6865,
+     0.3808,
+     0.6207,
+     0.1799,
+     0.2296,
+     0.3332,
+     0.0702,
+     0.138,
+     0.1686,
+     0.6684,
+     0.9645,
+     0.127,
+     0.9395,
+     0.3683,
+     0.9991,
+     0.1007,
+     0.7317,
+     0.727,
+     0.1172,
+     0.4085,
+     0.2506,
+     0.8167,
+     0.3447,
+     0.7433,
+     0.3403,
+     0.6195,
+     0.2385,
+     0.0037,
+     0.6188,
+     0.014,
+     0.8399,
+     0.0041,
+     0.6107,
+     1.0,
+     0.9522,
+     0.0651,
+     0.0654,
+     0.6124,
+     0.362,
+     0.6249
+    ],
+    "pit_ks_p": 0.5208025831626634,
+    "coverage80_binom_ci": [
+     0.606,
+     0.854
+    ]
+   },
+   "direction": {
+    "n": 2,
+    "hits": 0,
+    "hit_rate": 0.0,
+    "ci95": [
+     0.0,
+     0.658
+    ],
+    "binom_p_one_sided": 1.0,
+    "diebold_mariano": "n too small (2 < 10)"
+   },
+   "market": {
+    "n": 2,
+    "sign_matches": 2,
+    "ci95": [
+     0.342,
+     1.0
+    ]
+   }
+  },
+  "revenue": {
+   "n_forecasts": 21,
+   "n_company_quarters": 12,
+   "entities": [
+    "ABNB",
+    "APP",
+    "CART",
+    "DASH",
+    "EXPE",
+    "GOOGL",
+    "META",
+    "MSFT",
+    "PINS",
+    "RBLX",
+    "RDDT",
+    "UBER"
+   ],
+   "point": {
+    "consensus": {
+     "n": 2,
+     "mape_mine": 0.03145156414244221,
+     "mape_baseline": 0.010295855623212065,
+     "skill_pooled": -2.054779058044917,
+     "beats": 0,
+     "loses": 2
+    },
+    "guidance_mid": {
+     "n": 9,
+     "mape_mine": 0.033811557289180255,
+     "mape_baseline": 0.032273971134202176,
+     "skill_pooled": -0.047641678446834534,
+     "beats": 5,
+     "loses": 4
+    },
+    "seasonal_naive": {
+     "n": 21,
+     "mape_mine": 0.02447612226458153,
+     "mape_baseline": 0.1682197004607347,
+     "skill_pooled": 0.8544990735476035,
+     "beats": 21,
+     "loses": 0
+    },
+    "ets": {
+     "n": 21,
+     "mape_mine": 0.02447612226458153,
+     "mape_baseline": 0.03308680910413447,
+     "skill_pooled": 0.2602453084083277,
+     "beats": 15,
+     "loses": 6
+    }
+   },
+   "distribution": {
+    "n": 21,
+    "coverage80": 0.6666666666666666,
+    "coverage50": 0.5714285714285714,
+    "mean_crps_rel": 0.018822414166606176,
+    "mean_pinball_rel": 0.008873659227152709,
+    "pit_values": [
+     0.4896,
+     0.5978,
+     0.6865,
+     0.6207,
+     0.3332,
+     0.1686,
+     0.9645,
+     0.9395,
+     0.7317,
+     0.4085,
+     0.8167,
+     0.7433,
+     0.6195,
+     0.0037,
+     0.014,
+     0.0041,
+     1.0,
+     0.0651,
+     0.6124,
+     0.362,
+     0.6249
+    ],
+    "pit_ks_p": 0.5292148746134617,
+    "coverage80_binom_ci": [
+     0.454,
+     0.828
+    ]
+   },
+   "direction": {
+    "n": 2,
+    "hits": 0,
+    "hit_rate": 0.0,
+    "ci95": [
+     0.0,
+     0.658
+    ],
+    "binom_p_one_sided": 1.0,
+    "diebold_mariano": "n too small (2 < 10)"
+   },
+   "market": {
+    "n": 2,
+    "sign_matches": 2,
+    "ci95": [
+     0.342,
+     1.0
+    ]
+   }
+  },
+  "eps": {
+   "n_forecasts": 13,
+   "n_company_quarters": 7,
+   "entities": [
+    "ABNB",
+    "APP",
+    "EXPE",
+    "MSFT",
+    "PINS",
+    "RBLX",
+    "RDDT"
+   ],
+   "point": {
+    "consensus": {
+     "n": 0,
+     "mape_mine": null,
+     "mape_baseline": null,
+     "skill_pooled": null,
+     "beats": 0,
+     "loses": 0
+    },
+    "guidance_mid": {
+     "n": 0,
+     "mape_mine": null,
+     "mape_baseline": null,
+     "skill_pooled": null,
+     "beats": 0,
+     "loses": 0
+    },
+    "seasonal_naive": {
+     "n": 13,
+     "mape_mine": 0.40669641644719634,
+     "mape_baseline": 0.7285679421002729,
+     "skill_pooled": 0.44178656107926495,
+     "beats": 11,
+     "loses": 2
+    },
+    "ets": {
+     "n": 13,
+     "mape_mine": 0.40669641644719634,
+     "mape_baseline": 0.906968387149989,
+     "skill_pooled": 0.5515869988311518,
+     "beats": 8,
+     "loses": 5
+    }
+   },
+   "distribution": {
+    "n": 13,
+    "coverage80": 0.8461538461538461,
+    "coverage50": 0.6153846153846154,
+    "mean_crps_rel": 0.3813517429589241,
+    "mean_pinball_rel": 0.1598320590847098,
+    "pit_values": [
+     0.4607,
+     0.3009,
+     0.3808,
+     0.127,
+     0.2506,
+     0.3447,
+     0.3403,
+     0.2385,
+     0.6188,
+     0.8399,
+     0.6107,
+     0.9522,
+     0.0654
+    ],
+    "pit_ks_p": 0.4086528290799356,
+    "coverage80_binom_ci": [
+     0.578,
+     0.957
+    ]
+   },
+   "direction": {
+    "n": 0,
+    "hits": 0,
+    "hit_rate": null,
+    "ci95": null,
+    "binom_p_one_sided": null,
+    "diebold_mariano": "n too small (0 < 10)"
+   },
+   "market": {
+    "n": 0,
+    "sign_matches": 0,
+    "ci95": null
+   }
+  },
+  "kpi": {
+   "n_forecasts": 10,
+   "n_company_quarters": 3,
+   "entities": [
+    "DASH",
+    "GOOGL",
+    "META"
+   ],
+   "point": {
+    "consensus": {
+     "n": 0,
+     "mape_mine": null,
+     "mape_baseline": null,
+     "skill_pooled": null,
+     "beats": 0,
+     "loses": 0
+    },
+    "guidance_mid": {
+     "n": 3,
+     "mape_mine": 0.015146495345138926,
+     "mape_baseline": 0.01966837940569827,
+     "skill_pooled": 0.2299062859876131,
+     "beats": 2,
+     "loses": 1
+    },
+    "seasonal_naive": {
+     "n": 10,
+     "mape_mine": 0.03617705703547206,
+     "mape_baseline": 0.2632082462825465,
+     "skill_pooled": 0.8625534817148661,
+     "beats": 10,
+     "loses": 0
+    },
+    "ets": {
+     "n": 10,
+     "mape_mine": 0.03617705703547206,
+     "mape_baseline": 0.05410116968874422,
+     "skill_pooled": 0.33130730363859917,
+     "beats": 6,
+     "loses": 4
+    }
+   },
+   "distribution": {
+    "n": 10,
+    "coverage80": 0.8,
+    "coverage50": 0.3,
+    "mean_crps_rel": 0.026579551729989197,
+    "mean_pinball_rel": 0.011572971910132943,
+    "pit_values": [
+     0.1799,
+     0.2296,
+     0.0702,
+     0.138,
+     0.6684,
+     0.3683,
+     0.9991,
+     0.1007,
+     0.727,
+     0.1172
+    ],
+    "pit_ks_p": 0.09725156248215461,
+    "coverage80_binom_ci": [
+     0.49,
+     0.943
+    ]
+   },
+   "direction": {
+    "n": 0,
+    "hits": 0,
+    "hit_rate": null,
+    "ci95": null,
+    "binom_p_one_sided": null,
+    "diebold_mariano": "n too small (0 < 10)"
+   },
+   "market": {
+    "n": 0,
+    "sign_matches": 0,
+    "ci95": null
+   }
+  }
+ }
+}

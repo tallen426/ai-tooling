@@ -145,7 +145,8 @@ def build_all(since="2023-01-01"):
         if t == "ANT":
             continue  # no public quarterly prints
         try:
-            e = events(t, cik, since)
+            # flagships: longer history so ETS baselines and the 8-quarter backtest have >= 8 prior points
+            e = events(t, cik, "2020-01-01" if t in ("META", "GOOGL", "DASH") else since)
             print(t, len(e), flush=True)
             out.append(e)
         except Exception as ex:

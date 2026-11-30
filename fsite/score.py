@@ -179,9 +179,9 @@ def excess_return(prices, ticker, print_utc):
 
 # ---------------- main ----------------
 
-def run():
+def run(u: pd.DataFrame | None = None, suffix: str = "", sets: dict | None = None):
     OUT.mkdir(parents=True, exist_ok=True)
-    u = pd.read_parquet(WH / "universe.parquet")
+    u = pd.read_parquet(WH / "universe.parquet") if u is None else u
     a = pd.read_parquet(WH / "actuals.parquet")
     cons = pd.read_parquet(WH / "consensus.parquet")
     gflag = pd.read_parquet(WH / "guidance_flagship.parquet")
@@ -220,13 +220,21 @@ def run():
             rec[f"skill_{b}"] = 1 - mine_ape / rec[f"ape_{b}"] if bv is not None and rec[f"ape_{b}"] > 0 else None
         # distribution
         s1, s2 = two_piece(r["p10"], r["p50"], r["p90"])
-        rec["crps"] = float(sr.crps_2pnormal(y, s1, s2, r["p50"]))
+        smp = r.get("samples") if "samples" in r.index else None
+        has_s = smp is not None and len(smp) > 0
+        rec["dist_method"] = "posterior_samples" if has_s else "two_piece_normal_from_p10_p50_p90"
+        rec["crps"] = float(sr.crps_ensemble(y, np.asarray(smp))) if has_s else float(sr.crps_2pnormal(y, s1, s2, r["p50"]))
         rec["crps_rel"] = rec["crps"] / abs(y)
         rec["pinball_mean"] = np.mean([pinball(y, r[k], tau) for k, tau in (("p10", .1), ("p50", .5), ("p90", .9))])
         rec["pinball_rel"] = rec["pinball_mean"] / abs(y)
         rec["in_80"] = bool(r["p10"] <= y <= r["p90"])
-        rec["in_50"] = bool(r["p50"] - Z75 * s1 <= y <= r["p50"] + Z75 * s2)
-        rec["pit"] = float(pit_2pn(y, r["p50"], s1, s2))
+        if has_s:
+            x = np.asarray(smp)
+            rec["in_50"] = bool(np.quantile(x, .25) <= y <= np.quantile(x, .75))
+            rec["pit"] = float((x <= y).mean())
+        else:
+            rec["in_50"] = bool(r["p50"] - Z75 * s1 <= y <= r["p50"] + Z75 * s2)
+            rec["pit"] = float(pit_2pn(y, r["p50"], s1, s2))
         rec["miss_flag"] = not rec["in_80"]
         # direction vs consensus
         if cv is not None:
@@ -242,14 +250,15 @@ def run():
                 rec["market_sign_match"] = bool(np.sign(r["p50"] - cv) == np.sign(xr[0]) and xr[0] != 0)
         rows.append(rec)
     df = pd.DataFrame(rows)
-    df.to_parquet(OUT / "forecast_scores.parquet", index=False)
+    df.to_parquet(OUT / f"forecast_scores{suffix}.parquet", index=False)
     fam = df["metric"].map(lambda m: "revenue" if m == "revenue" else "eps" if m == "eps_diluted" else "kpi")
     sets = {"headline": df["headline"], "appendix_file_time_official": df["official"] & ~df["headline"],
-            "appendix_all_preprint_freezes_incl_headline": df["official"] | ~df["official"]}
+            "appendix_all_preprint_freezes_incl_headline": df["official"] | ~df["official"]} if sets is None else \
+        {k: f(df) for k, f in sets.items()}
     # Percentage errors are reported per metric family; pooling near-zero GAAP EPS with revenue is meaningless.
     summary = {k: {"all": summarise(df[mask]), **{f: summarise(df[mask & (fam == f)]) for f in ("revenue", "eps", "kpi")}}
                for k, mask in sets.items()}
-    (OUT / "summary.json").write_text(json.dumps(summary, indent=1, default=str))
+    (OUT / f"summary{suffix}.json").write_text(json.dumps(summary, indent=1, default=str))
     return df, summary
 
 
@@ -316,8 +325,8 @@ def shapley(f, x_hat: dict, x_act: dict):
     return contrib
 
 
-def attribution():
-    u = pd.read_parquet(WH / "universe.parquet")
+def attribution(u: pd.DataFrame | None = None, suffix: str = ""):
+    u = pd.read_parquet(WH / "universe.parquet") if u is None else u if u is None else u
     a = pd.read_parquet(WH / "actuals.parquet")
     def act(t, m, q):
         x = a[(a["ticker"] == t) & (a["metric"] == m) & (a["quarter_end"] == q)]
@@ -361,7 +370,7 @@ def attribution():
                          "revenue_error": err, "identity_residual": p["revenue"] - identity_hat,
                          "share_of_error": (-v / err) if err else None})
     df = pd.DataFrame(rows)
-    df.to_parquet(OUT / "attribution.parquet", index=False)
+    df.to_parquet(OUT / f"attribution{suffix}.parquet", index=False)
     return df
 
 

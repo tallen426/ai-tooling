@@ -1,0 +1,1054 @@
+{
+ "backtest_all": {
+  "all": {
+   "n_forecasts": 4,
+   "n_company_quarters": 1,
+   "entities": [
+    "DASH"
+   ],
+   "point": {
+    "consensus": {
+     "n": 0,
+     "mape_mine": null,
+     "mape_baseline": null,
+     "skill_pooled": null,
+     "beats": 0,
+     "loses": 0
+    },
+    "guidance_mid": {
+     "n": 2,
+     "mape_mine": 0.045400212057589866,
+     "mape_baseline": 0.02300600153540578,
+     "skill_pooled": -0.9734073297230654,
+     "beats": 0,
+     "loses": 2
+    },
+    "seasonal_naive": {
+     "n": 4,
+     "mape_mine": 0.041783048043900664,
+     "mape_baseline": 0.25591523179204645,
+     "skill_pooled": 0.8367309059671248,
+     "beats": 4,
+     "loses": 0
+    },
+    "ets": {
+     "n": 4,
+     "mape_mine": 0.041783048043900664,
+     "mape_baseline": 0.0439464472864924,
+     "skill_pooled": 0.04922808045183413,
+     "beats": 1,
+     "loses": 3
+    }
+   },
+   "distribution": {
+    "n": 4,
+    "coverage80": 0.25,
+    "coverage50": 0.0,
+    "mean_crps_rel": 0.028596939142315467,
+    "mean_pinball_rel": 0.012943395804689622,
+    "pit_values": [
+     0.054,
+     0.005,
+     0.035,
+     0.208
+    ],
+    "pit_ks_p": null,
+    "coverage80_binom_ci": [
+     0.046,
+     0.699
+    ]
+   },
+   "direction": {
+    "n": 0,
+    "hits": 0,
+    "hit_rate": null,
+    "ci95": null,
+    "binom_p_one_sided": null,
+    "diebold_mariano": "n too small (0 < 10)"
+   },
+   "market": {
+    "n": 0,
+    "sign_matches": 0,
+    "ci95": null
+   }
+  },
+  "revenue": {
+   "n_forecasts": 1,
+   "n_company_quarters": 1,
+   "entities": [
+    "DASH"
+   ],
+   "point": {
+    "consensus": {
+     "n": 0,
+     "mape_mine": null,
+     "mape_baseline": null,
+     "skill_pooled": null,
+     "beats": 0,
+     "loses": 0
+    },
+    "guidance_mid": {
+     "n": 0,
+     "mape_mine": null,
+     "mape_baseline": null,
+     "skill_pooled": null,
+     "beats": 0,
+     "loses": 0
+    },
+    "seasonal_naive": {
+     "n": 1,
+     "mape_mine": 0.023440779185171144,
+     "mape_baseline": 0.2534662045060659,
+     "skill_pooled": 0.9075191139155983,
+     "beats": 1,
+     "loses": 0
+    },
+    "ets": {
+     "n": 1,
+     "mape_mine": 0.023440779185171144,
+     "mape_baseline": 0.007219890045153757,
+     "skill_pooled": -2.2466947610795565,
+     "beats": 0,
+     "loses": 1
+    }
+   },
+   "distribution": {
+    "n": 1,
+    "coverage80": 0.0,
+    "coverage50": 0.0,
+    "mean_crps_rel": 0.015965986959237004,
+    "mean_pinball_rel": 0.006675525403036539,
+    "pit_values": [
+     0.054
+    ],
+    "pit_ks_p": null,
+    "coverage80_binom_ci": [
+     0.0,
+     0.793
+    ]
+   },
+   "direction": {
+    "n": 0,
+    "hits": 0,
+    "hit_rate": null,
+    "ci95": null,
+    "binom_p_one_sided": null,
+    "diebold_mariano": "n too small (0 < 10)"
+   },
+   "market": {
+    "n": 0,
+    "sign_matches": 0,
+    "ci95": null
+   }
+  },
+  "eps": {
+   "n_forecasts": 0,
+   "n_company_quarters": 0,
+   "entities": [],
+   "point": {
+    "consensus": {
+     "n": 0,
+     "mape_mine": null,
+     "mape_baseline": null,
+     "skill_pooled": null,
+     "beats": 0,
+     "loses": 0
+    },
+    "guidance_mid": {
+     "n": 0,
+     "mape_mine": null,
+     "mape_baseline": null,
+     "skill_pooled": null,
+     "beats": 0,
+     "loses": 0
+    },
+    "seasonal_naive": {
+     "n": 0,
+     "mape_mine": null,
+     "mape_baseline": null,
+     "skill_pooled": null,
+     "beats": 0,
+     "loses": 0
+    },
+    "ets": {
+     "n": 0,
+     "mape_mine": null,
+     "mape_baseline": null,
+     "skill_pooled": null,
+     "beats": 0,
+     "loses": 0
+    }
+   },
+   "distribution": {
+    "n": 0,
+    "coverage80": null,
+    "coverage50": null,
+    "mean_crps_rel": null,
+    "mean_pinball_rel": null,
+    "pit_values": [],
+    "pit_ks_p": null,
+    "coverage80_binom_ci": null
+   },
+   "direction": {
+    "n": 0,
+    "hits": 0,
+    "hit_rate": null,
+    "ci95": null,
+    "binom_p_one_sided": null,
+    "diebold_mariano": "n too small (0 < 10)"
+   },
+   "market": {
+    "n": 0,
+    "sign_matches": 0,
+    "ci95": null
+   }
+  },
+  "kpi": {
+   "n_forecasts": 3,
+   "n_company_quarters": 1,
+   "entities": [
+    "DASH"
+   ],
+   "point": {
+    "consensus": {
+     "n": 0,
+     "mape_mine": null,
+     "mape_baseline": null,
+     "skill_pooled": null,
+     "beats": 0,
+     "loses": 0
+    },
+    "guidance_mid": {
+     "n": 2,
+     "mape_mine": 0.045400212057589866,
+     "mape_baseline": 0.02300600153540578,
+     "skill_pooled": -0.9734073297230654,
+     "beats": 0,
+     "loses": 2
+    },
+    "seasonal_naive": {
+     "n": 3,
+     "mape_mine": 0.04789713766347716,
+     "mape_baseline": 0.25673157422070664,
+     "skill_pooled": 0.8134349551321607,
+     "beats": 3,
+     "loses": 0
+    },
+    "ets": {
+     "n": 3,
+     "mape_mine": 0.04789713766347716,
+     "mape_baseline": 0.05618863303360528,
+     "skill_pooled": 0.14756535125474846,
+     "beats": 1,
+     "loses": 2
+    }
+   },
+   "distribution": {
+    "n": 3,
+    "coverage80": 0.3333333333333333,
+    "coverage50": 0.0,
+    "mean_crps_rel": 0.032807256536674954,
+    "mean_pinball_rel": 0.015032685938573985,
+    "pit_values": [
+     0.005,
+     0.035,
+     0.208
+    ],
+    "pit_ks_p": null,
+    "coverage80_binom_ci": [
+     0.061,
+     0.792
+    ]
+   },
+   "direction": {
+    "n": 0,
+    "hits": 0,
+    "hit_rate": null,
+    "ci95": null,
+    "binom_p_one_sided": null,
+    "diebold_mariano": "n too small (0 < 10)"
+   },
+   "market": {
+    "n": 0,
+    "sign_matches": 0,
+    "ci95": null
+   }
+  }
+ },
+ "backtest_META": {
+  "all": {
+   "n_forecasts": 0,
+   "n_company_quarters": 0,
+   "entities": [],
+   "point": {
+    "consensus": {
+     "n": 0,
+     "mape_mine": null,
+     "mape_baseline": null,
+     "skill_pooled": null,
+     "beats": 0,
+     "loses": 0
+    },
+    "guidance_mid": {
+     "n": 0,
+     "mape_mine": null,
+     "mape_baseline": null,
+     "skill_pooled": null,
+     "beats": 0,
+     "loses": 0
+    },
+    "seasonal_naive": {
+     "n": 0,
+     "mape_mine": null,
+     "mape_baseline": null,
+     "skill_pooled": null,
+     "beats": 0,
+     "loses": 0
+    },
+    "ets": {
+     "n": 0,
+     "mape_mine": null,
+     "mape_baseline": null,
+     "skill_pooled": null,
+     "beats": 0,
+     "loses": 0
+    }
+   },
+   "distribution": {
+    "n": 0,
+    "coverage80": null,
+    "coverage50": null,
+    "mean_crps_rel": null,
+    "mean_pinball_rel": null,
+    "pit_values": [],
+    "pit_ks_p": null,
+    "coverage80_binom_ci": null
+   },
+   "direction": {
+    "n": 0,
+    "hits": 0,
+    "hit_rate": null,
+    "ci95": null,
+    "binom_p_one_sided": null,
+    "diebold_mariano": "n too small (0 < 10)"
+   },
+   "market": {
+    "n": 0,
+    "sign_matches": 0,
+    "ci95": null
+   }
+  },
+  "revenue": {
+   "n_forecasts": 0,
+   "n_company_quarters": 0,
+   "entities": [],
+   "point": {
+    "consensus": {
+     "n": 0,
+     "mape_mine": null,
+     "mape_baseline": null,
+     "skill_pooled": null,
+     "beats": 0,
+     "loses": 0
+    },
+    "guidance_mid": {
+     "n": 0,
+     "mape_mine": null,
+     "mape_baseline": null,
+     "skill_pooled": null,
+     "beats": 0,
+     "loses": 0
+    },
+    "seasonal_naive": {
+     "n": 0,
+     "mape_mine": null,
+     "mape_baseline": null,
+     "skill_pooled": null,
+     "beats": 0,
+     "loses": 0
+    },
+    "ets": {
+     "n": 0,
+     "mape_mine": null,
+     "mape_baseline": null,
+     "skill_pooled": null,
+     "beats": 0,
+     "loses": 0
+    }
+   },
+   "distribution": {
+    "n": 0,
+    "coverage80": null,
+    "coverage50": null,
+    "mean_crps_rel": null,
+    "mean_pinball_rel": null,
+    "pit_values": [],
+    "pit_ks_p": null,
+    "coverage80_binom_ci": null
+   },
+   "direction": {
+    "n": 0,
+    "hits": 0,
+    "hit_rate": null,
+    "ci95": null,
+    "binom_p_one_sided": null,
+    "diebold_mariano": "n too small (0 < 10)"
+   },
+   "market": {
+    "n": 0,
+    "sign_matches": 0,
+    "ci95": null
+   }
+  },
+  "eps": {
+   "n_forecasts": 0,
+   "n_company_quarters": 0,
+   "entities": [],
+   "point": {
+    "consensus": {
+     "n": 0,
+     "mape_mine": null,
+     "mape_baseline": null,
+     "skill_pooled": null,
+     "beats": 0,
+     "loses": 0
+    },
+    "guidance_mid": {
+     "n": 0,
+     "mape_mine": null,
+     "mape_baseline": null,
+     "skill_pooled": null,
+     "beats": 0,
+     "loses": 0
+    },
+    "seasonal_naive": {
+     "n": 0,
+     "mape_mine": null,
+     "mape_baseline": null,
+     "skill_pooled": null,
+     "beats": 0,
+     "loses": 0
+    },
+    "ets": {
+     "n": 0,
+     "mape_mine": null,
+     "mape_baseline": null,
+     "skill_pooled": null,
+     "beats": 0,
+     "loses": 0
+    }
+   },
+   "distribution": {
+    "n": 0,
+    "coverage80": null,
+    "coverage50": null,
+    "mean_crps_rel": null,
+    "mean_pinball_rel": null,
+    "pit_values": [],
+    "pit_ks_p": null,
+    "coverage80_binom_ci": null
+   },
+   "direction": {
+    "n": 0,
+    "hits": 0,
+    "hit_rate": null,
+    "ci95": null,
+    "binom_p_one_sided": null,
+    "diebold_mariano": "n too small (0 < 10)"
+   },
+   "market": {
+    "n": 0,
+    "sign_matches": 0,
+    "ci95": null
+   }
+  },
+  "kpi": {
+   "n_forecasts": 0,
+   "n_company_quarters": 0,
+   "entities": [],
+   "point": {
+    "consensus": {
+     "n": 0,
+     "mape_mine": null,
+     "mape_baseline": null,
+     "skill_pooled": null,
+     "beats": 0,
+     "loses": 0
+    },
+    "guidance_mid": {
+     "n": 0,
+     "mape_mine": null,
+     "mape_baseline": null,
+     "skill_pooled": null,
+     "beats": 0,
+     "loses": 0
+    },
+    "seasonal_naive": {
+     "n": 0,
+     "mape_mine": null,
+     "mape_baseline": null,
+     "skill_pooled": null,
+     "beats": 0,
+     "loses": 0
+    },
+    "ets": {
+     "n": 0,
+     "mape_mine": null,
+     "mape_baseline": null,
+     "skill_pooled": null,
+     "beats": 0,
+     "loses": 0
+    }
+   },
+   "distribution": {
+    "n": 0,
+    "coverage80": null,
+    "coverage50": null,
+    "mean_crps_rel": null,
+    "mean_pinball_rel": null,
+    "pit_values": [],
+    "pit_ks_p": null,
+    "coverage80_binom_ci": null
+   },
+   "direction": {
+    "n": 0,
+    "hits": 0,
+    "hit_rate": null,
+    "ci95": null,
+    "binom_p_one_sided": null,
+    "diebold_mariano": "n too small (0 < 10)"
+   },
+   "market": {
+    "n": 0,
+    "sign_matches": 0,
+    "ci95": null
+   }
+  }
+ },
+ "backtest_GOOGL": {
+  "all": {
+   "n_forecasts": 0,
+   "n_company_quarters": 0,
+   "entities": [],
+   "point": {
+    "consensus": {
+     "n": 0,
+     "mape_mine": null,
+     "mape_baseline": null,
+     "skill_pooled": null,
+     "beats": 0,
+     "loses": 0
+    },
+    "guidance_mid": {
+     "n": 0,
+     "mape_mine": null,
+     "mape_baseline": null,
+     "skill_pooled": null,
+     "beats": 0,
+     "loses": 0
+    },
+    "seasonal_naive": {
+     "n": 0,
+     "mape_mine": null,
+     "mape_baseline": null,
+     "skill_pooled": null,
+     "beats": 0,
+     "loses": 0
+    },
+    "ets": {
+     "n": 0,
+     "mape_mine": null,
+     "mape_baseline": null,
+     "skill_pooled": null,
+     "beats": 0,
+     "loses": 0
+    }
+   },
+   "distribution": {
+    "n": 0,
+    "coverage80": null,
+    "coverage50": null,
+    "mean_crps_rel": null,
+    "mean_pinball_rel": null,
+    "pit_values": [],
+    "pit_ks_p": null,
+    "coverage80_binom_ci": null
+   },
+   "direction": {
+    "n": 0,
+    "hits": 0,
+    "hit_rate": null,
+    "ci95": null,
+    "binom_p_one_sided": null,
+    "diebold_mariano": "n too small (0 < 10)"
+   },
+   "market": {
+    "n": 0,
+    "sign_matches": 0,
+    "ci95": null
+   }
+  },
+  "revenue": {
+   "n_forecasts": 0,
+   "n_company_quarters": 0,
+   "entities": [],
+   "point": {
+    "consensus": {
+     "n": 0,
+     "mape_mine": null,
+     "mape_baseline": null,
+     "skill_pooled": null,
+     "beats": 0,
+     "loses": 0
+    },
+    "guidance_mid": {
+     "n": 0,
+     "mape_mine": null,
+     "mape_baseline": null,
+     "skill_pooled": null,
+     "beats": 0,
+     "loses": 0
+    },
+    "seasonal_naive": {
+     "n": 0,
+     "mape_mine": null,
+     "mape_baseline": null,
+     "skill_pooled": null,
+     "beats": 0,
+     "loses": 0
+    },
+    "ets": {
+     "n": 0,
+     "mape_mine": null,
+     "mape_baseline": null,
+     "skill_pooled": null,
+     "beats": 0,
+     "loses": 0
+    }
+   },
+   "distribution": {
+    "n": 0,
+    "coverage80": null,
+    "coverage50": null,
+    "mean_crps_rel": null,
+    "mean_pinball_rel": null,
+    "pit_values": [],
+    "pit_ks_p": null,
+    "coverage80_binom_ci": null
+   },
+   "direction": {
+    "n": 0,
+    "hits": 0,
+    "hit_rate": null,
+    "ci95": null,
+    "binom_p_one_sided": null,
+    "diebold_mariano": "n too small (0 < 10)"
+   },
+   "market": {
+    "n": 0,
+    "sign_matches": 0,
+    "ci95": null
+   }
+  },
+  "eps": {
+   "n_forecasts": 0,
+   "n_company_quarters": 0,
+   "entities": [],
+   "point": {
+    "consensus": {
+     "n": 0,
+     "mape_mine": null,
+     "mape_baseline": null,
+     "skill_pooled": null,
+     "beats": 0,
+     "loses": 0
+    },
+    "guidance_mid": {
+     "n": 0,
+     "mape_mine": null,
+     "mape_baseline": null,
+     "skill_pooled": null,
+     "beats": 0,
+     "loses": 0
+    },
+    "seasonal_naive": {
+     "n": 0,
+     "mape_mine": null,
+     "mape_baseline": null,
+     "skill_pooled": null,
+     "beats": 0,
+     "loses": 0
+    },
+    "ets": {
+     "n": 0,
+     "mape_mine": null,
+     "mape_baseline": null,
+     "skill_pooled": null,
+     "beats": 0,
+     "loses": 0
+    }
+   },
+   "distribution": {
+    "n": 0,
+    "coverage80": null,
+    "coverage50": null,
+    "mean_crps_rel": null,
+    "mean_pinball_rel": null,
+    "pit_values": [],
+    "pit_ks_p": null,
+    "coverage80_binom_ci": null
+   },
+   "direction": {
+    "n": 0,
+    "hits": 0,
+    "hit_rate": null,
+    "ci95": null,
+    "binom_p_one_sided": null,
+    "diebold_mariano": "n too small (0 < 10)"
+   },
+   "market": {
+    "n": 0,
+    "sign_matches": 0,
+    "ci95": null
+   }
+  },
+  "kpi": {
+   "n_forecasts": 0,
+   "n_company_quarters": 0,
+   "entities": [],
+   "point": {
+    "consensus": {
+     "n": 0,
+     "mape_mine": null,
+     "mape_baseline": null,
+     "skill_pooled": null,
+     "beats": 0,
+     "loses": 0
+    },
+    "guidance_mid": {
+     "n": 0,
+     "mape_mine": null,
+     "mape_baseline": null,
+     "skill_pooled": null,
+     "beats": 0,
+     "loses": 0
+    },
+    "seasonal_naive": {
+     "n": 0,
+     "mape_mine": null,
+     "mape_baseline": null,
+     "skill_pooled": null,
+     "beats": 0,
+     "loses": 0
+    },
+    "ets": {
+     "n": 0,
+     "mape_mine": null,
+     "mape_baseline": null,
+     "skill_pooled": null,
+     "beats": 0,
+     "loses": 0
+    }
+   },
+   "distribution": {
+    "n": 0,
+    "coverage80": null,
+    "coverage50": null,
+    "mean_crps_rel": null,
+    "mean_pinball_rel": null,
+    "pit_values": [],
+    "pit_ks_p": null,
+    "coverage80_binom_ci": null
+   },
+   "direction": {
+    "n": 0,
+    "hits": 0,
+    "hit_rate": null,
+    "ci95": null,
+    "binom_p_one_sided": null,
+    "diebold_mariano": "n too small (0 < 10)"
+   },
+   "market": {
+    "n": 0,
+    "sign_matches": 0,
+    "ci95": null
+   }
+  }
+ },
+ "backtest_DASH": {
+  "all": {
+   "n_forecasts": 4,
+   "n_company_quarters": 1,
+   "entities": [
+    "DASH"
+   ],
+   "point": {
+    "consensus": {
+     "n": 0,
+     "mape_mine": null,
+     "mape_baseline": null,
+     "skill_pooled": null,
+     "beats": 0,
+     "loses": 0
+    },
+    "guidance_mid": {
+     "n": 2,
+     "mape_mine": 0.045400212057589866,
+     "mape_baseline": 0.02300600153540578,
+     "skill_pooled": -0.9734073297230654,
+     "beats": 0,
+     "loses": 2
+    },
+    "seasonal_naive": {
+     "n": 4,
+     "mape_mine": 0.041783048043900664,
+     "mape_baseline": 0.25591523179204645,
+     "skill_pooled": 0.8367309059671248,
+     "beats": 4,
+     "loses": 0
+    },
+    "ets": {
+     "n": 4,
+     "mape_mine": 0.041783048043900664,
+     "mape_baseline": 0.0439464472864924,
+     "skill_pooled": 0.04922808045183413,
+     "beats": 1,
+     "loses": 3
+    }
+   },
+   "distribution": {
+    "n": 4,
+    "coverage80": 0.25,
+    "coverage50": 0.0,
+    "mean_crps_rel": 0.028596939142315467,
+    "mean_pinball_rel": 0.012943395804689622,
+    "pit_values": [
+     0.054,
+     0.005,
+     0.035,
+     0.208
+    ],
+    "pit_ks_p": null,
+    "coverage80_binom_ci": [
+     0.046,
+     0.699
+    ]
+   },
+   "direction": {
+    "n": 0,
+    "hits": 0,
+    "hit_rate": null,
+    "ci95": null,
+    "binom_p_one_sided": null,
+    "diebold_mariano": "n too small (0 < 10)"
+   },
+   "market": {
+    "n": 0,
+    "sign_matches": 0,
+    "ci95": null
+   }
+  },
+  "revenue": {
+   "n_forecasts": 1,
+   "n_company_quarters": 1,
+   "entities": [
+    "DASH"
+   ],
+   "point": {
+    "consensus": {
+     "n": 0,
+     "mape_mine": null,
+     "mape_baseline": null,
+     "skill_pooled": null,
+     "beats": 0,
+     "loses": 0
+    },
+    "guidance_mid": {
+     "n": 0,
+     "mape_mine": null,
+     "mape_baseline": null,
+     "skill_pooled": null,
+     "beats": 0,
+     "loses": 0
+    },
+    "seasonal_naive": {
+     "n": 1,
+     "mape_mine": 0.023440779185171144,
+     "mape_baseline": 0.2534662045060659,
+     "skill_pooled": 0.9075191139155983,
+     "beats": 1,
+     "loses": 0
+    },
+    "ets": {
+     "n": 1,
+     "mape_mine": 0.023440779185171144,
+     "mape_baseline": 0.007219890045153757,
+     "skill_pooled": -2.2466947610795565,
+     "beats": 0,
+     "loses": 1
+    }
+   },
+   "distribution": {
+    "n": 1,
+    "coverage80": 0.0,
+    "coverage50": 0.0,
+    "mean_crps_rel": 0.015965986959237004,
+    "mean_pinball_rel": 0.006675525403036539,
+    "pit_values": [
+     0.054
+    ],
+    "pit_ks_p": null,
+    "coverage80_binom_ci": [
+     0.0,
+     0.793
+    ]
+   },
+   "direction": {
+    "n": 0,
+    "hits": 0,
+    "hit_rate": null,
+    "ci95": null,
+    "binom_p_one_sided": null,
+    "diebold_mariano": "n too small (0 < 10)"
+   },
+   "market": {
+    "n": 0,
+    "sign_matches": 0,
+    "ci95": null
+   }
+  },
+  "eps": {
+   "n_forecasts": 0,
+   "n_company_quarters": 0,
+   "entities": [],
+   "point": {
+    "consensus": {
+     "n": 0,
+     "mape_mine": null,
+     "mape_baseline": null,
+     "skill_pooled": null,
+     "beats": 0,
+     "loses": 0
+    },
+    "guidance_mid": {
+     "n": 0,
+     "mape_mine": null,
+     "mape_baseline": null,
+     "skill_pooled": null,
+     "beats": 0,
+     "loses": 0
+    },
+    "seasonal_naive": {
+     "n": 0,
+     "mape_mine": null,
+     "mape_baseline": null,
+     "skill_pooled": null,
+     "beats": 0,
+     "loses": 0
+    },
+    "ets": {
+     "n": 0,
+     "mape_mine": null,
+     "mape_baseline": null,
+     "skill_pooled": null,
+     "beats": 0,
+     "loses": 0
+    }
+   },
+   "distribution": {
+    "n": 0,
+    "coverage80": null,
+    "coverage50": null,
+    "mean_crps_rel": null,
+    "mean_pinball_rel": null,
+    "pit_values": [],
+    "pit_ks_p": null,
+    "coverage80_binom_ci": null
+   },
+   "direction": {
+    "n": 0,
+    "hits": 0,
+    "hit_rate": null,
+    "ci95": null,
+    "binom_p_one_sided": null,
+    "diebold_mariano": "n too small (0 < 10)"
+   },
+   "market": {
+    "n": 0,
+    "sign_matches": 0,
+    "ci95": null
+   }
+  },
+  "kpi": {
+   "n_forecasts": 3,
+   "n_company_quarters": 1,
+   "entities": [
+    "DASH"
+   ],
+   "point": {
+    "consensus": {
+     "n": 0,
+     "mape_mine": null,
+     "mape_baseline": null,
+     "skill_pooled": null,
+     "beats": 0,
+     "loses": 0
+    },
+    "guidance_mid": {
+     "n": 2,
+     "mape_mine": 0.045400212057589866,
+     "mape_baseline": 0.02300600153540578,
+     "skill_pooled": -0.9734073297230654,
+     "beats": 0,
+     "loses": 2
+    },
+    "seasonal_naive": {
+     "n": 3,
+     "mape_mine": 0.04789713766347716,
+     "mape_baseline": 0.25673157422070664,
+     "skill_pooled": 0.8134349551321607,
+     "beats": 3,
+     "loses": 0
+    },
+    "ets": {
+     "n": 3,
+     "mape_mine": 0.04789713766347716,
+     "mape_baseline": 0.05618863303360528,
+     "skill_pooled": 0.14756535125474846,
+     "beats": 1,
+     "loses": 2
+    }
+   },
+   "distribution": {
+    "n": 3,
+    "coverage80": 0.3333333333333333,
+    "coverage50": 0.0,
+    "mean_crps_rel": 0.032807256536674954,
+    "mean_pinball_rel": 0.015032685938573985,
+    "pit_values": [
+     0.005,
+     0.035,
+     0.208
+    ],
+    "pit_ks_p": null,
+    "coverage80_binom_ci": [
+     0.061,
+     0.792
+    ]
+   },
+   "direction": {
+    "n": 0,
+    "hits": 0,
+    "hit_rate": null,
+    "ci95": null,
+    "binom_p_one_sided": null,
+    "diebold_mariano": "n too small (0 < 10)"
+   },
+   "market": {
+    "n": 0,
+    "sign_matches": 0,
+    "ci95": null
+   }
+  }
+ }
+}

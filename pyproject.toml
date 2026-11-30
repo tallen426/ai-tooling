@@ -20,6 +20,11 @@ dependencies = [
 
 [dependency-groups]
 dev = ["pytest>=8"]
+twin = [
+    "jax>=0.12.1",
+    "numpyro>=0.22.0",
+    "pyyaml>=6.0.4",
+]
 
 [tool.uv]
 package = false

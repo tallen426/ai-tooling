@@ -27,3 +27,46 @@ The two tracks are never mixed or swapped per quarter to pick the better result.
 ## R4. Get Q4 2026 on the verified track
 Commit every frozen forecast for a quarter not yet reported. Hash them into a manifest. Request an OpenTimestamps proof of the manifest (only hashes leave the machine).
 Pushing to GitHub is a separate decision and has not been approved yet.
+
+## R5. What is scored, and how (fixed 2026-11-30, before any actual was computed by this project)
+**Metrics.**
+- Every company: total revenue, plus GAAP diluted EPS where the frozen forecast has a GAAP EPS target.
+- Flagship decisive KPIs:
+  - META: advertising revenue and DAP.
+  - GOOGL: Search & other revenue, Google Cloud revenue and capex.
+  - DASH: Total Orders, Marketplace GOV and Adjusted EBITDA.
+- Non-GAAP EPS targets (eps_ng, eps_adj, epads) are not scored for any company until an Ex-99.1 extractor exists for all of them. The rule applies to every name alike.
+- Twin-internal latent targets (META cpm.total, ad_load) have no disclosed actual and are never scored.
+
+**Actuals.** As first reported, from primary sources only:
+- XBRL from the 10-Q/10-K;
+- Ex-99.1 text for KPIs;
+- the results 6-K for BABA.
+Actuals never come from the Excel models.
+
+**Baselines.**
+- **Consensus:** the Wayback capture before the print (primary source fixed in Phase 1). A vendor slot takes Thomas's BBG/FactSet figures, which replace Wayback as primary for every quarter where they exist. Both are stored, and vendor values are never displayed.
+- **Guidance midpoint:** where the company guides the metric.
+- **Seasonal naive:** the same quarter a year earlier, as first reported.
+- **ETS:** statsforecast AutoETS, season length 4, fit only on actuals filed before the forecast's freeze time. At least 8 points are required; with fewer it is recorded as insufficient.
+
+**Distributions.**
+- Frozen forecasts carry p10/p50/p90 only.
+- Pinball loss is computed at those three quantiles, and 80% coverage directly from p10–p90.
+- CRPS, 50% coverage and PIT come from a two-piece normal fitted to (p10, p50, p90). This approximation is stated wherever those numbers are shown.
+
+**Direction.**
+- A hit means sign(mine − consensus) equals sign(actual − consensus); ties count as misses.
+- The binomial test is one-sided against p = 0.5.
+- The Diebold–Mariano test (HLN-corrected) runs only when n ≥ 10. Otherwise the output says "n too small".
+
+**Market linkage.**
+- The earnings-day excess return is the stock minus SPY, measured close-to-close over the first session after the print time.
+- The sign of my revenue variant vs consensus is compared with the sign of that return.
+
+**Error attribution.**
+- Shapley decomposition of every flagship revenue forecast's error (not only the misses) over its identity drivers:
+  - DASH: orders × GOV/order × net revenue margin;
+  - META: DAP × ad revenue per DAP + other revenue;
+  - GOOGL: Search + YouTube + Cloud + rest.
+- Misses (actual outside p10–p90) are flagged, not selected.

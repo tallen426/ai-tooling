@@ -1,0 +1,536 @@
+{
+ "created_utc": "2026-11-30T17:23:34Z",
+ "digital_twin_commit": "e5c1eed4d5e0eb5258b17aada5ff639ea98afad0",
+ "files": [
+  {
+   "entity": "AAPL",
+   "frozen_at_self": "2026-11-03T16:46:52Z",
+   "path": "digital-twin/data/forecasts/AAPL_2026-11-03_frozen.json",
+   "quarter": "2026-12-31",
+   "sha256": "2bab5368499741c685725ff70136fdf767f6bd1ddf7030c85929da429a23d430",
+   "track": "twin"
+  },
+  {
+   "entity": "ABNB",
+   "frozen_at_self": "2026-11-13T04:27:30Z",
+   "path": "digital-twin/data/forecasts/ABNB_2026-11-12_frozen.json",
+   "quarter": "2026-12-31",
+   "sha256": "78d05e3026deed305591fc10da22c629efbf34a4492c4ed85bcc395ef2cc8cd6",
+   "track": "twin"
+  },
+  {
+   "entity": "ADMKT",
+   "frozen_at_self": "2026-11-06T14:21:02Z",
+   "path": "digital-twin/data/forecasts/ADMKT_2026-11-05_approved_frozen.json",
+   "quarter": "2027-12-31",
+   "sha256": "640c33e7480b237ae1d2b224b4d5f6e02830499eee96b1c1c5830cf34cb0c030",
+   "track": "twin"
+  },
+  {
+   "entity": "ADMKT",
+   "frozen_at_self": "2026-11-05T19:47:33Z",
+   "path": "digital-twin/data/forecasts/ADMKT_2026-11-05_frozen.json",
+   "quarter": "2027-12-31",
+   "sha256": "5984f6983faa380c16e0fdb6911b2b370b73fdf62f80cf91a93f2ce8fbd58b6f",
+   "track": "twin"
+  },
+  {
+   "entity": "ADMKT",
+   "frozen_at_self": "2026-11-06T17:11:44Z",
+   "path": "digital-twin/data/forecasts/ADMKT_2026-11-06_frozen.json",
+   "quarter": "2027-12-31",
+   "sha256": "10bc06de579317e664e02308dae743540b097c2d327d898c95ac025f4f5ba068",
+   "track": "twin"
+  },
+  {
+   "entity": "ADMKT",
+   "frozen_at_self": "2026-11-09T22:48:42Z",
+   "path": "digital-twin/data/forecasts/ADMKT_2026-11-09_frozen.json",
+   "quarter": "2027-12-31",
+   "sha256": "fb5886acc411f4345a898b2026a6988523b87921b41069e9c39ad8a093b2a7df",
+   "track": "twin"
+  },
+  {
+   "entity": "ADMKT",
+   "frozen_at_self": "2026-11-10T14:20:46Z",
+   "path": "digital-twin/data/forecasts/ADMKT_2026-11-10_frozen.json",
+   "quarter": "2027-12-31",
+   "sha256": "4ef6339b013cdd1e739155980beb5b8960bcb5a8d1daf786a918528dd4e19b75",
+   "track": "twin"
+  },
+  {
+   "entity": "ADMKT",
+   "frozen_at_self": "2026-11-11T15:27:35Z",
+   "path": "digital-twin/data/forecasts/ADMKT_2026-11-11_frozen.json",
+   "quarter": "2027-12-31",
+   "sha256": "6ab8bba0c4ddb4a621dab2a05c971d3e989489b7cd4935d924009679a87a8d47",
+   "track": "twin"
+  },
+  {
+   "entity": "AMZN",
+   "frozen_at_self": "2026-11-13T15:15:13Z",
+   "path": "digital-twin/data/forecasts/AMZN_2026-11-13_frozen.json",
+   "quarter": "2026-12-31",
+   "sha256": "9a7060aea72a35e50337da3992ca1fd8d16579f763ec20251bce056c01e11184",
+   "track": "twin"
+  },
+  {
+   "entity": "ANT",
+   "frozen_at_self": "2026-11-02T18:23:23Z",
+   "path": "digital-twin/data/forecasts/ANT_2026-11-02-preAN009live_frozen.json",
+   "quarter": "2026-12-31",
+   "sha256": "c3adf1360466d8560ca9da2f5ca3ee7d5cec8d6945adeea016fafe9145823c88",
+   "track": "twin"
+  },
+  {
+   "entity": "ANT",
+   "frozen_at_self": "2026-11-02T19:05:05Z",
+   "path": "digital-twin/data/forecasts/ANT_2026-11-02_frozen.json",
+   "quarter": "2026-12-31",
+   "sha256": "2c744f8366ba87ff30d91d8de7b80e2d875ece2d02e8fcc8ee2793251fcb2a6b",
+   "track": "twin"
+  },
+  {
+   "entity": "APP",
+   "frozen_at_self": "2026-11-05T15:45:12Z",
+   "path": "digital-twin/data/forecasts/APP_2026-11-05_frozen.json",
+   "quarter": "2026-12-31",
+   "sha256": "8508a3bd15b1f1cabf0a990cc93514b99a27cbb4ca2f7e7e6cbd525152be5904",
+   "track": "twin"
+  },
+  {
+   "entity": "CART",
+   "frozen_at_self": "2026-11-06T18:14:51Z",
+   "path": "digital-twin/data/forecasts/CART_2026-11-06_frozen.json",
+   "quarter": "2026-12-31",
+   "sha256": "e6a5831b64b0cec6a5b580cb0aa80783336948755fa8eeb8918722e1fd0199b5",
+   "track": "twin"
+  },
+  {
+   "entity": "DASH",
+   "frozen_at_self": "2026-10-29T11:40:00Z",
+   "path": "digital-twin/data/forecasts/DASH_2026-10-29_frozen.json",
+   "quarter": "2026-12-31",
+   "sha256": "b4bfd85ed2ef5535a2648c36a23eed1d39131d813dd433c97ab7c7a58addb45f",
+   "track": "twin"
+  },
+  {
+   "entity": "GOOGL",
+   "frozen_at_self": "2026-10-29T18:28:44Z",
+   "path": "digital-twin/data/forecasts/GOOGL_2026-10-29_G006_frozen.json",
+   "quarter": "2026-12-31",
+   "sha256": "22e5b499c5444ebdd56fb7c932b25b195bdd6f229d4a4910dfe61d8bcc5c0752",
+   "track": "twin"
+  },
+  {
+   "entity": "GOOGL",
+   "frozen_at_self": "2026-10-29T14:00:30Z",
+   "path": "digital-twin/data/forecasts/GOOGL_2026-10-29_frozen.json",
+   "quarter": "2026-12-31",
+   "sha256": "c91066c20450d19568167de2c9d2bb0a0d13d7ef33713d2039915d81d83e7aff",
+   "track": "twin"
+  },
+  {
+   "entity": "META",
+   "frozen_at_self": "2026-10-22T14:58:16Z",
+   "path": "digital-twin/data/forecasts/META_2026-10-22_frozen.json",
+   "quarter": "2026-12-31",
+   "sha256": "f7ed3f9ad9ec5c00a19105cae66eac576d300bc4d7fde9f397dc27ad61893009",
+   "track": "twin"
+  },
+  {
+   "entity": "NFLX",
+   "frozen_at_self": "2026-10-21T20:51:37Z",
+   "path": "digital-twin/data/forecasts/NFLX_2026-10-21_frozen.json",
+   "quarter": "2026-12-31",
+   "sha256": "b87fc6ecbb587f39430469ff980eeaf3aba823252e887594ac5ddb291a059f62",
+   "track": "twin"
+  },
+  {
+   "entity": "NFLX",
+   "frozen_at_self": "2026-11-13T05:26:23Z",
+   "path": "digital-twin/data/forecasts/NFLX_2026-11-13_frozen.json",
+   "quarter": "2026-12-31",
+   "sha256": "b6e760df06f6a415d4f0851dcf730221ade37416a2e5fca39f450d6ef5c96c44",
+   "track": "twin"
+  },
+  {
+   "entity": "PINS",
+   "frozen_at_self": "2026-11-13T15:39:05Z",
+   "path": "digital-twin/data/forecasts/PINS_2026-11-13_frozen.json",
+   "quarter": "2026-12-31",
+   "sha256": "ca0bcaf06f86caea95bae0bf9d4f66676ce50b0cff9ee744095ce5d640d6bc00",
+   "track": "twin"
+  },
+  {
+   "entity": "RBLX",
+   "frozen_at_self": "2026-11-13T16:41:35Z",
+   "path": "digital-twin/data/forecasts/RBLX_2026-11-13_frozen.json",
+   "quarter": "2026-12-31",
+   "sha256": "4d88ed054a0ca9a91ebe37ead15312fc22b0a9ad55a7370c73527a736e982ae2",
+   "track": "twin"
+  },
+  {
+   "entity": "RDDT",
+   "frozen_at_self": "2026-11-13T15:45:47Z",
+   "path": "digital-twin/data/forecasts/RDDT_2026-11-13_frozen.json",
+   "quarter": "2026-12-31",
+   "sha256": "3b304e5d6759426c816095349c96a4aa7e91f74ddc5f5892afbabc30d1e3b33f",
+   "track": "twin"
+  },
+  {
+   "entity": "SHOP",
+   "frozen_at_self": "2026-11-03T15:56:07Z",
+   "path": "digital-twin/data/forecasts/SHOP_2026-11-03_frozen.json",
+   "quarter": "2026-12-31",
+   "sha256": "01473d013236181b05d608ea259b47ad06abc8c7890579329a0b6665c7b073a3",
+   "track": "twin"
+  },
+  {
+   "entity": "TOST",
+   "frozen_at_self": "2026-11-04T18:08:49Z",
+   "path": "digital-twin/data/forecasts/TOST_2026-11-04_frozen.json",
+   "quarter": "2026-12-31",
+   "sha256": "15632bb53fda71e42a3974761d448e4f1892c4148a83b3d57132dcf1f35cdd79",
+   "track": "twin"
+  },
+  {
+   "entity": "TOST",
+   "frozen_at_self": "2026-11-04T17:51:44Z",
+   "path": "digital-twin/data/forecasts/TOST_2026-11-04_preview_frozen.json",
+   "quarter": "2026-12-31",
+   "sha256": "4c8b9f910efe740a981a66f54dcd0f6eaa8a3e1f993291a65dd64fb01ca05138",
+   "track": "twin"
+  },
+  {
+   "entity": "TTD",
+   "frozen_at_self": "2026-11-10T22:01:51Z",
+   "path": "digital-twin/data/forecasts/TTD_2026-11-10_frozen.json",
+   "quarter": "2026-12-31",
+   "sha256": "5251b09b8aab36aaec42005e1f27594c344c9eaf6b85a4dd32a5af9d8ad3f5ee",
+   "track": "twin"
+  },
+  {
+   "entity": "UBER",
+   "frozen_at_self": "2026-11-13T15:29:21Z",
+   "path": "digital-twin/data/forecasts/UBER_2026-11-13_frozen.json",
+   "quarter": "2026-12-31",
+   "sha256": "5b278b67865c4805a3c534e729dfea230d7b13cc713f45e1294fb852501533b9",
+   "track": "twin"
+  },
+  {
+   "entity": "U",
+   "frozen_at_self": "2026-11-05T16:11:06Z",
+   "path": "digital-twin/data/forecasts/U_2026-11-05_frozen.json",
+   "quarter": "2026-12-31",
+   "sha256": "2854a82b4bc4382017844d058376b57dacd9b3053de5dcc76460295803b18bad",
+   "track": "twin"
+  },
+  {
+   "entity": "AAPL",
+   "frozen_at_self": null,
+   "path": "sec-model-builder/output/AAPL/AAPL_model_forecast.xlsx",
+   "quarter": null,
+   "sha256": "b36a786a2f768264314a98e3ae93e288616413609b0e05085c9af99dc96f896e",
+   "track": "drivers"
+  },
+  {
+   "entity": "AAPL",
+   "frozen_at_self": null,
+   "path": "sec-model-builder/output/AAPL/AAPL_model_forecast_scenarios.xlsx",
+   "quarter": null,
+   "sha256": "bb1fa1521f5b3cbe6619f6869dfc56f18d7146906d8a91660833cc705b049394",
+   "track": "drivers"
+  },
+  {
+   "entity": "ABNB",
+   "frozen_at_self": null,
+   "path": "sec-model-builder/output/ABNB/ABNB_model_forecast.xlsx",
+   "quarter": null,
+   "sha256": "eb0a057122f5b54ead80fb546001ea93163ac99baf31e7f101a479ef2575d313",
+   "track": "drivers"
+  },
+  {
+   "entity": "AMZN",
+   "frozen_at_self": null,
+   "path": "sec-model-builder/output/AMZN/AMZN_model_forecast.xlsx",
+   "quarter": null,
+   "sha256": "ff6b12c0bbf1327315fd204ff6748a29402b1ec5b921f7ac4e10a297cb9fbd1e",
+   "track": "drivers"
+  },
+  {
+   "entity": "AMZN",
+   "frozen_at_self": null,
+   "path": "sec-model-builder/output/AMZN/AMZN_model_forecast_pre_evidence.xlsx",
+   "quarter": null,
+   "sha256": "4a98905e745a0bcad0e075bc68565bd97b2a01c6c64b1bb0972827895ad37d50",
+   "track": "drivers"
+  },
+  {
+   "entity": "AMZN",
+   "frozen_at_self": null,
+   "path": "sec-model-builder/output/AMZN/AMZN_model_forecast_scenarios.xlsx",
+   "quarter": null,
+   "sha256": "c9e275b8da504324e7507df440ce4fc2dc881206b962286689459267a2f0b833",
+   "track": "drivers"
+  },
+  {
+   "entity": "ANT",
+   "frozen_at_self": null,
+   "path": "sec-model-builder/output/ANT/ANT_model_forecast.xlsx",
+   "quarter": null,
+   "sha256": "f9ab80a7dbb4ce148df216e63e4c0fb648ca67b751df37c4f841d989b44ff064",
+   "track": "drivers"
+  },
+  {
+   "entity": "ANT",
+   "frozen_at_self": null,
+   "path": "sec-model-builder/output/ANT/ANT_model_forecast_S-1A_2026-11-02.xlsx",
+   "quarter": null,
+   "sha256": "5e96d746d96fcb9a04aaee4f5af7926ebd51cf0f9ce5cdda94b12775a722acd9",
+   "track": "drivers"
+  },
+  {
+   "entity": "ANT",
+   "frozen_at_self": null,
+   "path": "sec-model-builder/output/ANT/ANT_model_forecast_S-1A_2026-11-02_PREVIEW.xlsx",
+   "quarter": null,
+   "sha256": "ab6b317e549399478ef3d6a9efa8a76e50f6be479bbd3b43e285bc85e1da9fd7",
+   "track": "drivers"
+  },
+  {
+   "entity": "ANT",
+   "frozen_at_self": null,
+   "path": "sec-model-builder/output/ANT/ANT_model_forecast_S-1A_2026-11-02_ev.xlsx",
+   "quarter": null,
+   "sha256": "d9c1f4824606a2d7bb03630b469294f9bf8802f14d3cfc8e62d2414f5074c88b",
+   "track": "drivers"
+  },
+  {
+   "entity": "APP",
+   "frozen_at_self": null,
+   "path": "sec-model-builder/output/APP/APP_model_forecast (Q3 26 actuals, 10-Q).xlsx",
+   "quarter": null,
+   "sha256": "cabffd5b8dc7457a7aa56b30bc4ab9177c11a6a341f4fb66008145b89dda71d8",
+   "track": "drivers"
+  },
+  {
+   "entity": "APP",
+   "frozen_at_self": null,
+   "path": "sec-model-builder/output/APP/APP_model_forecast.xlsx",
+   "quarter": null,
+   "sha256": "824062f14f8ff74eb6e68cf145570dfec37bb71598002e3241a88d34adf4c57d",
+   "track": "drivers"
+  },
+  {
+   "entity": "BABA",
+   "frozen_at_self": null,
+   "path": "sec-model-builder/output/BABA/BABA_model_forecast.xlsx",
+   "quarter": null,
+   "sha256": "41749655a3738a5bb67c90f4aaca6cbf539847084a8a313f860e8f98d757d568",
+   "track": "drivers"
+  },
+  {
+   "entity": "CART",
+   "frozen_at_self": null,
+   "path": "sec-model-builder/output/CART/CART_model_forecast (rebuilt 2026-10-22 1206).xlsx",
+   "quarter": null,
+   "sha256": "46ebc91ced3e173c697b8379c92f76039301199fecc8cfd9a75c4a26bc1c94b7",
+   "track": "drivers"
+  },
+  {
+   "entity": "CART",
+   "frozen_at_self": null,
+   "path": "sec-model-builder/output/CART/CART_model_forecast.xlsx",
+   "quarter": null,
+   "sha256": "2cf35cbf70bd15ee206b90754e612175c2d9c816fbe391639dda9709e46d6c1c",
+   "track": "drivers"
+  },
+  {
+   "entity": "COST",
+   "frozen_at_self": null,
+   "path": "sec-model-builder/output/COST/COST_model_forecast.xlsx",
+   "quarter": null,
+   "sha256": "3c6bbfd779413408dbdbf2ab3a1f0ceb3a8b8c5506ebb0101ef7b2c5ac385621",
+   "track": "drivers"
+  },
+  {
+   "entity": "DASH",
+   "frozen_at_self": null,
+   "path": "sec-model-builder/output/DASH/DASH_model_forecast.xlsx",
+   "quarter": null,
+   "sha256": "cd6279f1a2787edb4f11940953c5cf91689ad6bdd1ea517c8deec78e7aef0ea7",
+   "track": "drivers"
+  },
+  {
+   "entity": "EXPE",
+   "frozen_at_self": null,
+   "path": "sec-model-builder/output/EXPE/EXPE_model_forecast (Q3 26 actuals, 10-Q).xlsx",
+   "quarter": null,
+   "sha256": "bb90a007d59457e8cca2c4288cce82fc1a195bb3a7aff058e5946dc2166ac45d",
+   "track": "drivers"
+  },
+  {
+   "entity": "EXPE",
+   "frozen_at_self": null,
+   "path": "sec-model-builder/output/EXPE/EXPE_model_forecast.xlsx",
+   "quarter": null,
+   "sha256": "780cc912db03dc5ce06b4b4b81db2925108fdd5182d6fa114063d9cade3874fe",
+   "track": "drivers"
+  },
+  {
+   "entity": "GOOGL",
+   "frozen_at_self": null,
+   "path": "sec-model-builder/output/GOOGL/GOOGL_model_forecast (rebuilt 2026-10-29 1316).xlsx",
+   "quarter": null,
+   "sha256": "5df21fb9172659314259b4b636e7e12e0fbcb979a29416e4d34c661f4090310c",
+   "track": "drivers"
+  },
+  {
+   "entity": "GOOGL",
+   "frozen_at_self": null,
+   "path": "sec-model-builder/output/GOOGL/GOOGL_model_forecast.xlsx",
+   "quarter": null,
+   "sha256": "ac43abec3a5fdeb6974c024760482f12247417a14f128770dac931d4488159cc",
+   "track": "drivers"
+  },
+  {
+   "entity": "GOOGL",
+   "frozen_at_self": null,
+   "path": "sec-model-builder/output/GOOGL/GOOGL_model_forecast_search_engine (2026-10-29).xlsx",
+   "quarter": null,
+   "sha256": "3c884dff81908b5ccf09d419319765de3b42828d009cc15feae34965b81a7f02",
+   "track": "drivers"
+  },
+  {
+   "entity": "MELI",
+   "frozen_at_self": null,
+   "path": "sec-model-builder/output/MELI/MELI_model_forecast.xlsx",
+   "quarter": null,
+   "sha256": "2c67922db9c210bdb45c559f88410973896de1c0d76dad7a6edf0a709fdcc318",
+   "track": "drivers"
+  },
+  {
+   "entity": "META",
+   "frozen_at_self": null,
+   "path": "sec-model-builder/output/META/META_model_forecast.xlsx",
+   "quarter": null,
+   "sha256": "d86b256e6649b91910480b460243813275a0df85f30c3794428deb37c528577c",
+   "track": "drivers"
+  },
+  {
+   "entity": "MSFT",
+   "frozen_at_self": null,
+   "path": "sec-model-builder/output/MSFT/MSFT_model_forecast (Q1 27 actuals, 10-Q).xlsx",
+   "quarter": null,
+   "sha256": "35982267e8e71b56c7da6e4d86704d9af0c9596a9760c9717a656fca84ecf7a1",
+   "track": "drivers"
+  },
+  {
+   "entity": "MSFT",
+   "frozen_at_self": null,
+   "path": "sec-model-builder/output/MSFT/MSFT_model_forecast.xlsx",
+   "quarter": null,
+   "sha256": "9ce2528f966d7c7864fbeb47b74b51354cfa583f1e967ad94b2f022009867bef",
+   "track": "drivers"
+  },
+  {
+   "entity": "PINS",
+   "frozen_at_self": null,
+   "path": "sec-model-builder/output/PINS/PINS_model_forecast.xlsx",
+   "quarter": null,
+   "sha256": "ed37e08ecde1f5103042d8b718d5d4c05b4c4b7e82e06332caaf5da146e377c9",
+   "track": "drivers"
+  },
+  {
+   "entity": "RBLX",
+   "frozen_at_self": null,
+   "path": "sec-model-builder/output/RBLX/RBLX_model_forecast.xlsx",
+   "quarter": null,
+   "sha256": "60b3f3e961888ac9502a3d52cf1bb79f6e57aab9539ef2b60078b17995c22fcf",
+   "track": "drivers"
+  },
+  {
+   "entity": "RDDT",
+   "frozen_at_self": null,
+   "path": "sec-model-builder/output/RDDT/RDDT_model_forecast.xlsx",
+   "quarter": null,
+   "sha256": "ab06444a3cd66af13828557964d7cef4e8d8e0fbb6e112130bb17c5a8b1a209d",
+   "track": "drivers"
+  },
+  {
+   "entity": "SHOP",
+   "frozen_at_self": null,
+   "path": "sec-model-builder/output/SHOP/SHOP_model_forecast (rebuilt 2026-10-19 1434).xlsx",
+   "quarter": null,
+   "sha256": "7886412c0ce571f3b92606ae12afbd730855df248e0095cc559b5d6bae7ebf21",
+   "track": "drivers"
+  },
+  {
+   "entity": "SHOP",
+   "frozen_at_self": null,
+   "path": "sec-model-builder/output/SHOP/SHOP_model_forecast.xlsx",
+   "quarter": null,
+   "sha256": "61a2d84027fe471dbc2380f0fef1a5505bfe74794c9a9300dda80994b83a2961",
+   "track": "drivers"
+  },
+  {
+   "entity": "TOST",
+   "frozen_at_self": null,
+   "path": "sec-model-builder/output/TOST/TOST_model_forecast.xlsx",
+   "quarter": null,
+   "sha256": "5b9737ed551dc6dbd40f256057c68b9f1ca1d38bf4983a648f864b9bd0db6268",
+   "track": "drivers"
+  },
+  {
+   "entity": "TTD",
+   "frozen_at_self": null,
+   "path": "sec-model-builder/output/TTD/TTD_model_forecast.xlsx",
+   "quarter": null,
+   "sha256": "4f8cc6600a6fd0d939027847e2c2ee8bf0170b1bcb6217134d47becb64c93fc7",
+   "track": "drivers"
+  },
+  {
+   "entity": "TTD",
+   "frozen_at_self": null,
+   "path": "sec-model-builder/output/TTD/work_pre_evidence_TTD_model_forecast.xlsx",
+   "quarter": null,
+   "sha256": "c7d2740a2438a20a6f5a131bd7319eb15a7577d0fb8466f09d5d7303fab079f1",
+   "track": "drivers"
+  },
+  {
+   "entity": "U",
+   "frozen_at_self": null,
+   "path": "sec-model-builder/output/U/U_model_forecast.xlsx",
+   "quarter": null,
+   "sha256": "f0e4276ddb1a9b002dad3cfe602b97cef4ba7ba637780335b621df84cd513f96",
+   "track": "drivers"
+  },
+  {
+   "entity": "U",
+   "frozen_at_self": null,
+   "path": "sec-model-builder/output/U/work_pre_evidence_U_model_forecast.xlsx",
+   "quarter": null,
+   "sha256": "197dcab5b3c50d14857d29499ff48980f6eee753f5e27e1f4e8cbcd91c51a2a1",
+   "track": "drivers"
+  },
+  {
+   "entity": "U",
+   "frozen_at_self": null,
+   "path": "sec-model-builder/output/U/work_v1_U_model_forecast.xlsx",
+   "quarter": null,
+   "sha256": "f0e4276ddb1a9b002dad3cfe602b97cef4ba7ba637780335b621df84cd513f96",
+   "track": "drivers"
+  },
+  {
+   "entity": "WMT",
+   "frozen_at_self": null,
+   "path": "sec-model-builder/output/WMT/WMT_model_forecast.xlsx",
+   "quarter": null,
+   "sha256": "22dd345d554729fc52a07bcfbd9480a9da1e6bd1efd2f15e3f6b2d94d347740e",
+   "track": "drivers"
+  }
+ ],
+ "n": 66,
+ "purpose": "Pre-registration of forecasts for quarters not yet reported. Hashes only."
+}

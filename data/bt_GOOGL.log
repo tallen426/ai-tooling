@@ -1,25 +1,79 @@
 == GOOGL 2024-12-31
-GOOGL 2024-12-31 {'revenue': 100352.9765625, 'search_revenue': 49841.6875, 'youtube_revenue': 11487.59375, 'cloud_revenue': 17120.66015625, 'capex': 15534.583984375} 721.7 removed: 0
-== GOOGL 2025-03-31
-GOOGL 2025-03-31 {'revenue': 93122.953125, 'search_revenue': 51411.046875, 'youtube_revenue': 8677.630859375, 'cloud_revenue': 16729.1015625, 'capex': 17252.091796875} 584.3 removed: 0
-== GOOGL 2025-06-30
-E1130 15:44:44.199858 101312448 slow_operation_alarm.cc:74] 
+E1130 18:54:38.650278 101461433 slow_operation_alarm.cc:74] 
 ********************************
 [Compiling module jit_scan for CPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
 ********************************
-E1130 15:44:47.962461 101308905 slow_operation_alarm.cc:141] The operation took 2m3.770985s
+E1130 18:55:01.866822 101455914 slow_operation_alarm.cc:141] The operation took 2m23.222629s
 
 ********************************
 [Compiling module jit_scan for CPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
 ********************************
-GOOGL 2025-06-30 {'revenue': 96433.015625, 'search_revenue': 48325.3828125, 'youtube_revenue': 10004.80859375, 'cloud_revenue': 18324.814453125, 'capex': 20120.82421875} 717.2 removed: 2
+GOOGL 2024-12-31 {'revenue': 99450.65625, 'search_revenue': 53810.75390625, 'youtube_revenue': 10706.09765625, 'cloud_revenue': 12292.015625, 'capex': 14805.755859375} 729.8 removed: 0
+== GOOGL 2025-03-31
+E1130 19:10:04.962402 101473974 slow_operation_alarm.cc:74] 
+********************************
+[Compiling module jit_scan for CPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+E1130 19:11:03.612040 101466834 slow_operation_alarm.cc:141] The operation took 2m58.654704s
+
+********************************
+[Compiling module jit_scan for CPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+GOOGL 2025-03-31 {'revenue': 91604.828125, 'search_revenue': 50409.84765625, 'youtube_revenue': 9458.5693359375, 'cloud_revenue': 12823.099609375, 'capex': 15570.3662109375} 1066.5 removed: 0
+== GOOGL 2025-06-30
+E1130 19:27:04.595752 101487320 slow_operation_alarm.cc:74] 
+********************************
+[Compiling module jit_scan for CPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+E1130 19:27:49.071868 101483149 slow_operation_alarm.cc:141] The operation took 2m44.485276s
+
+********************************
+[Compiling module jit_scan for CPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+GOOGL 2025-06-30 {'revenue': 97108.015625, 'search_revenue': 55063.2890625, 'youtube_revenue': 9606.123046875, 'cloud_revenue': 13370.7646484375, 'capex': 18647.95703125} 921.0 removed: 2
 == GOOGL 2025-09-30
-GOOGL 2025-09-30 {'revenue': 98945.734375, 'search_revenue': 60423.3671875, 'youtube_revenue': 9482.490234375, 'cloud_revenue': 12531.6025390625, 'capex': 25618.515625} 859.9 removed: 5
+E1130 19:43:10.043255 101499531 slow_operation_alarm.cc:74] 
+********************************
+[Compiling module jit_scan for CPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+E1130 19:43:12.518369 101494341 slow_operation_alarm.cc:141] The operation took 2m2.486266s
+
+********************************
+[Compiling module jit_scan for CPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+GOOGL 2025-09-30 {'revenue': 101122.53125, 'search_revenue': 56759.9921875, 'youtube_revenue': 9765.6318359375, 'cloud_revenue': 14548.6328125, 'capex': 24411.740234375} 876.8 removed: 5
 == GOOGL 2025-12-31
-GOOGL 2025-12-31 {'revenue': 115269.8671875, 'search_revenue': 57801.5390625, 'youtube_revenue': 9845.01171875, 'cloud_revenue': 20372.123046875, 'capex': 25484.333984375} 1051.2 removed: 2
+E1130 19:59:20.494999 101509499 slow_operation_alarm.cc:74] 
+********************************
+[Compiling module jit_scan for CPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+E1130 19:59:36.207808 101502858 slow_operation_alarm.cc:141] The operation took 2m15.718894s
+
+********************************
+[Compiling module jit_scan for CPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+GOOGL 2025-12-31 {'revenue': 117454.6875, 'search_revenue': 64734.59765625, 'youtube_revenue': 11912.244140625, 'cloud_revenue': 16696.107421875, 'capex': 25114.205078125} 950.8 removed: 2
 == GOOGL 2026-03-31
-GOOGL 2026-03-31 {'revenue': 108789.1953125, 'search_revenue': 63399.3828125, 'youtube_revenue': 2722.283203125, 'cloud_revenue': 22938.296875, 'capex': 31937.4296875} 672.6 removed: 0
+E1130 20:15:10.682471 101516776 slow_operation_alarm.cc:74] 
+********************************
+[Compiling module jit_scan for CPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+E1130 20:15:33.248255 101512856 slow_operation_alarm.cc:141] The operation took 2m22.577518s
+
+********************************
+[Compiling module jit_scan for CPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+GOOGL 2026-03-31 {'revenue': 110377.796875, 'search_revenue': 61952.7890625, 'youtube_revenue': 9938.15625, 'cloud_revenue': 18062.234375, 'capex': 30714.23046875} 956.1 removed: 0
 == GOOGL 2026-06-30
-GOOGL 2026-06-30 {'revenue': 117673.4609375, 'search_revenue': 42335.828125, 'youtube_revenue': 13351.078125, 'cloud_revenue': 34955.3984375, 'capex': 41070.77734375} 512.8 removed: 1
+E1130 20:31:06.187416 101527943 slow_operation_alarm.cc:74] 
+********************************
+[Compiling module jit_scan for CPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+E1130 20:36:34.509888 101523582 slow_operation_alarm.cc:141] The operation took 7m32.449918s
+
+********************************
+[Compiling module jit_scan for CPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+GOOGL 2026-06-30 {'revenue': 117229.46875, 'search_revenue': 63700.9765625, 'youtube_revenue': 10511.9375, 'cloud_revenue': 21688.02734375, 'capex': 38594.40234375} 1138.0 removed: 1
 == GOOGL 2026-09-30
-GOOGL 2026-09-30 {'revenue': 126345.6875, 'search_revenue': 56703.2734375, 'youtube_revenue': 8966.77734375, 'cloud_revenue': 34589.91015625, 'capex': 53602.75} 482.5 removed: 0
+GOOGL 2026-09-30 {'revenue': 125578.859375, 'search_revenue': 66359.765625, 'youtube_revenue': 11203.587890625, 'cloud_revenue': 26325.359375, 'capex': 54633.3125} 487.0 removed: 0

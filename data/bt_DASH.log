@@ -1,61 +1,70 @@
 == DASH 2024-12-31
-E1130 15:27:58.048899 101294499 slow_operation_alarm.cc:74] 
+E1130 18:55:09.675162 101461800 slow_operation_alarm.cc:74] 
 ********************************
 [Compiling module jit_scan for CPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
 ********************************
-E1130 15:27:58.511322 101286314 slow_operation_alarm.cc:141] The operation took 2m0.469303s
+E1130 18:56:23.381035 101455913 slow_operation_alarm.cc:141] The operation took 3m13.711322s
 
 ********************************
 [Compiling module jit_scan for CPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
 ********************************
-DASH 2024-12-31 {'revenue': 2904.072021484375, 'orders': 684.3775634765625, 'marketplace_gov': 21237.04296875, 'adj_ebitda': 617.9110717773438, 'gov_per_order': 31.054136276245117, 'net_revenue_margin': 0.13660255074501038} 843.7 removed: 0
+DASH 2024-12-31 {'revenue': 2870.49951171875, 'orders': 682.3916015625, 'marketplace_gov': 21166.3359375, 'adj_ebitda': 597.1843872070312, 'gov_per_order': 31.0213623046875, 'net_revenue_margin': 0.1356317102909088} 981.1 removed: 0
 == DASH 2025-03-31
-E1130 15:37:51.593854 101306977 slow_operation_alarm.cc:74] 
+E1130 19:16:00.689263 101478178 slow_operation_alarm.cc:74] 
 ********************************
 [Compiling module jit_scan for CPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
 ********************************
-E1130 15:37:55.607262 101301141 slow_operation_alarm.cc:141] The operation took 2m4.019915s
+E1130 19:18:03.442105 101470299 slow_operation_alarm.cc:141] The operation took 4m2.796672s
 
 ********************************
 [Compiling module jit_scan for CPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
 ********************************
-DASH 2025-03-31 {'revenue': 3108.14697265625, 'orders': 746.3721313476562, 'marketplace_gov': 23172.158203125, 'adj_ebitda': 609.5025634765625, 'gov_per_order': 31.0350341796875, 'net_revenue_margin': 0.13430753350257874} 776.6 removed: 0
+DASH 2025-03-31 {'revenue': 3132.11865234375, 'orders': 750.8355712890625, 'marketplace_gov': 23280.490234375, 'adj_ebitda': 621.6171875, 'gov_per_order': 31.064640045166016, 'net_revenue_margin': 0.13448640704154968} 1296.4 removed: 0
 == DASH 2025-06-30
-E1130 15:59:02.234781 101325550 slow_operation_alarm.cc:74] 
+E1130 19:36:38.778989 101494804 slow_operation_alarm.cc:74] 
 ********************************
 [Compiling module jit_scan for CPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
 ********************************
-E1130 15:59:28.950991 101313300 slow_operation_alarm.cc:141] The operation took 2m26.722115s
+E1130 19:38:13.727464 101488512 slow_operation_alarm.cc:141] The operation took 3m34.954801s
 
 ********************************
 [Compiling module jit_scan for CPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
 ********************************
-DASH 2025-06-30 {'revenue': 3200.9580078125, 'orders': 761.2003173828125, 'marketplace_gov': 24177.296875, 'adj_ebitda': 672.3418579101562, 'gov_per_order': 31.775135040283203, 'net_revenue_margin': 0.13235613703727722} 1233.7 removed: 2
+DASH 2025-06-30 {'revenue': 3194.17333984375, 'orders': 765.9700927734375, 'marketplace_gov': 24100.125, 'adj_ebitda': 669.7129516601562, 'gov_per_order': 31.468067169189453, 'net_revenue_margin': 0.13246166706085205} 1150.9 removed: 2
 == DASH 2025-09-30
-E1130 16:18:41.063620 101339427 slow_operation_alarm.cc:74] 
+E1130 19:57:02.278047 101507924 slow_operation_alarm.cc:74] 
 ********************************
 [Compiling module jit_scan for CPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
 ********************************
-E1130 16:19:08.611721 101330859 slow_operation_alarm.cc:141] The operation took 2m27.556962s
+E1130 19:58:24.720965 101501374 slow_operation_alarm.cc:141] The operation took 3m22.449122s
 
 ********************************
 [Compiling module jit_scan for CPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
 ********************************
-DASH 2025-09-30 {'revenue': 3393.36279296875, 'orders': 804.4658203125, 'marketplace_gov': 24759.87890625, 'adj_ebitda': 738.7032470703125, 'gov_per_order': 30.798419952392578, 'net_revenue_margin': 0.1370786726474762} 1239.7 removed: 4
+DASH 2025-09-30 {'revenue': 3400.94921875, 'orders': 803.9530029296875, 'marketplace_gov': 24642.875, 'adj_ebitda': 768.9140625, 'gov_per_order': 30.705535888671875, 'net_revenue_margin': 0.13800615072250366} 1201.2 removed: 4
 == DASH 2025-12-31
-E1130 16:33:47.439825 101350901 slow_operation_alarm.cc:74] 
+E1130 20:16:50.458596 101517875 slow_operation_alarm.cc:74] 
 ********************************
 [Compiling module jit_scan for CPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
 ********************************
-E1130 16:33:48.604590 101346430 slow_operation_alarm.cc:141] The operation took 2m1.175237s
+E1130 20:18:48.725201 101513532 slow_operation_alarm.cc:141] The operation took 3m58.276773s
 
 ********************************
 [Compiling module jit_scan for CPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
 ********************************
-DASH 2025-12-31 {'revenue': 4024.34033203125, 'orders': 928.6915283203125, 'marketplace_gov': 29924.244140625, 'adj_ebitda': 878.0838623046875, 'gov_per_order': 32.21873474121094, 'net_revenue_margin': 0.13442069292068481} 784.2 removed: 2
+DASH 2025-12-31 {'revenue': 3968.123779296875, 'orders': 919.4788818359375, 'marketplace_gov': 29666.04296875, 'adj_ebitda': 786.4156494140625, 'gov_per_order': 32.24903106689453, 'net_revenue_margin': 0.13354399800300598} 1221.0 removed: 2
 == DASH 2026-03-31
-DASH 2026-03-31 {'revenue': 4227.2802734375, 'orders': 967.94140625, 'marketplace_gov': 32072.0703125, 'adj_ebitda': 689.4639282226562, 'gov_per_order': 33.11829376220703, 'net_revenue_margin': 0.13181248307228088} 607.8 removed: 0
+E1130 20:42:58.407752 101535575 slow_operation_alarm.cc:74] 
+********************************
+[Compiling module jit_scan for CPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+E1130 20:43:01.571766 101526467 slow_operation_alarm.cc:141] The operation took 2m3.167983s
+
+********************************
+[Compiling module jit_scan for CPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+DASH 2026-03-31 {'revenue': 4255.2216796875, 'orders': 971.3731689453125, 'marketplace_gov': 32047.77734375, 'adj_ebitda': 723.7525634765625, 'gov_per_order': 33.00343322753906, 'net_revenue_margin': 0.13270801305770874} 1093.1 removed: 0
 == DASH 2026-06-30
-DASH 2026-06-30 {'revenue': 4330.46875, 'orders': 996.3369750976562, 'marketplace_gov': 33885.4609375, 'adj_ebitda': 852.2147827148438, 'gov_per_order': 34.024169921875, 'net_revenue_margin': 0.12778759002685547} 553.1 removed: 0
+DASH 2026-06-30 {'revenue': 4259.064453125, 'orders': 971.2371826171875, 'marketplace_gov': 33203.2421875, 'adj_ebitda': 828.58056640625, 'gov_per_order': 34.193687438964844, 'net_revenue_margin': 0.1282314956188202} 552.4 removed: 0
 == DASH 2026-09-30
-DASH 2026-09-30 {'revenue': 4653.10498046875, 'orders': 1004.9547119140625, 'marketplace_gov': 34269.109375, 'adj_ebitda': 1016.7611083984375, 'gov_per_order': 34.10874938964844, 'net_revenue_margin': 0.13580742478370667} 510.7 removed: 61
+DASH 2026-09-30 {'revenue': 4747.12548828125, 'orders': 1030.632568359375, 'marketplace_gov': 35153.4296875, 'adj_ebitda': 1098.7490234375, 'gov_per_order': 34.08247756958008, 'net_revenue_margin': 0.13514937460422516} 506.5 removed: 61

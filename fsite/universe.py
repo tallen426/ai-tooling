@@ -6,6 +6,7 @@ Output columns: file, entity, quarter, evidence_class, official, headline, metri
 """
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 
@@ -54,7 +55,11 @@ def build() -> pd.DataFrame:
     led["headline"] = led["official"] & (led["strength"] >= 2)
     rows = []
     for _, r in led.iterrows():
-        d = json.loads((TWIN / r["file"]).read_text())
+        local = ROOT / "prereg" / "frozen" / Path(r["file"]).name  # byte-identical copy (R10), lets CI run without the twin
+        raw = (local if local.exists() else TWIN / r["file"]).read_bytes()
+        if hashlib.sha256(raw).hexdigest() != r["sha256"]:
+            raise RuntimeError(f"{r['file']}: content differs from the ledger hash")
+        d = json.loads(raw)
         for key, q in d["targets"].items():
             metric, role = canonical(r["entity"], key)
             if metric is None:

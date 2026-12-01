@@ -10,3 +10,4 @@ site/dist/
 site/src/.observablehq/
 site/src/*.md
 site/src/data/
+*.ots.bak

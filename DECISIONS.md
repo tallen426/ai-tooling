@@ -123,3 +123,35 @@ Actuals never come from the Excel models.
 - **All three flagships are re-run**, not only GOOGL. The fix applies to every point, whichever way it moves the results.
 - **v2 is kept and published next to v3**: outputs in `data/backtests/_superseded_v2/`, scores in `data/scores/_superseded_v2/`. The site shows both and says why v3 replaced v2.
 - **GOOGL's 1% floor** sits in the twin's *uncommitted* working `config.yaml`, labelled "G001: same floor as META until the fit is tested". META's (committed 2026-10-14) and DASH's (2026-10-15) predate the live freezes. Whether GOOGL's was in place for the live 10-19 freeze can't be shown from git.
+
+## R10. Pre-registration and post-print scoring commands (fixed 2026-11-30, before either command was written)
+**Pre-registration** (`python -m fsite.prereg`). For every digital-twin frozen forecast whose quarter has not printed and which is in no earlier manifest:
+1. **Freeze:** copy the file byte-identical into `prereg/frozen/`. The twin repo is only read.
+2. **Manifest:** write a new manifest of the new files' SHA-256 hashes. It records the previous manifest's hash, so the manifests form a chain. DRIVERS workbooks whose hash changed since the last manifest are included, as hashes only.
+3. **Commit:** commit the copies and the manifest to this repository. This alone gives git-only evidence.
+4. **OpenTimestamps:** stamp the manifest. Only its hash leaves the machine.
+5. **Wayback:** request a Save Page Now capture of each new company's public consensus pages, so a pre-print consensus capture exists. Results go to `prereg/spn_log.csv`.
+6. **Publish:** push to the git remote only with `--publish` **and** a recorded approval. Off until Thomas approves pushing.
+7. **Ledger:** add a row per file to `prereg/registrations.csv`: file, hash, manifest, commit, OTS status and Wayback capture.
+
+**Evidence classes, as R1 applies them to registered files.**
+- **Verified:** the manifest's OTS proof carries a Bitcoin attestation that is checked by recomputing the commitment and comparing it with the block's merkle root, as served by two independent block explorers that must agree.
+  - The evidence time is the block header time **plus 2 hours**. Header times can lag the true time, and the buffer can only make a forecast look later.
+  - Calendar "pending" attestations are not evidence.
+- **Git only:** the earliest commit, in the twin repo or in this one, of the byte-identical file.
+- **File time only:** neither of the above.
+
+A forecast takes the strongest class whose evidence time is before the print. The print time comes from `earnings_events` (R1: the earlier of 8-K acceptance and the release dateline).
+
+**A class is assigned once.** It is assigned the first time a post-print run finds the print, and it is never changed afterwards. Ledger rows that already have a class are never rewritten, and a test enforces this. An OTS upgrade obtained after the print still counts, because the attestation proves a time before the print; the class is still fixed at that first assignment.
+
+**Post-print scoring** (`python -m fsite.postprint`). In order:
+1. Refresh EDGAR submissions for the companies with registered, unscored forecasts.
+2. Rebuild earnings events and actuals (first reported, R5).
+3. Refresh consensus captures for those companies.
+4. Upgrade and verify the OTS proofs.
+5. Classify the newly printed forecasts and append them to the ledger.
+6. Rebuild the universe and scores, run the tests and rebuild the site.
+7. Commit.
+
+Scoring rules R2 and R5–R7 apply unchanged. A forecast whose actual is not yet filed stays NO_ACTUAL and is scored on a later run.

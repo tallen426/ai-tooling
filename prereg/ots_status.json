@@ -1,0 +1,13 @@
+{
+ "2026-11-30_q4-2026.json": {
+  "block_hash": "00000000000000000001bf62050942fdc4033ea025bed750babc87e0e2f0a0ad",
+  "block_time_utc": "2026-11-30T17:26:02Z",
+  "evidence_utc": "2026-11-30T19:26:02Z",
+  "explorers": [
+   "https://blockstream.info/api",
+   "https://mempool.space/api"
+  ],
+  "height": 978216,
+  "status": "VERIFIED"
+ }
+}

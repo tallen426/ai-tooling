@@ -1,0 +1,70 @@
+{
+ "entity": "GOOGL",
+ "quarter": "2026-12-31",
+ "frozen_at": "2026-10-29T14:00:30Z",
+ "run_id": "GOOGL-2026-10-29-p-7f8f03938a6f-20261029T095904",
+ "graph_version": "p-7f8f03938a6f",
+ "note": "from a PREVIEW (G001-G003, approved in session) run",
+ "targets": {
+  "revenue.total": {
+   "p10": 137211.6875,
+   "p50": 141080.90625,
+   "p90": 145316.21875,
+   "bench": {
+    "naive": 127577.0,
+    "seasonal": 141889.61714185216,
+    "guide_mid": null
+   }
+  },
+  "revenue.search": {
+   "p10": 67922.859375,
+   "p50": 70267.9375,
+   "p90": 72962.125,
+   "bench": {
+    "naive": 63350.0,
+    "seasonal": 70636.14032916719,
+    "guide_mid": null
+   }
+  },
+  "revenue.youtube": {
+   "p10": 12251.9453125,
+   "p50": 13021.6796875,
+   "p90": 13833.0419921875,
+   "bench": {
+    "naive": 11207.0,
+    "seasonal": 12432.441379982458,
+    "guide_mid": null
+   }
+  },
+  "revenue.cloud": {
+   "p10": 30634.365234375,
+   "p50": 33312.828125,
+   "p90": 35918.4453125,
+   "bench": {
+    "naive": 30709.0,
+    "seasonal": 35788.333839150226,
+    "guide_mid": null
+   }
+  },
+  "op_income": {
+   "p10": 39195.83984375,
+   "p50": 44700.63671875,
+   "p90": 51174.93359375,
+   "bench": {
+    "naive": 40576.0,
+    "seasonal": 46690.72575893429,
+    "guide_mid": null
+   }
+  },
+  "capex.total": {
+   "p10": 59926.5703125,
+   "p50": 63933.2421875,
+   "p90": 68199.7578125,
+   "bench": {
+    "naive": 51355.0,
+    "seasonal": 59712.27424539724,
+    "guide_mid": null
+   }
+  }
+ }
+}

@@ -1,14 +1,39 @@
 name: build
 on: [push, pull_request]
 jobs:
-  test:
+  test-and-site:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
         with:
           version: "0.13.10"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: site/package-lock.json
       - run: uv sync --locked
-      # Point-in-time and provenance checks run against the committed warehouse + manifest.
-      # The site build (Phase 4) adds the "every displayed number traces to a manifest row" gate.
+      # Point-in-time, leakage, provenance and site-registry tests against the committed warehouse + manifest.
       - run: uv run pytest -q
+      # Generate pages, build with Observable Framework, then the provenance gate: every number on every page is
+      # re-read from its committed file; any untraced digit, changed file or vendor value fails the build.
+      - run: uv run python -m fsite.site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site/dist
+
+  # Publishing is off until Thomas approves it: set the repository variable DEPLOY_PAGES=true to enable.
+  deploy:
+    needs: test-and-site
+    if: github.ref == 'refs/heads/main' && vars.DEPLOY_PAGES == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

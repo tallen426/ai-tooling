@@ -22,7 +22,7 @@ from .prov import ROOT, check_item, sha256
 
 DIST = ROOT / "site" / "dist"
 PROV = ROOT / "site" / "src" / "data" / "provenance.json"
-LABEL = re.compile(r"^(p10|p50|p90|p10–p90|p10–p50–p90|R[1-9]a?|v[1-3]|SHA-256|[0-9]{1,2}-[KQ]|10-Q/10-K)$")
+LABEL = re.compile(r"^(p10|p50|p90|p10–p90|p10–p50–p90|R[1-9][0-9]?a?|v[1-3]|SHA-256|[0-9]{1,2}-[KQ]|10-Q/10-K)$")
 SKIP = {"script", "style", "template", "head", "svg", "code", "pre"}
 
 

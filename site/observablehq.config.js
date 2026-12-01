@@ -18,6 +18,7 @@ export default {
       ]
     },
     {name: "Coverage", path: "/coverage"},
+    {name: "Pre-registered", path: "/preregistered"},
     {name: "Methodology", path: "/methodology"}
   ],
   sidebar: true,

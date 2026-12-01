@@ -33,6 +33,8 @@ ATT = "data/scores/attribution.parquet"
 ATTBT = "data/scores/attribution_backtest.parquet"
 LEDGER = "phase0/ledger_all_freezes.csv"
 MANIFEST = "prereg/manifests/2026-11-30_q4-2026.json"
+OTS = "prereg/ots_status.json"
+SPN = "prereg/spn_log.csv"
 HR = "data/scores/hindsight_register.csv"
 CONS = "data/warehouse/consensus.parquet"
 DEC = "DECISIONS.md"
@@ -216,9 +218,11 @@ class Site:
                 f'{self.sj(SUMBT, *btr, "direction", "diebold_mariano", "p_two_sided", f="x2")}: no significant edge.</p>'
                 f'<p><a href="./backtests">Backtests →</a></p></div>\n')
         out += (f'<div class="card"><h3>Pre-registered, next prints</h3><p class="big">{R.jcount(MANIFEST, ["files"], {"track": "twin"}, exclude={"entity": "BABA"})}'
-                f' <span class="u">frozen files</span></p><p>Hashed into a manifest on {R.json(MANIFEST, ["created_utc"], "date")}, '
-                f'with an OpenTimestamps proof of the manifest. They will be scored against the first-reported actuals.</p>'
-                f'<p><a href="./methodology#pre-registration">How this works →</a></p></div>\n')
+                f' <span class="u">frozen files</span></p><p>Hashed into a manifest on {R.json(MANIFEST, ["created_utc"], "date")}'
+                + (f', timestamped in Bitcoin block {R.json(OTS, [Path(MANIFEST).name, "height"], "int")}'
+                   if json.loads((ROOT / OTS).read_text()).get(Path(MANIFEST).name, {}).get("status") == "VERIFIED" else "")
+                + '. They will be scored against the first-reported actuals, whatever the result.</p>'
+                f'<p><a href="./preregistered">Files and proofs →</a></p></div>\n')
         out += "</div>\n\n"
         out += "## What the record does and does not show\n\n"
         out += (f"- **Edge over consensus is not established.** In the backtest, direction vs consensus was right "
@@ -573,6 +577,74 @@ class Site:
         out += self.provenance_note()
         return out
 
+    def page_prereg(self):
+        R = self.R
+        st = json.loads((ROOT / OTS).read_text()) if (ROOT / OTS).exists() else {}
+        out = frontmatter("Pre-registered forecasts")
+        out += ("Forecasts for quarters that have not been reported yet. Each frozen file is committed, its SHA-256 hash goes into a "
+                "manifest, and the manifest's hash is timestamped in the Bitcoin blockchain with OpenTimestamps. After the print, the "
+                "forecast is scored against the first-reported actual, whatever the result. Anyone can check the timestamps with the "
+                "files below; nothing here depends on trusting this site.\n\n")
+        out += "## Manifests and their timestamps\n\n"
+        rows = []
+        for mp in sorted((ROOT / "prereg/manifests").glob("*.json")):
+            rel, name = str(mp.relative_to(ROOT)), mp.name
+            s_ = st.get(name, {})
+            if s_.get("status") == "VERIFIED":
+                proof = (f'<span class="ok">verified</span>: Bitcoin block {R.json(OTS, [name, "height"], "int")}, '
+                         f'block time {R.json(OTS, [name, "block_time_utc"], "str")}')
+                ev = R.json(OTS, [name, "evidence_utc"], "str")
+            else:
+                proof, ev = esc(s_.get("status", "not yet checked")).lower().replace("_", " "), "–"
+            rows.append([f"<a href='./data/manifests/{name}' download>{R.json(rel, ['created_utc'], 'date')} manifest</a>",
+                         R.json(rel, ["created_utc"], "str"), R.json(rel, ["n"], "int"), f"<span class='mono'>{R.filehash(rel)}</span>", proof, ev,
+                         f"<a href='./data/manifests/{name}.ots' download>.ots proof</a>"])
+        out += table(["Manifest", "Created (UTC)", "Files", "Manifest SHA-256 (prefix)", "OpenTimestamps", "Evidence time", "Proof"], rows) + "\n\n"
+        out += ("<p class='fn'>Evidence time is the block's header time plus two hours, because header times can lag the true time; "
+                "the buffer can only make a forecast look later. Pending calendar attestations are not counted. "
+                "Verification compares the proof with the block's merkle root from two independent block explorers.</p>\n\n")
+        out += "## Forecasts awaiting their print\n\n"
+        rows = []
+        for e in sorted({x[2]["entity"] for x in self.prereg if x[2]["track"] == "twin"}):
+            for mrel, idx, f in self.pending(e):
+                name = Path(f["path"]).name
+                local = ROOT / "prereg/frozen" / name
+                if not local.exists():
+                    continue
+                rel = str(local.relative_to(ROOT))
+                d = json.loads(local.read_text())
+                key = next((k for k in d["targets"] if canonical(e, k)[0] == "revenue"), None)
+                sec = e not in ("ANT", "ADMKT")
+                band = (f"{R.json(rel, ['targets', key, 'p10'], 'mm')} – <b>{R.json(rel, ['targets', key, 'p50'], 'mm')}</b> – "
+                        f"{R.json(rel, ['targets', key, 'p90'], 'mm')}") if key and sec else '<span class="na">not scorable</span>' if not sec else "–"
+                cap = self.capture(e)
+                rows.append([f"<b>{esc(e)}</b>" + (f' <a href="./{e.lower()}">tearsheet</a>' if e in FLAGS else ""),
+                             R.json(rel, ["quarter"], "q"), R.json(mrel, ["files", idx, "frozen_at_self"], "date"),
+                             f"<span class='mono'>{R.json(mrel, ['files', idx, 'sha256'], 'hex12')}</span>", band, cap,
+                             f"<a href='./data/frozen/{name}' download>file</a>"])
+        out += table(["Co.", "Quarter", "Frozen", "File SHA-256 (prefix)", "Revenue p10 – p50 – p90 ($mm)", "Consensus capture", "Download"], rows, "num dense") + "\n\n"
+        out += ("<p class='fn'>Where a company has several freezes for one quarter, all are listed; the last one before the print is "
+                "official (R2). Consensus captures are Wayback Machine copies of the public estimates page, requested at registration so a "
+                "pre-print baseline exists; the figure itself is not reproduced here.</p>\n\n")
+        out += "## Check it yourself\n\n"
+        out += ("<ol><li>Download a forecast file and its manifest. Compute the file's hash with <code>shasum -a 256 FILE</code> and "
+                "find it in the manifest.</li><li>Download the manifest's proof and run <code>ots verify -f MANIFEST.json PROOF.ots</code> (downloaded names carry a short hash suffix, hence <code>-f</code>) with the "
+                "<a href='https://opentimestamps.org' rel='noopener'>OpenTimestamps client</a>. It reports the Bitcoin block that commits "
+                "to the manifest.</li><li>Compare that block's time with the company's results filing time on EDGAR.</li></ol>\n\n")
+        out += self.provenance_note()
+        return out
+
+    def capture(self, e):
+        p = ROOT / SPN
+        if not p.exists():
+            return "–"
+        log = pd.read_csv(p, dtype=str, keep_default_na=False)
+        c = log[(log["entity"] == e) & (log["page"] == "yahoo_analysis") & (log["capture"] != "")]
+        if not len(c):
+            return "–"
+        url = c.iloc[-1]["capture"]
+        return f'<a class="src" href="{esc(url)}" rel="noopener">archived {self.R.cell(SPN, {"capture": url}, "requested_utc", "date")}</a>'
+
     def page_method(self):
         R = self.R
         out = frontmatter("Methodology")
@@ -610,7 +682,9 @@ class Site:
                 f"timestamped with OpenTimestamps (only the hash leaves the machine). The current manifest was created "
                 f"{R.json(MANIFEST, ['created_utc'], 'date')} and lists {R.json(MANIFEST, ['n'], 'int')} files; the twin-track files are "
                 f"copied byte-for-byte into this site's repository and their hashes re-checked at every build. "
-                f"<a href='./data/manifest.json' download>Manifest</a> · <a href='./data/manifest.json.ots' download>OpenTimestamps proof</a>.\n\n")
+                "Each new manifest records the previous one's hash, so they form a chain. After a print, the forecast takes the strongest evidence class "
+                "whose evidence predates it (R10), and the class is never changed afterwards. "
+                "Files, proofs and verification status are on the [pre-registration page](./preregistered).\n\n")
         out += '<h2 id="leakage">Backtests and leakage controls</h2>\n\n'
         out += ("- The as-of date is a week before each print. Reported company data counts as known only after EDGAR shows the quarter printed; "
                 "the store's own timestamps are not trusted (some rows were found stamped early, and they are removed and counted).\n"
@@ -670,7 +744,7 @@ class Site:
     # --- write everything --------------------------------------------------------------------------
     def write(self):
         pages = {"index.md": self.page_index(), "track-record.md": self.page_track(), "backtests.md": self.page_backtests(),
-                 "coverage.md": self.page_coverage(), "methodology.md": self.page_method()}
+                 "coverage.md": self.page_coverage(), "methodology.md": self.page_method(), "preregistered.md": self.page_prereg()}
         for e in FLAGS:
             pages[f"{e.lower()}.md"] = self.tearsheet(e)
         data = SRC / "data"
@@ -687,8 +761,12 @@ class Site:
             (data / name).write_text(json.dumps(obj, default=str))
         shutil.copy(ROOT / HR, data / "hindsight_register.csv")
         shutil.copy(ROOT / DEC, data / "DECISIONS.txt")
-        shutil.copy(ROOT / MANIFEST, data / "manifest.json")
-        shutil.copy(ROOT / (MANIFEST + ".ots"), data / "manifest.json.ots")
+        (data / "manifests").mkdir()
+        for mp in (ROOT / "prereg/manifests").glob("*.json*"):
+            shutil.copy(mp, data / "manifests" / mp.name)
+        (data / "frozen").mkdir()
+        for fp in (ROOT / "prereg/frozen").glob("*.json"):
+            shutil.copy(fp, data / "frozen" / fp.name)
         self.R.dump(data / "provenance.json")
         return pages
 

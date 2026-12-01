@@ -111,6 +111,8 @@ def value(loc: dict):
         if loc["text"] not in txt:
             raise LookupError(f"const text {loc['text']!r} not in {loc['file']}")
         return loc["text"]
+    if k == "filehash":
+        return sha256(loc["file"])
     if k == "jcount":
         x = _json(loc["file"])
         for p in loc["path"]:
@@ -196,6 +198,9 @@ class Reg:
 
     def jcount(self, file, path, where=None, exclude=None):
         return self._add({"kind": "jcount", "file": file, "path": list(path), "where": where or {}, "exclude": exclude or {}}, "int")
+
+    def filehash(self, file):
+        return self._add({"kind": "filehash", "file": file}, "hex12")
 
     def const(self, text, file="DECISIONS.md"):
         return self._add({"kind": "const", "file": file, "text": text}, "str")

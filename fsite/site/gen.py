@@ -87,6 +87,20 @@ class Site:
         self.ledger = pd.read_csv(ROOT / LEDGER)
         self.cons = pd.read_parquet(ROOT / CONS)
         self.manifest = json.loads((ROOT / MANIFEST).read_text())
+        ev = pd.read_parquet(ROOT / "data/warehouse/earnings_events.parquet")
+        self.printed = set(zip(ev["ticker"], ev["quarter_end"]))
+        self.prereg = []  # (manifest path, index, entry) across the whole manifest chain
+        for mp in sorted((ROOT / "prereg/manifests").glob("*.json")):
+            for i, f in enumerate(json.loads(mp.read_text())["files"]):
+                self.prereg.append((str(mp.relative_to(ROOT)), i, f))
+
+    def pending(self, e):
+        """Pre-registered twin freezes for this company's next unprinted quarter, oldest first."""
+        c = [x for x in self.prereg if x[2]["track"] == "twin" and x[2]["entity"] == e and (e, x[2]["quarter"]) not in self.printed]
+        if not c:
+            return []
+        q = min(x[2]["quarter"] for x in c)
+        return sorted([x for x in c if x[2]["quarter"] == q], key=lambda x: x[2]["frozen_at_self"])
 
     # --- value shortcuts ---------------------------------------------------------------------------
     def lv(self, r, col, f=None, **kw):  # live row cell
@@ -201,7 +215,6 @@ class Site:
                 f'{self.sj(SUMBT, *btr, "point", "consensus", "skill_pooled", f="skill")}. Diebold–Mariano p = '
                 f'{self.sj(SUMBT, *btr, "direction", "diebold_mariano", "p_two_sided", f="x2")}: no significant edge.</p>'
                 f'<p><a href="./backtests">Backtests →</a></p></div>\n')
-        q4 = [f for f in self.manifest["files"] if f["track"] == "twin"]
         out += (f'<div class="card"><h3>Pre-registered, next prints</h3><p class="big">{R.jcount(MANIFEST, ["files"], {"track": "twin"}, exclude={"entity": "BABA"})}'
                 f' <span class="u">frozen files</span></p><p>Hashed into a manifest on {R.json(MANIFEST, ["created_utc"], "date")}, '
                 f'with an OpenTimestamps proof of the manifest. They will be scored against the first-reported actuals.</p>'
@@ -402,12 +415,13 @@ class Site:
         out += content(f"{e}.md", "*[Thesis: to be written by Thomas.]*") + "\n\n</div>\n\n"
         # next print
         out += '<h2 id="next">Pre-registered forecast for the next print</h2>\n\n'
-        q4 = sorted([f for f in self.manifest["files"] if f["entity"] == e and f["track"] == "twin"], key=lambda f: f["frozen_at_self"])
+        q4 = self.pending(e)
+        if not q4:
+            out += "No pre-registered forecast for an unreported quarter yet.\n\n"
         if q4:
-            latest = q4[-1]
+            mrel, idx, latest = q4[-1]
             rel = "prereg/frozen/" + Path(latest["path"]).name
             d = json.loads((ROOT / rel).read_text())
-            idx = self.manifest["files"].index(latest)
             rows = []
             for key, t in d["targets"].items():
                 m, role = canonical(e, key)
@@ -417,23 +431,27 @@ class Site:
                 rows.append([f"{METRIC[m][0]} <span class='u'>{METRIC[m][1]}</span>",
                              R.json(rel, ["targets", key, "p10"], f), f"<b>{R.json(rel, ['targets', key, 'p50'], f)}</b>",
                              R.json(rel, ["targets", key, "p90"], f)])
-            out += (f"Quarter {R.json(rel, ['quarter'], 'q')}, frozen {R.json(MANIFEST, ['files', idx, 'frozen_at_self'], 'date')}. "
-                    f"File hash {R.json(MANIFEST, ['files', idx, 'sha256'], 'hex12')}… is in the manifest timestamped with OpenTimestamps on "
-                    f"{R.json(MANIFEST, ['created_utc'], 'date')}"
-                    + (f"; {R.agg(LEDGER, 'count', 'int', where={'entity': e, 'class': 'NOT REPORTED / NO SEC FILER'})} freezes exist for this "
-                       "quarter and the last one before the print will be official (R2)" if len(q4) > 1 else "") + ".\n\n")
+            out += (f"Quarter {R.json(rel, ['quarter'], 'q')}, frozen {R.json(mrel, ['files', idx, 'frozen_at_self'], 'date')}. "
+                    f"File hash {R.json(mrel, ['files', idx, 'sha256'], 'hex12')}… is in the manifest timestamped with OpenTimestamps on "
+                    f"{R.json(mrel, ['created_utc'], 'date')}"
+                    + ("; there are several freezes for this quarter, and the last one before the print will be official (R2)"
+                       if len(q4) > 1 else "") + ".\n\n")
             out += table(["Metric", "p10", "p50", "p90"], rows, "num") + "\n\n"
         # live
         out += "## Live record\n\n"
         lv = self.live[(self.live["entity"] == e) & self.live["metric"].isin(SCORED_FLAG[e])]
-        off = lv[lv["official"]]
-        if len(off):
-            klass = off["evidence_class"].iloc[0]
-            out += (f"Official forecast, evidence class **{esc(klass)}**"
-                    + (" (counts toward the headline record)." if off["headline"].iloc[0] else " (appendix only: file-time evidence).") + "\n\n")
+        for q in sorted(set(lv["quarter"]), reverse=True):
+            lq = lv[lv["quarter"] == q]
+            off = lq[lq["official"]]
+            if not len(off):
+                continue
+            r0 = off.iloc[0]
+            out += (f"### {self.R.cell(LIVE, {'file': r0['file'], 'metric': r0['metric']}, 'quarter', 'q')}\n\n"
+                    f"Official forecast, evidence class **{esc(r0['evidence_class'])}**"
+                    + (" (counts toward the headline record)." if r0["headline"] else " (appendix only: file-time evidence).") + "\n\n")
             out += self.live_rows(off) + "\n\n"
-            if len(lv) > len(off):
-                out += "<details><summary>Earlier freezes for the same quarter</summary>\n\n" + self.live_rows(lv[~lv["official"]]) + "\n\n</details>\n\n"
+            if len(lq) > len(off):
+                out += "<details><summary>Earlier freezes for the same quarter</summary>\n\n" + self.live_rows(lq[~lq["official"]]) + "\n\n</details>\n\n"
         # backtest
         out += "## Backtest: eight quarters, point-in-time\n\n"
         out += (f"Bands are p10–p90 of the posterior; the dot inside is the p50; the black mark is the first-reported actual. "
@@ -519,13 +537,14 @@ class Site:
         out = frontmatter("Coverage")
         out += ("Every other company the twin covers, in lighter form: the official scored forecast for the last reported quarter "
                 "(if any) and the pre-registered revenue forecast for the next one. Flagships have full tearsheets.\n\n")
-        ents = sorted({f["entity"] for f in self.manifest["files"] if f["track"] == "twin"} | set(self.live["entity"]))
+        ents = sorted({x[2]["entity"] for x in self.prereg if x[2]["track"] == "twin"} | set(self.live["entity"]))
         ents = [x for x in ents if x not in FLAGS and x != "BABA"]
         out += '<div class="grid grid-cols-3 cards">\n'
         for e in ents:
             out += f'<div class="card"><h3>{esc(e)} <span class="u">{esc(NAMES.get(e, ""))}</span></h3>\n'
             out += f'<p class="stance"><b>Stance:</b> {self.stance(e)}</p>\n'
             off = self.live[(self.live["entity"] == e) & self.live["official"]]
+            off = off[off["quarter"] == off["quarter"].max()] if len(off) else off
             if len(off):
                 rows = []
                 for _, r in off.iterrows():
@@ -535,9 +554,9 @@ class Site:
                 out += (f'<p class="k">Last reported: {self.R.cell(LIVE, {"file": off.iloc[0]["file"], "metric": off.iloc[0]["metric"]}, "quarter", "q")}'
                         f' · {esc(off.iloc[0]["evidence_class"])}</p>')
                 out += table(["", "p50", "Actual", "Error", "Band"], rows, "num dense")
-            q4 = sorted([f for f in self.manifest["files"] if f["entity"] == e and f["track"] == "twin"], key=lambda f: f["frozen_at_self"])
+            q4 = self.pending(e)
             if q4:
-                rel = "prereg/frozen/" + Path(q4[-1]["path"]).name
+                rel = "prereg/frozen/" + Path(q4[-1][2]["path"]).name
                 d = json.loads((ROOT / rel).read_text())
                 key = next((k for k in d["targets"] if canonical(e, k)[0] == "revenue"), None)
                 no_sec = e in ("ANT", "ADMKT")
@@ -623,10 +642,10 @@ class Site:
             d = self.bt[self.bt["entity"] == e]
             rows = [{"metric": METRIC[r.metric][0], "unit": METRIC[r.metric][1], "quarter": r.quarter, "p10": r.p10, "p50": r.p50,
                      "p90": r.p90, "actual": r.actual, "in_80": bool(r.in_80), "kind": "backtest"} for r in d.itertuples()]
-            q4 = sorted([f for f in self.manifest["files"] if f["entity"] == e and f["track"] == "twin"], key=lambda f: f["frozen_at_self"])
+            q4 = self.pending(e)
             inputs = [BT]
             if q4:
-                rel = "prereg/frozen/" + Path(q4[-1]["path"]).name
+                rel = "prereg/frozen/" + Path(q4[-1][2]["path"]).name
                 inputs.append(rel)
                 fz = json.loads((ROOT / rel).read_text())
                 for key, t in fz["targets"].items():

@@ -24,3 +24,10 @@ The site now leads with what the research stack does; the forecast record is kep
 3. **Draft assumptions** are in `site/content/theses.json`; edit them and rebuild. The thesis views are your wording, lightly edited (for example "ROO" is now "Deliveroo").
 4. **Model values were rebuilt by hand**: GOOGL FY27 Cloud and the DASH 2027 path. The workbooks hold no cached values; installing LibreOffice would let the build recalculate them.
 5. Deploying is still off (`DEPLOY_PAGES`), and nothing has been pushed.
+
+## Update: live twins from sync15 (15 Dec 2026)
+- All 26 twins are now hosted from the live claude.ai pages (`python -m fsite.publish --bundle ~/Claude/digital-twin/_sync/sync15.tgz`); the bundle's SHA-256 is in `published/manifest.json`.
+- At Thomas's instruction the dashboards are published as they are, including their Street comparisons. The featured views and workbooks are unchanged: no consensus there. Footer and coverage wording updated to match.
+- BKNG: the bundle lacks the six scripts behind its Thesis, Valuation and related front-tier tabs; the header says so and the coverage link opens it on Nowcast. MELI `backtest_h` and TTD `backtest` are also not in the bundle.
+- The live DASH and CART pages call `tw.safeUrl` without defining it (the Multiple tab's prints table fails on claude.ai too); the hosting runtime supplies the same helper the other twins define.
+- Thesis figures still come from the local twin data; they were not re-derived from the newer live twins.

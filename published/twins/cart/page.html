@@ -161,8 +161,8 @@ window.TWX_FYE = 12;
     <p class="tw-note">Structure C001–C007 approved by Thomas on Oct 20, 2026. Priors and structure were set after the outcomes they are backtested on, the backtest has six points, and the estimate comes from one sampler chain. Macro links (C008) are a preview and not in this estimate. The Scenarios and Stock view pages rest on a judgment layer (C010, approved by Thomas on 20 Oct 2026): shocks, share count, stock comp and multiples are declared assumptions, not estimates, and no multiple is endorsed.</p>
   </header>
 
-  <nav class="tw-tabs" role="tablist" aria-label="Views">
-    <button class="tw-tab" role="tab" id="tab-nowcast" data-page="nowcast" aria-selected="true">Nowcast</button>
+  <nav class="tw-tabs" role="tablist" aria-label="Views"><!--TWF:tabs--><button class="tw-tab" role="tab" id="tab-debates" data-page="debates" aria-selected="true">Thesis</button><button class="tw-tab" role="tab" id="tab-whatif" data-page="whatif" aria-selected="false">Scenarios</button><button class="tw-tab" role="tab" id="tab-printsetup" data-page="printsetup" aria-selected="false">Q4 26 print setup</button><span id="tw-engine-slot"></span><!--/TWF:tabs-->
+    <button class="tw-tab" role="tab" id="tab-nowcast" data-page="nowcast" aria-selected="false">Nowcast</button>
     <!--TWG:tab--><button class="tw-tab" role="tab" id="tab-growthrates" data-page="growthrates" aria-selected="false">Growth rates</button><!--/TWG:tab-->
     <!--TWH:tab--><button class="tw-tab" role="tab" id="tab-history" data-page="history" aria-selected="false">History</button><!--/TWH:tab-->
     <button class="tw-tab" role="tab" id="tab-company" data-page="company" aria-selected="false">Company</button>
@@ -178,7 +178,12 @@ window.TWX_FYE = 12;
   </nav>
 
   <!-- NOWCAST -->
-  <section class="tw-page" id="nowcast" role="tabpanel" aria-labelledby="tab-nowcast">
+  <!--TWF:sections-->
+<section class="tw-page" id="debates" role="tabpanel" aria-labelledby="tab-debates"></section>
+<section class="tw-page" id="whatif" role="tabpanel" aria-labelledby="tab-whatif" hidden></section>
+<section class="tw-page" id="printsetup" role="tabpanel" aria-labelledby="tab-printsetup" hidden></section>
+<!--/TWF:sections-->
+<section class="tw-page" id="nowcast" role="tabpanel" aria-labelledby="tab-nowcast" hidden>
     <div class="tw-row">
       <span class="tw-chip" id="frozen-chip" data-source="nowcast"><span class="tw-dot" style="background: var(--color-warn)"></span><span id="frozen-text">—</span></span>
       <span class="tw-note">Median and 80% range from the twin. Benchmarks: last quarter, last year's growth carried forward, and management guidance.</span>
@@ -461,7 +466,7 @@ window.TWX_FYE = 12;
     <div class="tw-card">
       <h2>What moves FY27 Adjusted EBITDA</h2>
       <p class="tw-note" id="torn-note">—</p>
-      <div class="tw-chart" id="torn-chart" data-source="tornado"></div>
+      <div class="tw-chart" id="torn-chart" data-source="tornado_fy27"></div>
     </div>
     <div class="tw-card">
       <h2>The scenarios</h2>
@@ -550,7 +555,7 @@ window.TWX_FYE = 12;
   <!-- BACKTEST -->
   <section class="tw-page" id="deal" role="tabpanel" aria-labelledby="tab-deal" hidden>
     <p class="tw-take" id="deal-take">—</p>
-    <p class="tw-note">PROPOSED (C013, not approved). Since 29 Oct the share price trades on DoorDash's $65 offer, not on the standalone twin, so this view prices the deal: offer terms (A), the spread, and the chance of closing the price implies under declared judgments for the downside, the discount rate and the closing date (C). The standalone Stock view tab is kept for reference. DoorDash's own deal simulator is on the DASH Twin.</p>
+    <p class="tw-note">C013, approved by Thomas 9 Nov 2026. Since 29 Oct the share price trades on DoorDash's $65 offer, not on the standalone twin, so this view prices the deal: offer terms (A), the spread, and the chance of closing the price implies under declared judgments for the downside, the discount rate and the closing date (C). The standalone Stock view tab is kept for reference. DoorDash's own deal simulator is on the DASH Twin.</p>
     <div class="tw-card">
       <h2>Offer and market</h2>
       <div class="tw-table-box">
@@ -716,7 +721,7 @@ window.TWX_FYE = 12;
   };
   tabs.forEach((t) => t.addEventListener('click', () => show(t.dataset.page)));
   const named = location.hash.slice(1);
-  window.twActive = 'nowcast';
+  window.twActive = 'debates';
   if (tabs.some((t) => t.dataset.page === named)) show(named);
 })();
 </script>
@@ -1192,7 +1197,7 @@ window.TWX_FYE = 12;
   function draw() {
     if (window.twActive !== 'scen' && window.twActive !== 'stock') return;
     if (window.twActive === 'scen') {
-      const sc = dash.data('scenarios'), ff = dash.data('fwd_fans'), tn = dash.data('tornado');
+      const sc = dash.data('scenarios'), ff = dash.data('fwd_fans'), tn = dash.data('tornado_fy27');
       const b1 = document.getElementById('scen-chart');
       if (ok(sc, b1)) {
         const rows = sc.data.filter((r) => r.leaf === sm.value && r.fy === sf.value);
@@ -1915,7 +1920,7 @@ dash.calc('growth_now', {
     if (key !== hs.data) {
       key = hs.data; map = new Map(); const byItem = new Map();
       hs.data.forEach((r) => { if (r.freq !== 'FY' && r.end && r.value != null) { if (!byItem.has(r.item)) byItem.set(r.item, []); byItem.get(r.item).push(r); } });
-      it.data.forEach((m) => (m.leaf || []).forEach((l) => { if (!map.has(l) && byItem.has(m.item)) map.set(l, { item: m, rows: byItem.get(m.item).slice().sort((a, b) => (a.end < b.end ? -1 : 1)) }); }));
+      it.data.forEach((m) => ((v) => { if (Array.isArray(v)) return v; if (typeof v !== 'string' || !v.trim()) return []; const s = v.trim(); if (s.charAt(0) === '[') { try { const a = JSON.parse(s); return Array.isArray(a) ? a : [a]; } catch (e) { /* fall through */ } } return s.split(/[;|,]/).map((x) => x.trim().replace(/^["']|["']$/g, '')).filter(Boolean); })(m.leaf).forEach((l) => { if (!map.has(l) && byItem.has(m.item)) map.set(l, { item: m, rows: byItem.get(m.item).slice().sort((a, b) => (a.end < b.end ? -1 : 1)) }); }));
     }
     const h = map.get(leaf); return h ? h.rows : [];
   };
@@ -1985,3 +1990,15 @@ dash.calc('growth_now', {
   dash.onData(() => { const hs = dash.data('history'), it = dash.data('history_items'); if (hs && it && hs.status === 'ok' && it.status === 'ok' && hsSeen !== hs.data) { hsSeen = hs.data; window.dispatchEvent(new Event('tw-show')); } });
 })();
 </script><!--/TWX:script-->
+<!--TWF:scripts--><script>
+/* MP004 loader: the front-tier scripts are stored as page assets and run in order. */
+(async () => {
+  const U = ['a82302487f7b0a25c22130b0fdd77c64', '195139e154374b94bcaaada639867322', '65a0b3bcde72aaf6508789cf304ce77f', '39048f211eaccbcf5849e20dae40d097', '5759d633fe8f6f2eeb5b87e4e4bf9502', '34072540a4f86f4bea024db54c60bc1a'];
+  // 7 Dec 2026: newer front tier, projection table (whole-unit marks) and Multiple tab (MP006 approved) replace the stored ones.
+  const SWAP = [['/* Scenarios view', '4bc7085b1e64f6a2c8ee958c0c57b14b'], /* 15 Dec 2026: Scenarios v3 drive the projection table */ ['/* Front tier', 'beb87c3851349723e7953e3944201724'], ['/* Projection table', '94b366764cbb883b8040dddc767c71b1'], ['/* Multiple tab', '22603ac1854255df1d10361dad76e7e2'], ['/* Scenarios view', '89fc46d9f7ca366772f379db70acf10a']];
+  for (const id of U) {
+    try { const r = await fetch('_blob/' + id); let t = await r.text(); const w = SWAP.find(([p, n]) => t.startsWith(p) && n !== id); if (w) t = await (await fetch('_blob/' + w[1])).text(); const s = document.createElement('script'); s.textContent = t; document.body.append(s); }
+    catch (e) { console.error('front-tier loader', id, e); }
+  }
+})();
+</script><!--/TWF:scripts-->

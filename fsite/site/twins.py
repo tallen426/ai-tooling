@@ -26,9 +26,12 @@ def manifest() -> dict:
 def wrap(t: str, m: dict, model: str | None) -> str:
     page = (PUB / "twins" / t.lower() / "page.html").read_text()
     page = re.sub(r"<script(?![^>]*\bsrc=)([^>]*)>", r'<script type="text/tw"\1>', page)
+    page = re.sub(r'<script([^>]*?)\bsrc="(?!\.\./_rt/)([^"]+)"([^>]*)>', r'<script type="text/tw" data-src="\2"\1\3>', page)
     name = TITLES.get(t, t)
     dl = f'<a class="rt-dl" href="../../{model}" download>Download the {t} model (.xlsx)</a>' if model else ""
     gaps = f' · {len(m["missing"])} panel(s) not in this snapshot' if m["missing"] else ""
+    if m.get("missing_scripts"):
+        gaps += " · Thesis and valuation tabs not in this snapshot"
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(name)} twin · Thomas Allen</title>
@@ -36,7 +39,7 @@ def wrap(t: str, m: dict, model: str | None) -> str:
 <script src="../_rt/d3.min.js"></script><script src="./data.js"></script><script src="../_rt/rt.js"></script>
 </head><body>
 <div class="rt-bar"><a href="../../coverage.html">← Coverage</a><span><b>{html.escape(name)}</b> digital twin</span>
-<span class="rt-meta">Read-only snapshot as of {m["as_of"]} · Street consensus and broker figures removed{gaps} · Personal research, not investment advice</span>{dl}</div>
+<span class="rt-meta">Read-only snapshot as of {m["as_of"]}{gaps} · Personal research, not investment advice</span>{dl}</div>
 <div id="dash-root">
 {page}
 </div></body></html>
@@ -55,7 +58,11 @@ def build() -> dict:
     for t, m in man["dashboards"].items():
         d = out / t.lower()
         d.mkdir()
-        shutil.copy(PUB / "twins" / t.lower() / "data.js", d / "data.js")
+        src = PUB / "twins" / t.lower()
+        for f in src.rglob("*"):
+            if f.is_file() and f.name != "page.html":
+                (d / f.relative_to(src)).parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy(f, d / f.relative_to(src))
         hashed = sorted((DIST / "_file" / "models").glob(f"{t}_model.*.xlsx"))
         (d / "index.html").write_text(wrap(t, m, str(hashed[0].relative_to(DIST)) if hashed else None))
     return man

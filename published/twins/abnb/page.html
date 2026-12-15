@@ -162,8 +162,8 @@ window.TWX_FYE = 12;
   </header>
   <div class="tw-banner" id="banner-main" data-source="notes" hidden></div>
 
-  <nav class="tw-tabs" role="tablist" aria-label="Views">
-    <button class="tw-tab" role="tab" id="tab-nowcast" data-page="nowcast" aria-selected="true">Nowcast</button>
+  <nav class="tw-tabs" role="tablist" aria-label="Views"><!--TWF:tabs--><button class="tw-tab" role="tab" id="tab-debates" data-page="debates" aria-selected="true">Thesis</button><button class="tw-tab" role="tab" id="tab-whatif" data-page="whatif" aria-selected="false">Scenarios</button><button class="tw-tab" role="tab" id="tab-printsetup" data-page="printsetup" aria-selected="false">Q4 26 print setup</button><span id="tw-engine-slot"></span><!--/TWF:tabs-->
+    <button class="tw-tab" role="tab" id="tab-nowcast" data-page="nowcast" aria-selected="false">Nowcast</button>
     <!--TWG:tab-->    <button class="tw-tab" role="tab" id="tab-preview" data-page="preview" aria-selected="false">Q3 26 preview</button>
 <button class="tw-tab" role="tab" id="tab-growthrates" data-page="growthrates" aria-selected="false">Growth rates</button><!--/TWG:tab-->
     <!--TWH:tab--><button class="tw-tab" role="tab" id="tab-history" data-page="history" aria-selected="false">History</button><!--/TWH:tab-->
@@ -181,7 +181,12 @@ window.TWX_FYE = 12;
     <button class="tw-tab" role="tab" id="tab-evidence" data-page="evidence" aria-selected="false">Evidence</button>
   </nav>
 
-  <section class="tw-page" id="nowcast" role="tabpanel" aria-labelledby="tab-nowcast">
+  <!--TWF:sections-->
+<section class="tw-page" id="debates" role="tabpanel" aria-labelledby="tab-debates"></section>
+<section class="tw-page" id="whatif" role="tabpanel" aria-labelledby="tab-whatif" hidden></section>
+<section class="tw-page" id="printsetup" role="tabpanel" aria-labelledby="tab-printsetup" hidden></section>
+<!--/TWF:sections-->
+<section class="tw-page" id="nowcast" role="tabpanel" aria-labelledby="tab-nowcast" hidden>
     <div class="tw-row">
       <span class="tw-chip" data-source="nowcast"><span class="tw-dot" style="background: var(--color-warn)"></span><span id="frozen-text">—</span></span>
       <span class="tw-note">Median and 80% range from the twin. Benchmarks: last quarter, last year-on-year growth carried forward, and management guidance where it gives any.</span>
@@ -554,7 +559,7 @@ window.TWX_FYE = 12;
   };
   tabs.forEach((t) => t.addEventListener('click', () => show(t.dataset.page)));
   const named = location.hash.slice(1);
-  window.twActive = 'nowcast';
+  window.twActive = 'debates';
   if (tabs.some((t) => t.dataset.page === named)) show(named);
 })();
 </script>
@@ -1818,3 +1823,15 @@ dash.calc('growth_now', {
   dash.onData(() => { const hs = dash.data('history'), it = dash.data('history_items'); if (hs && it && hs.status === 'ok' && it.status === 'ok' && hsSeen !== hs.data) { hsSeen = hs.data; window.dispatchEvent(new Event('tw-show')); } });
 })();
 </script><!--/TWX:script-->
+<!--TWF:scripts--><script>
+/* MP004 loader: the front-tier scripts are stored as page assets and run in order. */
+(async () => {
+  const U = ['a8f6dd8c3cb28506b85ba8336b2b234b', '612f2c31c5cce73078e69a4d475aba58', 'fda7b7e6ef72caa456040da257d85f19', '23a42ba6068ae8a3d06021ae39019d5c', 'b3b0065b2e5210cbac84b6671c58a6a9', '8196a3e3f44f28a721ebf0faeea4ea6a'];
+  // 7 Dec 2026: newer front tier, projection table (whole-unit marks) and Multiple tab (MP006 approved) replace the stored ones.
+  const SWAP = [['/* Scenarios view', '969b9ef70c3be4e0d74c86cb4b108e21'], /* 15 Dec 2026: Scenarios v3 drive the projection table */ ['/* Front tier', '8bb4e5c919b66b62306aa10c68646ab5'], ['/* Projection table', '53bfd4c38a41b7bded1c5a64840442b5'], ['/* Multiple tab', 'bdb18c205b3f98643d5f924eb8442bd2'], ['/* Scenarios view', '46330acc87144a8c8e64bfe29fc4ee31']];
+  for (const id of U) {
+    try { const r = await fetch('_blob/' + id); let t = await r.text(); const w = SWAP.find(([p, n]) => t.startsWith(p) && n !== id); if (w) t = await (await fetch('_blob/' + w[1])).text(); const s = document.createElement('script'); s.textContent = t; document.body.append(s); }
+    catch (e) { console.error('front-tier loader', id, e); }
+  }
+})();
+</script><!--/TWF:scripts-->

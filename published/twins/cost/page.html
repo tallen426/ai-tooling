@@ -1,0 +1,392 @@
+<!--TWX:head--><script>
+/* Shared axis fix (twx): time axes get one tick per fiscal year on long spans and one per quarter on short ones,
+and a '%Y' label on a quarter boundary names the quarter, so no axis prints the same year twice.
+TWX_FYE is the fiscal year-end month (12 = December; MSFT = 6). */
+window.TWX_FYE = 9;
+(() => {
+if (!window.d3 || d3.__twx) return; d3.__twx = true;
+const FYE = window.TWX_FYE || 12, S = FYE % 12;
+const isQStart = (d) => d instanceof Date && d.getUTCDate() === 1 && d.getUTCHours() === 0 && d.getUTCMinutes() === 0 && (d.getUTCMonth() - S + 12) % 3 === 0;
+const fyOf = (d) => (S > 0 && d.getUTCMonth() >= S ? d.getUTCFullYear() + 1 : d.getUTCFullYear());
+const yy = (y) => String(y).slice(2);
+const label = (d) => {
+const q = Math.floor(((d.getUTCMonth() - S + 12) % 12) / 3) + 1, y = fyOf(d);
+if (q === 1 && step !== 3) return FYE === 12 ? String(y) : 'FY' + yy(y);
+return FYE === 12 ? 'Q' + q + ' ' + yy(y) : 'Q' + q + ' FY' + yy(y);
+};
+let step = 12;
+const of = d3.utcFormat;
+d3.utcFormat = function (spec) {
+const f = of.apply(this, arguments);
+if (spec !== '%Y') return f;
+return (d) => { const x = d instanceof Date ? d : new Date(d); return isQStart(x) ? label(x) : f(x); };
+};
+const bounds = (a, b, stepM) => { const out = []; const s = new Date(a); let y = s.getUTCFullYear(), m = s.getUTCMonth();
+m = S + Math.floor(((m - S + 12) % 12) / stepM) * stepM; if (m >= 12) { m -= 12; } if (Date.UTC(y, m, 1) > a + 864e5 * 40) y -= 1;
+for (let i = 0; i < 400; i++) { const t = Date.UTC(y, m, 1); if (t > b) break; if (t >= a) out.push(new Date(t)); m += stepM; while (m >= 12) { m -= 12; y += 1; } }
+return out; };
+const patch = (sc) => {
+const t0 = sc.ticks, c0 = sc.copy;
+sc.ticks = function (arg) {
+if (arg == null || typeof arg === 'number') {
+const [a, b] = sc.domain().map(Number); const n = Math.max(1, arg == null ? 10 : arg); const span = (b - a) / (365.25 * 864e5);
+let tk = null;
+step = 12; if (span >= 2) tk = bounds(a, b, 12); else if (span >= 0.45) { tk = bounds(a, b, 3); step = 3; }
+if (tk && tk.length) { const k = Math.ceil(tk.length / n); return tk.filter((d, i) => (tk.length - 1 - i) % k === 0); }
+}
+return t0.apply(sc, arguments);
+};
+sc.copy = function () { return patch(c0.apply(sc, arguments)); };
+return sc;
+};
+const os = d3.scaleUtc;
+d3.scaleUtc = function () { return patch(os.apply(this, arguments)); };
+window.twxLabel = label;
+})();
+</script><!--/TWX:head-->
+<!--TWX:style--><style>
+.twx-seg { display: inline-flex; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); overflow: hidden; }
+.twx-seg button { appearance: none; border: 0; background: var(--color-bg); color: var(--color-fg-muted); font: inherit; font-size: var(--cds-font-size-caption); padding: 2px var(--cds-pad-sm); cursor: pointer; }
+.twx-seg button[aria-pressed="true"] { background: var(--color-fg); color: var(--color-bg); }
+</style><!--/TWX:style-->
+<!--TWH:style--><style>
+.twh-ctrl { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm); align-items: center; }
+.twh-seg { display: inline-flex; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); overflow: hidden; }
+.twh-seg button { appearance: none; border: 0; background: var(--color-bg); color: var(--color-fg-muted); font: inherit; font-size: var(--cds-font-size-caption); padding: 2px var(--cds-pad-sm); cursor: pointer; }
+.twh-seg button[aria-pressed="true"] { background: var(--color-fg); color: var(--color-bg); }
+.twh-grid { display: grid; gap: var(--cds-gap-md); grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); }
+.twh-mini { appearance: none; text-align: left; font: inherit; color: inherit; background: var(--color-bg); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-sm) var(--cds-pad-md); display: flex; flex-direction: column; gap: 2px; cursor: pointer; min-width: 0; }
+.twh-mini:hover, .twh-mini.is-sel { border-color: var(--color-fg); }
+.twh-mini .l { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.twh-mini .v { font-family: var(--font-anthropic-serif); font-size: var(--cds-font-size-heading); font-variant-numeric: tabular-nums; }
+.twh-mini .s { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
+.twh-mini svg { display: block; width: 100%; height: 44px; }
+.twh-sec { grid-column: 1 / -1; margin: var(--cds-gap-sm) 0 0; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); text-transform: uppercase; letter-spacing: .04em; }
+.twh-tbl { width: max-content; min-width: 100%; }
+.twh-tbl th, .twh-tbl td { white-space: nowrap; }
+.twh-tbl td.fy, .twh-tbl th.fy { font-weight: var(--cds-font-weight-medium); border-left: 1px solid var(--color-border-line); }
+.twh-tbl .der { font-style: italic; color: var(--color-fg-muted); }
+.twh-tbl .neg { color: var(--color-bad); }
+.twh-more { align-self: center; }
+</style><!--/TWH:style-->
+<!--TWG:style--><style>
+.twg-tbl { width: max-content; min-width: 100%; }
+.twg-tbl th, .twg-tbl td { white-space: nowrap; }
+.twg-tbl th:first-child, .twg-tbl td:first-child { position: sticky; left: 0; background: var(--color-panel); z-index: 1; max-width: 22rem; overflow: hidden; text-overflow: ellipsis; }
+.twg-tbl thead th:first-child { z-index: 2; }
+.twg-tbl tbody tr { cursor: pointer; }
+.twg-tbl tbody tr:hover td, .twg-tbl tbody tr.is-sel td { background: color-mix(in srgb, var(--color-fg) 6%, var(--color-panel)); }
+.twg-tbl .twg-f { background: color-mix(in srgb, var(--color-warn) 9%, var(--color-panel)); }
+.twg-tbl .twg-est { font-style: italic; color: var(--color-fg-muted); }
+.twg-tbl .twg-neg { color: var(--color-bad); }
+.twg-tbl .twg-nm { color: var(--color-fg-muted); }
+.twg-ctrl { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm); align-items: center; }
+.twg-sw { width: 1rem; height: 2px; display: inline-block; }
+</style><!--/TWG:style-->
+<style>
+/* Layout: header + takeaway, tab bar, one page at a time. Cards on the panel color; big numbers in serif. */
+#dash-root { --dash-gutter: var(--cds-pad-lg); }
+.tw { display: flex; flex-direction: column; gap: var(--cds-gap-lg); font-family: var(--font-anthropic-sans); max-width: 1320px; margin-inline: auto; }
+.tw-head { display: flex; flex-direction: column; gap: var(--cds-gap-xs); }
+.tw-head h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; text-wrap: balance; }
+.tw-take { color: var(--color-fg-muted); font-size: var(--cds-font-size-body); max-width: 72ch; margin: 0; }
+.tw-tabs { display: flex; flex-wrap: wrap; gap: var(--cds-gap-xs); border-bottom: 1px solid var(--color-border-line); }
+.tw-tab { appearance: none; background: none; border: 0; border-bottom: 2px solid transparent; padding: var(--cds-pad-sm) var(--cds-pad-md); font: inherit; font-size: var(--cds-font-size-body); color: var(--color-fg-muted); cursor: pointer; }
+.tw-tab[aria-selected="true"] { color: var(--color-fg); border-bottom-color: var(--color-fg); }
+.tw-tab:focus-visible, .tw-node:focus-visible, .tw-sel:focus-visible, .tw-th:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
+.tw-page { display: flex; flex-direction: column; gap: var(--cds-gap-lg); }
+.tw-page[hidden] { display: none; }
+.tw-grid { display: grid; gap: var(--cds-gap-md); grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }
+.tw-cards { display: grid; gap: var(--cds-gap-md); grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
+.tw-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: flex; flex-direction: column; gap: var(--cds-gap-sm); min-width: 0; }
+.tw-card h2, .tw-card h3 { margin: 0; font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); }
+.tw-note { margin: 0; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); max-width: 80ch; }
+.tw-kpi-label { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); letter-spacing: .02em; }
+.tw-kpi { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; line-height: 1.1; }
+.tw-range { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
+.tw-vs { display: grid; grid-template-columns: auto 1fr; gap: 2px var(--cds-gap-sm); font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+.tw-vs dt { color: var(--color-fg-muted); }
+.tw-vs dd { margin: 0; text-align: right; }
+.tw-chip { display: inline-flex; align-items: center; gap: var(--cds-gap-xs); font-size: var(--cds-font-size-caption); padding: 2px var(--cds-pad-sm); border: 1px solid var(--color-border-line); border-radius: 999px; color: var(--color-fg-muted); width: fit-content; }
+.tw-dot { width: .5rem; height: .5rem; border-radius: 50%; display: inline-block; }
+.tw-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cds-gap-sm); justify-content: space-between; }
+.tw-sel { font: inherit; font-size: var(--cds-font-size-caption); padding: 2px var(--cds-pad-sm); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); background: var(--color-bg); color: var(--color-fg); }
+.tw-chart { position: relative; width: 100%; min-height: 260px; }
+.tw-chart.tall { min-height: 420px; }
+.tw-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); border-radius: var(--cds-radius); box-shadow: var(--cds-shadow-popover); padding: var(--cds-pad-xs) var(--cds-pad-sm); font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; white-space: nowrap; z-index: 2; }
+.tw-tip .k { color: var(--cds-text-secondary); }
+.tw-scroll { overflow-x: auto; }
+.tw-tree-wrap { display: grid; gap: var(--cds-gap-md); grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1100px) { .tw-tree-wrap { grid-template-columns: minmax(0, 1fr) 24rem; } }
+.tw-node { cursor: pointer; }
+.tw-node rect { stroke-width: 1px; }
+.tw-node.is-sel rect { stroke-width: 2.5px; }
+.tw-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.tw-legend span { display: inline-flex; align-items: center; gap: var(--cds-gap-xs); }
+.tw-sw { width: .8rem; height: .8rem; border-radius: 3px; display: inline-block; border: 1px solid var(--color-border-line); }
+.tw-table-box { max-height: 30rem; overflow: auto; }
+.tw-table { width: 100%; border-collapse: collapse; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+.tw-table th { position: sticky; top: 0; background: var(--color-panel); text-align: left; font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); }
+.tw-table td { padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); vertical-align: top; }
+.tw-table td.num, .tw-table th.num { text-align: right; }
+.tw-th { appearance: none; background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; }
+.tw-bar { height: .45rem; border-radius: 4px; background: var(--color-border-line); position: relative; min-width: 4rem; }
+.tw-bar i { position: absolute; inset: 0 auto 0 0; border-radius: 4px; }
+.tw-search { font: inherit; font-size: var(--cds-font-size-caption); padding: var(--cds-pad-xs) var(--cds-pad-sm); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); background: var(--color-bg); color: var(--color-fg); min-width: 0; flex: 1 1 14rem; max-width: 22rem; }
+.tw-detail-list { display: flex; flex-direction: column; gap: var(--cds-gap-sm); margin: 0; padding: 0; list-style: none; font-size: var(--cds-font-size-caption); }
+.tw-detail-list li { border-top: 1px solid var(--color-border-line); padding-top: var(--cds-gap-xs); }
+.tw-empty { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: 0; }
+.tw-fail { display: flex; align-items: center; justify-content: center; gap: var(--cds-gap-xs); color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); min-height: inherit; }
+.tw-fail::before { content: ""; width: .375rem; height: .375rem; border-radius: 50%; background: var(--color-bad); }
+[data-dash-source-state=empty] { color: transparent; }
+[data-dash-source-state=refreshing] { opacity: .5; transition: opacity var(--cds-dur-slow); }
+.tw .good { color: var(--color-ok); }
+.tw .bad { color: var(--color-bad); }
+.tw .warn { color: var(--color-warn); }
+.tw b { font-weight: var(--cds-font-weight-medium); }
+</style>
+<style>
+.tw-banner { border: 1px solid var(--color-border-line); border-left: 3px solid var(--color-warn); border-radius: var(--cds-radius); padding: var(--cds-pad-sm) var(--cds-pad-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); max-width: 90ch; }
+.tw-banner b { color: var(--color-fg); }
+.tw-caution { font-size: var(--cds-font-size-caption); color: var(--color-warn); margin: 0; }
+.tw-list { margin: 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: var(--cds-gap-xs); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); max-width: 90ch; }
+.tw-link { color: var(--color-fg); text-decoration: underline; text-underline-offset: 2px; }
+.tw-zbar { position: relative; height: .6rem; min-width: 7rem; background: var(--color-border-line); border-radius: 4px; }
+.tw-zbar i { position: absolute; top: -2px; bottom: -2px; width: 3px; border-radius: 2px; background: var(--color-fg); }
+.tw-zbar u { position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; background: var(--cds-chart-reference); text-decoration: none; }
+</style>
+<div class="tw">
+<header class="tw-head">
+<h1 id="top">COST Twin</h1>
+<p class="tw-take dash-skeleton" id="takeaway" data-source="nowcast">—</p>
+</header>
+<div class="tw-banner" id="banner-main" data-source="notes" hidden></div>
+<nav class="tw-tabs" role="tablist" aria-label="Views"><!--TWF:tabs--><button class="tw-tab" role="tab" id="tab-debates" data-page="debates" aria-selected="true">Thesis</button><button class="tw-tab" role="tab" id="tab-whatif" data-page="whatif" aria-selected="false">Scenarios</button><button class="tw-tab" role="tab" id="tab-printsetup" data-page="printsetup" aria-selected="false">Q1 FY27 print setup</button><span id="tw-engine-slot"></span><!--/TWF:tabs-->
+<button class="tw-tab" role="tab" id="tab-nowcast" data-page="nowcast" aria-selected="false">Nowcast</button>
+<!--TWG:tab--><button class="tw-tab" role="tab" id="tab-growthrates" data-page="growthrates" aria-selected="false">Growth rates</button><!--/TWG:tab-->
+<!--TWH:tab--><button class="tw-tab" role="tab" id="tab-history" data-page="history" aria-selected="false">History</button><!--/TWH:tab-->
+<button class="tw-tab" role="tab" id="tab-tree" data-page="tree" aria-selected="false">Driver tree</button>
+<button class="tw-tab" role="tab" id="tab-moved" data-page="moved" aria-selected="false">What moved</button>
+<button class="tw-tab" role="tab" id="tab-sens" data-page="sens" aria-selected="false">Sensitivity</button>
+    <button class="tw-tab" role="tab" id="tab-market" data-page="market" aria-selected="false">Market</button>
+    <button class="tw-tab" role="tab" id="tab-scenarios" data-page="scenarios" aria-selected="false">Named scenarios</button>
+    <button class="tw-tab" role="tab" id="tab-backtest" data-page="backtest" aria-selected="false">Backtest</button>
+<button class="tw-tab" role="tab" id="tab-evidence" data-page="evidence" aria-selected="false">Evidence</button>
+</nav>
+<!--TWF:sections-->
+<section class="tw-page" id="debates" role="tabpanel" aria-labelledby="tab-debates"></section>
+<section class="tw-page" id="whatif" role="tabpanel" aria-labelledby="tab-whatif" hidden></section>
+<section class="tw-page" id="printsetup" role="tabpanel" aria-labelledby="tab-printsetup" hidden></section>
+<!--/TWF:sections-->
+<section class="tw-page" id="nowcast" role="tabpanel" aria-labelledby="tab-nowcast" hidden>
+<div class="tw-row">
+<span class="tw-chip" data-source="nowcast"><span class="tw-dot" style="background: var(--color-warn)"></span><span id="frozen-text">—</span></span>
+<span class="tw-note">Median and 80% range from the twin. Benchmarks: last quarter, last year-on-year growth carried forward, and management guidance where it gives any.</span>
+</div>
+<div class="tw-cards" id="kpis" data-source="nowcast"></div>
+<!--TWG:now-->    <div class="tw-card" id="gr-now">
+<div class="tw-row">
+<h2 id="gr-now-title">Growth at the nowcast</h2>
+<button class="tw-link tw-th" id="gr-now-more" type="button">All line items →</button>
+</div>
+<p class="tw-note">Twin median for the nowcast quarter against history. QoQ is against the prior quarter; YoY range uses the twin's 80% range; the 2-year stack adds this quarter's YoY to the same quarter's YoY a year earlier, and the 3-year stack adds the year before that too. Last YoY is the latest reported quarter, for comparison. Ratios and margins are left out; n/m where the base is zero or negative or history is too short.</p>
+<div class="tw-scroll">
+<table class="tw-table twg-tbl" id="gr-now-table" data-source="growth_now" data-row-key="metric">
+<thead><tr><th data-field="label">Line item</th><th class="num" data-field="value" id="gr-now-qh">Nowcast</th><th class="num" data-field="qoq">QoQ</th><th class="num" data-field="yoy">YoY</th><th class="num" data-field="yoy_range">YoY 80% range</th><th class="num" data-field="stack2">2-yr stack</th><th class="num" data-field="stack3">3-yr stack</th><th class="num" data-field="last_yoy">Last reported YoY</th></tr></thead>
+<tbody></tbody>
+</table>
+</div>
+</div><!--/TWG:now-->
+<div class="tw-card" id="history-card">
+<div class="tw-row">
+<h2 id="history-title">History and nowcast</h2>
+<select class="tw-sel" id="history-metric" aria-label="Metric"></select><!--TWX:ctrl--><span class="twx-seg" role="group" aria-label="Range"><button type="button" data-twx-range="full" aria-pressed="true">Full history</button><button type="button" data-twx-range="twin" aria-pressed="false">Twin window</button></span><!--/TWX:ctrl-->
+</div>
+<p class="tw-note">Dots are reported figures. The band is the twin's 80% range; the line is its median. The shaded last quarter is the nowcast.</p>
+<div class="tw-chart" id="history-chart" data-source="series history history_items"></div>
+<!--TWX:note--><p class="tw-note" id="twx-note" hidden>Before the twin's estimation window, the line and hollow dots are reported figures from the 10-K and 10-Q filings (History tab), on the same basis as the driver.</p><!--/TWX:note-->
+</div>
+</section>
+<!--TWG:section-->  <section class="tw-page" id="growthrates" role="tabpanel" aria-labelledby="tab-growthrates" hidden>
+<div class="tw-card" id="gr-grid-card">
+<div class="tw-row">
+<h2 id="gr-title">Growth by line item</h2>
+<div class="twg-ctrl">
+<select class="tw-sel" id="gr-measure" aria-label="Measure"><option value="yoy">YoY</option><option value="qoq">QoQ</option><option value="stack2">2-yr stack</option><option value="stack3">3-yr stack</option><option value="value">Level</option></select>
+<select class="tw-sel" id="gr-group" aria-label="Source"></select>
+<select class="tw-sel" id="gr-span" aria-label="Quarters"><option value="all" selected>All quarters</option><option value="20">Last 20 quarters</option><option value="12">Last 12 quarters</option><option value="8">Last 8 quarters</option></select>
+<input class="tw-search" id="gr-q" type="search" placeholder="Filter line items" aria-label="Filter line items">
+</div>
+</div>
+<p class="tw-note">Reported history (the default) is every filed line from the History tab, back to fiscal 2016 or the first year reported; <i>italics</i> there are derived quarters (Q4 = fiscal year less Q1 to Q3). The Driver tree group uses reported figures where the company reports them and the twin's estimate (<i>italics</i>) where it does not. Shaded columns are the nowcast and forecast quarters (twin median). Stacks are simple sums of YoY rates: 2-yr = this YoY + the YoY a year earlier; 3-yr adds the year before. n/m where a base is zero or negative. Ratios, margins and shares are left out. Click a row to chart it.</p>
+<div class="tw-table-box" id="gr-grid" data-source="growth_lines"></div>
+</div>
+<div class="tw-card" id="gr-detail-card">
+<div class="tw-row">
+<h2 id="gr-detail-title">—</h2>
+<div class="tw-legend" id="gr-legend"></div>
+</div>
+<p class="tw-note">Lines are YoY and the 2- and 3-year stacks; dashed is QoQ. Whiskers on the nowcast and forecast quarters are the twin's 80% range for YoY.</p>
+<div class="tw-chart" id="gr-chart" data-source="growth_lines"></div>
+</div>
+</section><!--/TWG:section-->
+<!--TWH:section-->  <section class="tw-page" id="history" role="tabpanel" aria-labelledby="tab-history" hidden>
+<div class="tw-card" id="hist-detail-card">
+<div class="tw-row">
+<h2 id="hist-title">—</h2>
+<div class="twh-ctrl">
+<span class="twh-seg" role="group" aria-label="Frequency"><button type="button" data-freq="Q" aria-pressed="true">Quarterly</button><button type="button" data-freq="FY" aria-pressed="false">Fiscal year</button></span>
+<span class="twh-seg" role="group" aria-label="Measure"><button type="button" data-meas="level" aria-pressed="true">Level</button><button type="button" data-meas="yoy" aria-pressed="false">YoY</button></span>
+</div>
+</div>
+<p class="tw-note" id="hist-sub"></p>
+<div class="tw-chart" id="hist-chart" data-source="history history_items"></div>
+<div class="tw-table-box" id="hist-table" data-source="history"></div>
+<p class="tw-note" id="hist-note"></p>
+</div>
+<div class="tw-card" id="hist-all-card">
+<div class="tw-row">
+<h2>Every KPI and line item</h2>
+<div class="twh-ctrl">
+<select class="tw-sel" id="hist-section" aria-label="Section"></select>
+<input class="tw-search" id="hist-q" type="search" placeholder="Filter" aria-label="Filter line items">
+</div>
+</div>
+<p class="tw-note">From the company's 10-K and 10-Q filings and approved KPIs (sec-model-builder), back to fiscal 2016 or the first year the company reported. Quarters come from the model and a ten-year build of the same model from the filings; anything still missing is filled from SEC XBRL where the quarters tie to the fiscal year (or to the later restated year, marked as such). Companies that listed later have only fiscal years before their first 10-Q. KPIs go back as far as the approved model KPIs. Q4 is FY less Q1 to Q3 where the company reports only the year. Share counts and per-share figures are on today's share basis after splits. Italics in the table mark derived figures. Click a chart to open it above.</p>
+<div class="twh-grid" id="hist-grid" data-source="history history_items"></div>
+<button class="tw-link tw-th twh-more" id="hist-more" type="button" hidden>Show more</button>
+</div>
+</section><!--/TWH:section-->
+<section class="tw-page" id="tree" role="tabpanel" aria-labelledby="tab-tree" hidden>
+<div class="tw-card">
+<div class="tw-row">
+<h2>How Costco's comps, membership and margins are built</h2>
+<div class="tw-legend" id="tree-legend"></div>
+</div>
+<p class="tw-note">Each box is a driver at the last reported quarter. Lines run from a total to the drivers it is built from; dashed lines are estimated relationships. Shading says how much of the estimate comes from data rather than assumption. Click a box for its history and the outside evidence behind it.</p>
+<div class="tw-tree-wrap">
+<div class="tw-scroll"><div class="tw-chart tall" id="tree-chart" data-source="tree edges"></div></div>
+<aside class="tw-card" id="tree-detail" aria-live="polite">
+<h3 id="detail-title">—</h3>
+<p class="tw-note" id="detail-desc"></p>
+<dl class="tw-vs" id="detail-stats"></dl>
+<div class="tw-chart" id="detail-chart" data-source="series history history_items" style="min-height: 180px"></div>
+<h3>Outside evidence</h3>
+<ul class="tw-detail-list" id="detail-ev" data-source="evidence"></ul>
+</aside>
+</div>
+</div>
+</section>
+<section class="tw-page" id="moved" role="tabpanel" aria-labelledby="tab-moved" hidden>
+<div class="tw-card">
+<h2 id="moved-title">What changed between runs</h2>
+<p class="tw-note" id="moved-note" data-source="notes">—</p>
+<div class="tw-chart tall" id="moved-chart" data-source="moved"></div>
+</div>
+</section>
+  <section class="tw-page" id="sens" role="tabpanel" aria-labelledby="tab-sens" hidden>
+    <div class="tw-banner" id="banner-sens" data-source="notes" hidden></div>
+    <div class="tw-card">
+      <div class="tw-row"><h2 id="sens-title">What moves the outputs</h2>
+        <span class="tw-row"><select class="tw-sel" id="sens-test" aria-label="Shock size"><option value="pct10">Same size: +10%</option><option value="sd">One plausible move</option></select>
+        <select class="tw-sel" id="sens-metric" aria-label="Output"></select>
+        <select class="tw-sel" id="sens-fy" aria-label="Year"></select></span></div>
+      <div class="tw-chart tall" id="sens-chart" data-source="sensitivity"></div>
+      <p class="tw-note" id="sens-zero">—</p>
+    </div>
+  </section>
+  
+
+  
+  <section class="tw-page" id="market" role="tabpanel" aria-labelledby="tab-market" hidden>
+    <div class="tw-banner" id="banner-market" data-source="notes" hidden></div>
+    <div class="tw-cards" id="mk-cards" data-source="market"></div>
+    <div class="tw-grid">
+      <div class="tw-card"><h2>Twin against the Street</h2><div class="tw-table-box"><table class="tw-table" id="mk-dist" data-source="market"><thead><tr><th>Output</th><th>FY</th><th class="num">p10</th><th class="num">Median</th><th class="num">p90</th><th class="num">Consensus</th></tr></thead><tbody></tbody></table></div></div>
+      <div class="tw-card"><h2>What the price needs</h2><p class="tw-note" id="mk-grid-note" data-source="notes">—</p><div class="tw-table-box"><table class="tw-table" id="mk-grid" data-source="market"><thead><tr><th>Multiple</th><th>Return</th><th class="num">EPS needed</th><th class="num">Twin draws clearing</th></tr></thead><tbody></tbody></table></div></div>
+    </div>
+    <div class="tw-card"><h2>What would close the gap to consensus</h2><p class="tw-note" id="mk-rev-note" data-source="notes">—</p><div class="tw-table-box"><table class="tw-table" id="mk-rev" data-source="market"><thead><tr><th>Driver</th><th class="num">+10% effect</th><th class="num">Move to reach consensus</th></tr></thead><tbody></tbody></table></div></div>
+  </section>
+  
+
+  
+  <section class="tw-page" id="scenarios" role="tabpanel" aria-labelledby="tab-scenarios" hidden>
+    <div class="tw-banner" id="banner-scen" data-source="notes" hidden></div>
+    <div class="tw-card">
+      <div class="tw-row"><h2>Fiscal-year outcomes by scenario</h2><select class="tw-sel" id="sc-metric" aria-label="Metric"></select></div>
+      <p class="tw-note">Lines are medians by fiscal year; the band is the 80% range of the baseline. Hover for values.</p>
+      <div class="tw-chart tall" id="sc-chart" data-source="scenarios"></div>
+    </div>
+    <div class="tw-card">
+      <h2>Median and 80% range</h2>
+      <div class="tw-table-box"><table class="tw-table" id="sc-table" data-source="scenarios"><thead><tr id="sc-head"><th>Scenario</th></tr></thead><tbody></tbody></table></div>
+    </div>
+  </section>
+  
+
+  <section class="tw-page" id="backtest" role="tabpanel" aria-labelledby="tab-backtest" hidden>
+<div class="tw-card">
+<div class="tw-row"><h2>Scored against reported figures, one quarter ahead</h2><select class="tw-sel" id="bt-metric" aria-label="Metric"></select></div>
+<p class="tw-note" id="bt-intro" data-source="notes">—</p>
+<div class="tw-chart" id="bt-chart" data-source="backtest"></div>
+</div>
+<div class="tw-grid">
+<div class="tw-card"><h2>Error and calibration</h2><p class="tw-note" id="bt-note">—</p>
+<div class="tw-table-box"><table class="tw-table" id="bt-score" data-source="score"><thead><tr><th>Metric</th><th>Method</th><th class="num">Cuts</th><th class="num">Error</th><th class="num">Bias</th><th class="num">In 80% range</th></tr></thead><tbody></tbody></table></div></div>
+<div class="tw-card"><h2>Release by release</h2><p class="tw-note">Error is nowcast minus reported, as a share of reported.</p>
+<div class="tw-table-box"><table class="tw-table" id="bt-rows" data-source="backtest"><thead><tr><th>Quarter</th><th class="num">Reported</th><th class="num">Twin</th><th class="num">Error</th><th>In range</th></tr></thead><tbody></tbody></table></div></div>
+</div>
+</section>
+<section class="tw-page" id="evidence" role="tabpanel" aria-labelledby="tab-evidence" hidden>
+<div class="tw-grid">
+<div class="tw-card">
+<h2>Where the model disagrees with the evidence</h2>
+<p class="tw-note">Outside readings (company commentary, third parties) set against what the fitted twin says for the same period. A gap of more than one standard error of the reading is listed here.</p>
+<ul class="tw-detail-list" id="disagree" data-source="evidence"></ul>
+</div>
+<div class="tw-card">
+<h2>Weak spots</h2>
+<ul class="tw-list" id="weak" data-source="notes"></ul>
+</div>
+</div>
+<div class="tw-card">
+<div class="tw-row">
+<h2>Every evidence reading</h2>
+<input class="tw-search" id="ev-search" type="search" placeholder="Search evidence" aria-label="Search evidence">
+</div>
+<p class="tw-note">Reading is the figure from the source; error is the standard error I gave it. Model is the twin's median and 80% range for the same quantity. The bar shows the gap in standard errors, from -3 to +3.</p>
+<div class="tw-table-box">
+<table class="tw-table" id="ev-table" data-source="evidence" data-row-key="id">
+<thead><tr>
+<th data-field="period"><button class="tw-th" data-sort="quarter">Period</button></th>
+<th data-field="label"><button class="tw-th" data-sort="label">Driver</button></th>
+<th data-field="evidence" class="num"><button class="tw-th" data-sort="evidence">Reading</button></th>
+<th data-field="model_p50" class="num"><button class="tw-th" data-sort="model_p50">Model</button></th>
+<th data-field="z"><button class="tw-th" data-sort="z">Gap</button></th>
+<th data-field="source">Source</th>
+<th data-field="notes">How the reading was derived</th>
+</tr></thead>
+<tbody></tbody>
+</table>
+</div>
+</div>
+</section>
+</div>
+<!--TWF:scripts--><script>
+/* Loader: core page scripts (charts, tables, growth rates, history), then whatif engine, Multiple tab (MP006), front tier, scenarios, projection table, backtest horizons, stored as page assets and run in order. */
+(async () => {
+const U = ['5216f909120cd9c1d8e107db7134313f', '44b884125cca2a6bc3d56b240d85ae68', 'cbcf1d054d82b033a68cd97286f61db1', '7043489f70ec2f457c9cbcea2cf2c74a', '5d58c9595cfbe444dbd30ea246c97509', '5733b6df2f8511b8c5a0a124fb80c826', '555b98f7b9103db22c7d43acfcd7cabf'];
+for (const id of U) {
+try { const r = await fetch('_blob/' + id); const s = document.createElement('script'); s.textContent = await r.text(); document.body.append(s); }
+catch (e) { console.error('front-tier loader', id, e); }
+}
+})();
+</script><!--/TWF:scripts--><script>
+/* 15 Dec 2026: Scenarios v3 (scenarios drive the projection table) take over the Scenarios tab once the what-if engine is loaded. */
+(async () => { for (let i = 0; i < 120 && !(window.TwinWhatIf && ((document.getElementById('whatif') || {}).dataset || {}).twf); i++) await new Promise((r) => setTimeout(r, 500));
+  try { const t = await (await fetch('_blob/9bce90dffb75f58d79808e32dfd8f53a')).text(); const s = document.createElement('script'); s.textContent = t; document.body.append(s); } catch (e) { console.error('scenarios v3', e); } })();
+</script>
+<!--TWG:script-->
+<!--/TWG:script-->
+<!--TWH:script--><!--/TWH:script-->
+<!--TWX:script--><!--/TWX:script-->

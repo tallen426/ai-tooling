@@ -1,0 +1,29 @@
+<div id="tw-host"></div>
+<script>
+dash.calc('growth_lines', {
+  inputs: ['series', 'tree', 'nowcast', 'history', 'history_items'],
+  title: 'Growth by line item',
+  description: 'QoQ, YoY, 2-yr stack (YoY + YoY a year earlier) and 3-yr stack for every dollar, count and per-unit line item; reported values where reported, else the twin median; n/m on a zero or negative base.',
+  fn: (series, tree, nowcast, history, history_items) => (window.twGrowth ? twGrowth.lines({ series, tree, nowcast, history, history_items }) : []),
+});
+dash.calc('growth_now', {
+  inputs: ['growth_lines', 'nowcast'],
+  title: 'Growth at the nowcast',
+  description: 'The nowcast quarter of each nowcast metric with its growth rates, YoY range from the twin 80% range, and the latest reported YoY.',
+  fn: (growth_lines, nowcast) => (window.twGrowth ? twGrowth.now(growth_lines, nowcast) : []),
+});
+</script>
+<script>
+/* Loader: the page body (twin template: core tabs, growth rates, history, front tier) and its scripts are stored as page assets, kept out of
+   this file for size; they run in order: body, styles, growth engine, page base scripts, what-if engine, Multiple tab, front tier, scenarios,
+   projection table, backtest horizons. */
+(async () => {
+  try { document.getElementById('tw-host').innerHTML = await (await fetch('_blob/157332ef69272361884307a76b29de85')).text(); }
+  catch (e) { console.error('page body', e); return; }
+  const U = ['5306e00ff3fad1e123e66ab8d2811b9c', 'a4934d63d1dc8955383dc5bca652a16a', '1195fa53627537e18bfd5e15161fcdd0', '3ad86976b95f423099fcaef89a6cc0d1', 'e02f91c3a6a5c9f7830f1464cc6b0080', 'e0d48c072f4c4339193655947e5bb161', 'f8de41b26eae0df83fbec6411cb46a8f', '55d78b92b60694ce901e2572d669dcaa', 'd5ab72962cd2dabf687329cf5b0edf16', '21f8bade76067c1ec5048659f4e4e49a'];  // 15 Dec 2026: Scenarios v3 (scenarios drive the projection table) take over the Scenarios tab
+  for (const id of U) {
+    try { const t = await (await fetch('_blob/' + id)).text(); const s = document.createElement('script'); s.textContent = t; document.body.append(s); }
+    catch (e) { console.error('loader', id, e); }
+  }
+})();
+</script>

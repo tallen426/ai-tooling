@@ -1,0 +1,21 @@
+
+(() => {
+  const td = (tr, t, c) => { const x = document.createElement('td'); x.textContent = t; if (c) x.className = c; tr.append(x); return x; };
+  const pc = d3.format('+.1%');
+  // value formatter by unit; `eps` and `usd_per_share` render as dollars and cents
+  const f = (unit, v) => v == null ? '—' : (unit === 'eps' ? '$' + d3.format(',.2f')(v) : tw.f(unit, v));
+  function draw() {
+    const md = dash.data('market'); const cards = document.getElementById('mk-cards');
+    if (md.status === 'error') return tw.fail(cards);
+    if (!tw.ready(md) || window.twActive !== 'market') return;
+    const mk = (r) => { const c = document.createElement('div'); c.className = 'tw-card'; const l = document.createElement('div'); l.className = 'tw-kpi-label'; l.textContent = r.label; const v = document.createElement('div'); v.className = 'tw-kpi'; v.textContent = r.unit === 'x' ? d3.format('.1f')(r.value) + 'x' : f(r.unit, r.value); const s = document.createElement('div'); s.className = 'tw-range'; s.textContent = r.sub || ''; c.append(l, v, s); return c; };
+    cards.replaceChildren(...md.data.filter((r) => r.kind === 'card').sort((a, b) => (a.order ?? 0) - (b.order ?? 0)).map(mk));
+    const tb = document.querySelector('#mk-dist tbody'); tb.replaceChildren();
+    md.data.filter((r) => r.kind === 'dist').forEach((r) => { const u = r.unit || 'usd_mm'; const tr = document.createElement('tr'); td(tr, r.label); td(tr, 'FY' + String(r.fy).slice(2)); td(tr, f(u, r.p10), 'num'); td(tr, f(u, r.p50), 'num'); td(tr, f(u, r.p90), 'num'); td(tr, r.consensus == null ? '—' : f(u, r.consensus), 'num'); tb.append(tr); });
+    const gb = document.querySelector('#mk-grid tbody'); gb.replaceChildren();
+    md.data.filter((r) => r.kind === 'grid').forEach((r) => { const tr = document.createElement('tr'); td(tr, r.multiple + 'x'); td(tr, r.required_return ? '+' + Math.round(r.required_return * 100) + '%' : 'flat'); td(tr, '$' + d3.format('.2f')(r.required_eps), 'num'); td(tr, d3.format('.0%')(r.share), 'num'); gb.append(tr); });
+    const rb = document.querySelector('#mk-rev tbody'); rb.replaceChildren();
+    md.data.filter((r) => r.kind === 'reverse').sort((a, b) => Math.abs(b.effect10) - Math.abs(a.effect10)).forEach((r) => { const tr = document.createElement('tr'); td(tr, r.label); td(tr, pc(r.effect10), 'num'); td(tr, r.to_consensus == null ? '—' : pc(r.to_consensus), 'num'); rb.append(tr); });
+  }
+  dash.onData(draw); window.addEventListener('tw-show', draw);
+})();

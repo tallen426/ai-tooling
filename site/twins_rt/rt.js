@@ -45,9 +45,16 @@
   window.claude = window.claude || {use: () => Promise.reject(new Error('Not available on the read-only copy'))};
   let t;
   window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(fire, 150); });
-  document.addEventListener('DOMContentLoaded', () => {
-    for (const s of document.querySelectorAll('script[type="text/tw"]')) {
-      try { new Function(s.textContent)(); } catch (e) { console.error('page script', e); }
+  // Page scripts (inline, and page files given as data-src) run in document order as ordinary global scripts, as they
+  // would on the live page, once the markup is in place.
+  document.addEventListener('DOMContentLoaded', async () => {
+    for (const s of [...document.querySelectorAll('script[type="text/tw"]')]) {
+      // Some live pages (DASH, CART) call tw.safeUrl without defining it; supply the same helper the other twins define.
+      if (window.tw && !window.tw.safeUrl) window.tw.safeUrl = (u) => (/^https:\/\//.test(u || '') ? u : null);
+      const el = document.createElement('script');
+      try { el.textContent = s.dataset.src ? await (await fetch(s.dataset.src)).text() : s.textContent; }
+      catch (e) { console.error('page script', s.dataset.src, e); continue; }
+      s.replaceWith(el);
     }
     fire();
   });

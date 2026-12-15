@@ -1,6 +1,7 @@
 """Snapshot the public artefacts the site links to: twin dashboards and one clean workbook per name.
 
-    uv run python -m fsite.publish            # refresh published/ from ~/Claude/digital-twin and ~/Claude/sec-model-builder
+    uv run python -m fsite.publish                      # refresh published/ from ~/Claude/digital-twin and ~/Claude/sec-model-builder
+    uv run python -m fsite.publish --bundle <dir>       # twins from an unpacked sync bundle (data/dashboard_<t>/), the live pages
 
 The site build never reads the twin or model repos directly; it reads published/, which is committed, so the build is
 reproducible in CI. published/manifest.json records, for every artefact, its source path, the source's SHA-256 and what
@@ -72,15 +73,33 @@ def needed(html: str) -> set[str]:
     return ids - set(re.findall(r"dash\.calc\(\s*'([^']+)'", html))
 
 
-def redact(obj, removed: set[str]):
-    """Drop Street fields and sell-side rows; returns the cleaned object."""
+# Evidence rows (data points, debates, notes) whose label or source is a Street estimate, a broker or an aggregator.
+STREET_SRC = (r"consensus|\bstreet\b|price target|\bPT\b|analysts?\b|sell-side|sellside|\bratings?\b|downgrade|\bupgrade[sd]? (?:to|from)\b|initiat(?:es|ed|ion) (?:coverage|at)|broker"
+              r"|MarketBeat|FactSet|Visible Alpha|Zacks|Yahoo Finance|LSEG|Refinitiv|Benzinga|TipRanks|StockAnalysis|Stock Analysis"
+              r"|S&P Global|Simply Wall St|MarketScreener|Barchart|finanzen|TIKR|Investing\.com summary|AAII|NextEarningsDate"
+              rf"|\b{BROKER}\b|Guggenheim|Wedbush|Melius|Truist|Phillip Securities|TD Cowen|Citizens|Deepwater|Needham|Oppenheimer|Mizuho|KeyBanc|Raymond James|Piper")
+STREET_ROW = re.compile(STREET_SRC, re.I)
+ROW_LABELS = ("t", "kind", "series", "metric", "driver", "source", "src", "title", "label", "name", "what", "headline", "lane")
+# Datasets that are Street figures or computed from them (multiples on Street EPS); emptied.
+EMPTY_DATASETS = {"consensus", "street", "mm_roll", "mm_prints"}
+
+
+def street_row(r: dict) -> bool:
+    if str(r.get("t", "")).lower() in ("street", "cons") or str(r.get("kind", "")).lower().startswith(("street", "consensus", "am_street")):
+        return True
+    return any(isinstance(r.get(k), str) and len(r[k]) < 400 and STREET_ROW.search(r[k]) for k in ROW_LABELS if k not in ("t", "kind"))
+
+
+def redact(obj, removed: set[str], evidence: bool = False):
+    """Drop Street fields and Street / sell-side rows, and scrub free text that quotes Street figures."""
     if isinstance(obj, list):
         out = []
         for r in obj:
-            if isinstance(r, dict) and (str(r.get("t", "")).lower() == "street" or str(r.get("kind", "")).lower() in ("street", "consensus")):
+            if isinstance(r, dict) and (street_row(r) if evidence else (str(r.get("t", "")).lower() in ("street", "cons")
+                                       or str(r.get("kind", "")).lower().startswith(("street", "consensus", "am_street")))):
                 removed.add("rows:street")
                 continue
-            out.append(redact(r, removed))
+            out.append(redact(r, removed, evidence))
         return out
     if isinstance(obj, dict):
         out = {}
@@ -89,9 +108,57 @@ def redact(obj, removed: set[str]):
                 removed.add(k)
                 out[k] = None
             else:
-                out[k] = redact(v, removed)
+                out[k] = redact(v, removed, evidence)
         return out
+    if isinstance(obj, str) and len(obj) > 20 and CONS_TEXT.search(obj) and re.search(r"\d", obj):
+        removed.add("text:street")
+        return "[removed: quotes Street figures]"
     return obj
+
+
+# Datasets of sourced evidence rows, where a row from a broker or aggregator is dropped whole.
+EVIDENCE = re.compile(r"^(datapoints|debates|search_evidence|evidence|notes|claims|reference|muse|ai_evidence|print_q\d|preview|market|mkt_main|rx_main|mm_attr|ranges)$")
+
+
+def dashboard_bundle(t: str, d: Path) -> dict:
+    """A twin from a sync bundle folder: the live page, its scripts (page files and _blob/) and every dataset."""
+    dest = OUT / "twins" / t.lower()
+    if dest.exists():
+        shutil.rmtree(dest)
+    (dest / "_blob").mkdir(parents=True)
+    texts, page_files = [], {}
+    for f in sorted(d.iterdir()):
+        if f.suffix in (".html", ".js") and f.is_file():
+            page_files[f.name] = f
+    for f in sorted((d / "_blob").glob("*")) if (d / "_blob").exists() else []:
+        page_files["_blob/" + f.name] = f
+    for rel, f in page_files.items():
+        txt = f.read_text().replace("'/_blob/'", "'_blob/'").replace('"/_blob/', '"_blob/').replace("'/_blob/", "'_blob/")
+        texts.append(txt)
+        (dest / ("page.html" if rel == "index.html" else rel)).write_text(txt)
+    alltext = "\n".join(texts)
+    recs = json.loads((d / "_datasets.json").read_text())
+    data, sources, removed, missing, upd = {}, {}, set(), [], []
+    for r in recs:
+        k, src = r["id"], (r["data"].get("source") or {})
+        upd.append(r.get("updatedAt", "")[:10])
+        if f"'{k}'" not in alltext and f'"{k}"' not in alltext:
+            continue
+        f = d / f"{k}.json" if (d / f"{k}.json").exists() else d / src.get("name", f"{k}.json")
+        if not f.exists():
+            missing.append(k)
+            continue
+        # Live dashboards are published as they are (Thomas, 15 Dec 2026: keep their Street comparisons).
+        data[k] = json.loads(f.read_text())
+        sources[k] = {"path": f"{d.parent.parent.name}/{f.relative_to(d.parent.parent)}", "sha256": sha(f)}
+    (dest / "data.js").write_text("window.__TW_DATA=" + json.dumps(data, separators=(",", ":"), allow_nan=False, default=str) + ";\n")
+    have = {f.name for f in (d / "_blob").glob("*")} if (d / "_blob").exists() else set()
+    ds_blobs = {(r["data"].get("source") or {}).get("url", "").rsplit("/", 1)[-1] for r in recs}
+    loaded = set(re.findall(r"_blob/([a-f0-9]{32})", alltext)) | {i for grp in re.findall(r"\bU = \[([^\]]*)\]", alltext) for i in re.findall(r"[a-f0-9]{32}", grp)}
+    missing_scripts = sorted(loaded - have - ds_blobs)
+    return {"ticker": t, "missing_scripts": missing_scripts, "page": {"path": f"{d.parent.parent.name}/{(d / 'index.html').relative_to(d.parent.parent)}", "sha256": sha(d / "index.html")},
+            "datasets": sources, "missing": sorted(missing), "removed": sorted(removed), "as_of": max(u for u in upd if u) if upd else None,
+            "source": "bundle"}
 
 
 def dashboard(t: str, html_rel: str, dirs: list[str]) -> dict:
@@ -155,8 +222,18 @@ def workbook(t: str) -> dict | None:
 def main(argv):
     OUT.mkdir(exist_ok=True)
     man = {"generated": dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat(), "dashboards": {}, "workbooks": {}}
-    for t, (h, d) in DASHBOARDS.items():
-        man["dashboards"][t] = dashboard(t, h, d)
+    bundle = Path(argv[argv.index("--bundle") + 1]).expanduser() if "--bundle" in argv else None
+    if bundle and bundle.suffix in (".tgz", ".gz"):
+        import tarfile, tempfile
+        tmp = Path(tempfile.mkdtemp(prefix=bundle.stem + "_")) / bundle.name.split(".")[0]
+        with tarfile.open(bundle) as tf:
+            tf.extractall(tmp, filter="data")
+        man["bundle_sha256"] = sha(bundle)
+        bundle = tmp
+    twins = {p.name.removeprefix("dashboard_").upper(): p for p in sorted((bundle / "data").glob("dashboard_*"))} if bundle else {}
+    man["bundle"] = bundle.name if bundle else None
+    for t in sorted(set(DASHBOARDS) | set(twins)):
+        man["dashboards"][t] = dashboard_bundle(t, twins[t]) if t in twins else dashboard(t, *DASHBOARDS[t])
         m = man["dashboards"][t]
         print(f"twin  {t:6s} {len(m['datasets']):3d} datasets  missing={m['missing']}  removed={len(m['removed'])}")
     for f in sorted(SMB.glob("*/*_model_forecast.xlsx")):

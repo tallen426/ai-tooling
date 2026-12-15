@@ -83,6 +83,7 @@ window.TWX_FYE = 12;
 .twg-ctrl { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm); align-items: center; }
 .twg-sw { width: 1rem; height: 2px; display: inline-block; }
 </style><!--/TWG:style-->
+
 <style>
 /* Layout: header + takeaway, tab bar, one page at a time. Cards on the panel color; big numbers in serif. */
 #dash-root { --dash-gutter: var(--cds-pad-lg); }
@@ -162,8 +163,8 @@ window.TWX_FYE = 12;
   </header>
   <div class="tw-banner" id="banner-main" data-source="notes" hidden></div>
 
-  <nav class="tw-tabs" role="tablist" aria-label="Views">
-    <button class="tw-tab" role="tab" id="tab-nowcast" data-page="nowcast" aria-selected="true">Nowcast</button>
+  <nav class="tw-tabs" role="tablist" aria-label="Views"><!--TWF:tabs--><button class="tw-tab" role="tab" id="tab-debates" data-page="debates" aria-selected="true">Thesis</button><button class="tw-tab" role="tab" id="tab-whatif" data-page="whatif" aria-selected="false">Scenarios</button><button class="tw-tab" role="tab" id="tab-printsetup" data-page="printsetup" aria-selected="false">Q4 26 print setup</button><span id="tw-engine-slot"></span><!--/TWF:tabs-->
+    <button class="tw-tab" role="tab" id="tab-nowcast" data-page="nowcast" aria-selected="false">Nowcast</button>
     <!--TWG:tab--><button class="tw-tab" role="tab" id="tab-growthrates" data-page="growthrates" aria-selected="false">Growth rates</button><!--/TWG:tab-->
     <!--TWH:tab--><button class="tw-tab" role="tab" id="tab-history" data-page="history" aria-selected="false">History</button><!--/TWH:tab-->
     <button class="tw-tab" role="tab" id="tab-tree" data-page="tree" aria-selected="false">Driver tree</button>
@@ -175,7 +176,12 @@ window.TWX_FYE = 12;
     <button class="tw-tab" role="tab" id="tab-evidence" data-page="evidence" aria-selected="false">Evidence</button>
   </nav>
 
-  <section class="tw-page" id="nowcast" role="tabpanel" aria-labelledby="tab-nowcast">
+  <!--TWF:sections-->
+<section class="tw-page" id="debates" role="tabpanel" aria-labelledby="tab-debates"></section>
+<section class="tw-page" id="whatif" role="tabpanel" aria-labelledby="tab-whatif" hidden></section>
+<section class="tw-page" id="printsetup" role="tabpanel" aria-labelledby="tab-printsetup" hidden></section>
+<!--/TWF:sections-->
+<section class="tw-page" id="nowcast" role="tabpanel" aria-labelledby="tab-nowcast" hidden>
     <div class="tw-row">
       <span class="tw-chip" data-source="nowcast"><span class="tw-dot" style="background: var(--color-warn)"></span><span id="frozen-text">—</span></span>
       <span class="tw-note">Median and 80% range from the twin. Benchmarks: last quarter, last year-on-year growth carried forward, and management guidance where it gives any.</span>
@@ -494,7 +500,7 @@ window.TWX_FYE = 12;
   };
   tabs.forEach((t) => t.addEventListener('click', () => show(t.dataset.page)));
   const named = location.hash.slice(1);
-  window.twActive = 'nowcast';
+  window.twActive = 'debates';
   if (tabs.some((t) => t.dataset.page === named)) show(named);
 })();
 </script>
@@ -660,6 +666,7 @@ window.TWX_FYE = 12;
     box.replaceChildren();
     const rows = mv.data.filter((r) => r.shift_sd != null && isFinite(r.shift_sd)).sort((a, b) => Math.abs(b.shift_sd) - Math.abs(a.shift_sd)).slice(0, 16);
     /*twx-moved*/if (!rows.length) { const p = document.createElement('p'); p.className = 'tw-empty'; p.textContent = 'Nothing to compare yet: no earlier run covers the same quarters.'; box.append(p); return; }
+    
     const W = Math.max(320, box.clientWidth), RH = 26, H = rows.length * RH + 30;
     const svg = d3.select(box).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`);
     const probe = svg.append('text').attr('font-size', 12);
@@ -1082,10 +1089,10 @@ window.twGrowth = (() => {
 </script>
 <script>
 dash.calc('growth_lines', {
-  inputs: ['series', 'tree', 'nowcast'],
+  inputs: ['series', 'tree', 'nowcast', 'history', 'history_items'],
   title: 'Growth by line item',
   description: 'QoQ, YoY, 2-yr stack (YoY + YoY a year earlier) and 3-yr stack for every dollar, count and per-unit line item; reported values where reported, else the twin median; n/m on a zero or negative base.',
-  fn: (series, tree, nowcast) => twGrowth.lines({ series, tree, nowcast }),
+  fn: (series, tree, nowcast, history, history_items) => twGrowth.lines({ series, tree, nowcast, history, history_items }),
 });
 dash.calc('growth_now', {
   inputs: ['growth_lines', 'nowcast'],
@@ -1388,7 +1395,7 @@ dash.calc('growth_now', {
     if (key !== hs.data) {
       key = hs.data; map = new Map(); const byItem = new Map();
       hs.data.forEach((r) => { if (r.freq !== 'FY' && r.end && r.value != null) { if (!byItem.has(r.item)) byItem.set(r.item, []); byItem.get(r.item).push(r); } });
-      it.data.forEach((m) => ((v) => { if (Array.isArray(v)) return v; if (typeof v !== 'string' || !v.trim()) return []; const s = v.trim(); if (s.charAt(0) === '[') { try { const a = JSON.parse(s); return Array.isArray(a) ? a : [a]; } catch (e) { /* fall through */ } } return s.split(/[;|,]/).map((x) => x.trim().replace(/^["']|["']$/g, '')).filter(Boolean); })(m.leaf).forEach((l) => { if (!map.has(l) && byItem.has(m.item)) map.set(l, { item: m, rows: byItem.get(m.item).slice().sort((a, b) => (a.end < b.end ? -1 : 1)) }); }));
+      it.data.forEach((m) => (m.leaf || []).forEach((l) => { if (!map.has(l) && byItem.has(m.item)) map.set(l, { item: m, rows: byItem.get(m.item).slice().sort((a, b) => (a.end < b.end ? -1 : 1)) }); }));
     }
     const h = map.get(leaf); return h ? h.rows : [];
   };
@@ -1458,3 +1465,15 @@ dash.calc('growth_now', {
   dash.onData(() => { const hs = dash.data('history'), it = dash.data('history_items'); if (hs && it && hs.status === 'ok' && it.status === 'ok' && hsSeen !== hs.data) { hsSeen = hs.data; window.dispatchEvent(new Event('tw-show')); } });
 })();
 </script><!--/TWX:script-->
+<!--TWF:scripts--><script>
+/* MP004 loader: the front-tier scripts are stored as page assets and run in order. */
+(async () => {
+  const U = ['ba4822bb4d84a53282dde685ba07ad97', '75a73c6c09516c21e97c960aff81e7c6', '97475c05c60616ae8957df17cd098791', 'de52399fa1dbd384d8897330017c5322', 'a2014037ccb29916ac4680f1f7780a64', '67661f9b9acef01b9773191d17511997'];
+  // 7 Dec 2026: newer front tier, projection table (whole-unit marks) and Multiple tab (MP006 approved) replace the stored ones.
+  const SWAP = [['/* Scenarios view', '050c029695815e025555e4ac322e91ae'], /* 15 Dec 2026: Scenarios v3 drive the projection table */ ['/* Front tier', '799d53f0922ab0cc1e669bf1a9d09a09'], ['/* Projection table', '1542308beff75cd0833ec6c3d83203e5'], ['/* Multiple tab', 'bab68a125d9d3311107613944f9f8c90'], ['/* Scenarios view', '272bbcdbbda344f4c17fa51efddeb318']];
+  for (const id of U) {
+    try { const r = await fetch('_blob/' + id); let t = await r.text(); const w = SWAP.find(([p, n]) => t.startsWith(p) && n !== id); if (w) t = await (await fetch('_blob/' + w[1])).text(); const s = document.createElement('script'); s.textContent = t; document.body.append(s); }
+    catch (e) { console.error('front-tier loader', id, e); }
+  }
+})();
+</script><!--/TWF:scripts-->

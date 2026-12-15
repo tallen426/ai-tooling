@@ -1,0 +1,356 @@
+/* Scenarios view, template v3 (15 Dec 2026): scenarios drive the projection table (the main simulation's financials).
+   Needs whatif_engine.js (window.TwinWhatIf) and front.js (styles, twfNum). Datasets: whatif (posterior draws + identity graph,
+   twin/export_whatif.py), projections (the Projections table: the main simulation), whatif_presets_proj (optional: server-side
+   full re-simulations, one row per preset x line x period), whatif_presets (older presets: value per share and FY30 operating
+   income), tornado and attribution (plain names). Reader-entered what-ifs are plain code, not dataset figures. */
+(() => {
+  const W = window.TwinWhatIf;
+  const C = dash.colors;
+  const ROWMAP = {"META":{"impr":["impr_cnt.total"],"ppa":["ad_rev.total","impr_cnt.total"],"op_margin":["op_income","revenue.total"],"eps_u":["net_income_u","shares_diluted"]},"GOOGL":{"clicks":["clicks.vol"],"cpc":["cpc.idx"],"tac_rate":["tac","revenue.ads"],"op_margin":["op_income","revenue.total"],"margin.services":["oi.services","revenue.services"],"margin.cloud":["oi.cloud","revenue.cloud"],"eps_diluted":["net_income","shares_diluted"]},"DASH":{"gov_per_order":["gov.marketplace","orders.total"],"nrm":["revenue.total","gov.marketplace"],"ebitda_gov":["adj_ebitda","gov.marketplace"],"eps_diluted":["net_income","shares.diluted"]},"UBER":{"take_mob":["revenue.mobility","gb.mobility"],"take_del":["revenue.delivery","gb.delivery"],"ebitda_gb":["adj_ebitda","gb.total"]},"APP":{"nrpi":["rev.ads","installs"],"op_margin":["op_income","revenue.total"],"eps_cont":["ni_cont","shares.diluted"],"ebitda_m":["adj_ebitda","revenue.total"]},"RDDT":{"impr":["impr.total"],"ppi":["revenue.ads","impr.total"],"ebitda_m":["adj_ebitda","revenue.total"],"op_margin":["op_income","revenue.total"],"eps_d":["net_income","shw.diluted"]},"PINS":{"impr":["impr.total"],"price":["revenue.total","impr.total"],"op_margin":["op_income","revenue.total"],"eps_diluted":["net_income","shares.diluted"],"ebitda_m":["adj_ebitda","revenue.total"]},"TOST":{"take_fin":["revenue.fin","gpv"],"ebitda_rgp":["ebitda","rgp"],"eps":["net_income","shares.diluted"]},"U":{"op_margin":["op_income","revenue.total"],"eps_diluted":["ni_attr","shares.diluted"],"ebitda_m":["adj_ebitda","revenue.total"]},"BKNG":{"gbprn":["gb","room_nights"],"take":["revenue.total","gb"],"op_margin":["op_income","revenue.total"],"eps_diluted":["net_income","shares.diluted"],"ebitda_m":["adj_ebitda","revenue.total"],"adj_eps":["adj_ni","shares.diluted"]},"ABNB":{"adr":["gbv","nights"],"take":["revenue.total","gbv"],"op_margin":["op_income","revenue.total"],"eps_diluted":["net_income","shares.diluted"],"ebitda_m":["adj_ebitda","revenue.total"]},"CART":{"aov":["gtv","orders.total"],"take":["revenue.total","gtv"],"ebitda_gtv":["adj_ebitda","gtv"]},"AAPL":{"gm":["gross","revenue.total"],"op_margin":["op_income","revenue.total"],"eps.diluted":["net_income","shares.diluted"]},"MSFT":{"gm":["gross_profit","revenue.total"],"op_margin":["op_income","revenue.total"],"eps_diluted":["net_income","shares_diluted"]},"AMZN":{"aws_m":["aws.oi","rev.aws"],"op_margin":["op_income","revenue.total"],"eps":["net_income","shares_diluted"]},"COST":{"merchr":["merch","net_sales"],"sgar":["sga","net_sales"],"op_margin":["op_income","rev.total"],"eps.diluted":["net_income","shares.diluted"]},"MELI":{"take":["rev.cs","gmv"],"op_margin":["op_income","revenue.total"],"eps_diluted":["net_income","shares.diluted"]}};
+  let model = null, base = null, spec = null, names = {}, sliders = [], picked = 'sliders', ranked = null, lastV = null;
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const fmt = (v, u) => (window.twfNum ? window.twfNum(v, u === 'usd_per_share' ? 'usd' : u) : String(v));
+  const usd = (v) => !isFinite(v) ? '—' : '$' + v.toFixed(0);
+  const sgn = (x, d = 1) => !isFinite(x) ? '—' : (x >= 0 ? '+' : '−') + Math.abs(x).toFixed(d);
+  const short = (n) => n.split(':').slice(1).join(':');
+  const COMMON = { 'revenue.total': 'Revenue', op_income: 'Operating income', fcf: 'Free cash flow', adj_ebitda: 'Adj. EBITDA', net_income: 'Net income', 'da.cf': 'Depreciation and amortization', da: 'Depreciation and amortization', 'capex.cash': 'Capex', sbc: 'Stock comp', 'sbc.total': 'Stock comp' };
+  const human = (s) => s.replace(/[._]+/g, ' ').replace(/^\w/, (c) => c.toUpperCase());
+  const nm = (n) => COMMON[short(n)] || names[short(n)] || human(short(n));
+  const card = (id, title, note) => { const c = el('div', 'tw-card'); if (id) c.id = id; if (title) c.append(el('h2', null, title)); if (note) c.append(el('p', 'tw-note', note)); return c; };
+  const ok = (d) => d && d.status === 'ok';
+  const rows0 = (d) => (Array.isArray(d.data) ? d.data : (d.data && d.data.rows) || []);
+
+  // ---------- shell ----------
+  const sec = document.getElementById('whatif');
+  const ui = {};
+  if (sec && !sec.dataset.twf3) {
+    sec.dataset.twf3 = '1';
+    const st = el('style'); st.textContent = `
+.wi3-grp { display: grid; gap: 6px; }
+.wi3-grp h3 { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); text-transform: uppercase; letter-spacing: .04em; margin: var(--cds-gap-sm) 0 0; font-weight: var(--cds-font-weight-medium); }
+.wi3-tbl { width: max-content; min-width: 100%; }
+.wi3-tbl th, .wi3-tbl td { white-space: nowrap; }
+.wi3-tbl th:first-child, .wi3-tbl td:first-child { position: sticky; left: 0; background: var(--color-panel); z-index: 1; }
+.wi3-tbl td.sec { font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); padding-top: var(--cds-pad-sm); }
+.wi3-tbl .fy { border-left: 1px solid var(--color-border-line); }
+.wi3-tbl .rep { color: var(--color-fg-muted); }
+.wi3-tbl .d { display: block; font-size: 11px; color: var(--color-fg-muted); }
+.wi3-tbl .d.up { color: var(--color-ok); } .wi3-tbl .d.dn { color: var(--color-bad); }
+.wi3-tbl .held { color: var(--color-fg-muted); font-style: italic; }
+.wi3-pick { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm); align-items: center; }`;
+    sec.prepend(st);
+    const top = card('wi-sliders-card', 'Set a scenario', null);
+    ui.pickRow = el('div', 'wi3-pick');
+    ui.pick = el('select', 'tw-sel'); ui.pick.id = 'wi-pick'; ui.pick.setAttribute('aria-label', 'Scenario');
+    ui.pickRow.append(el('span', 'tw-note', 'Scenario'), ui.pick);
+    ui.note = el('p', 'tw-note', 'Move a driver against its simulated path from the first forecast quarter. Each slider re-runs the twin\'s accounting on every simulated path, and cost lines that follow a driver re-run their rule; other behavioural reactions stay as simulated. A named scenario is a full re-simulation with every rule running.');
+    ui.status = el('p', 'tw-note', 'Loading the simulation…'); ui.status.id = 'wi-status';
+    ui.grpRev = el('div', 'wi3-grp'); ui.grpRev.id = 'wi-sl-rev';
+    ui.grpCost = el('div', 'wi3-grp'); ui.grpCost.id = 'wi-sl-cost';
+    const adv = el('details'); adv.append(el('summary', 'tw-note', 'Any other driver'));
+    const row = el('div', 'tw-row'); row.style.justifyContent = 'flex-start';
+    ui.node = el('select', 'tw-sel'); ui.node.id = 'wi-node'; ui.node.setAttribute('aria-label', 'Driver');
+    ui.mode = el('select', 'tw-sel'); ui.mode.id = 'wi-mode'; ui.mode.setAttribute('aria-label', 'Change');
+    [['pct', '% vs simulated path'], ['growth_yoy', 'y/y growth set to']].forEach(([v, t]) => ui.mode.append(new Option(t, v)));
+    ui.val = el('input', 'tw-sel'); ui.val.id = 'wi-val'; ui.val.type = 'number'; ui.val.step = '0.5'; ui.val.value = '0'; ui.val.style.width = '6em'; ui.val.setAttribute('aria-label', 'Value in percent');
+    ui.from = el('select', 'tw-sel'); ui.from.id = 'wi-from'; ui.from.setAttribute('aria-label', 'From quarter');
+    row.append(ui.node, ui.mode, ui.val, el('span', 'tw-note', '% from'), ui.from); adv.append(row);
+    const reset = el('button', 'twf-link', 'Reset to the base case'); reset.type = 'button';
+    reset.addEventListener('click', () => { sliders.forEach((s) => { s.input.value = '0'; s.out.textContent = '0%'; }); ui.val.value = '0'; ui.node.value = ''; picked = 'sliders'; ui.pick.value = 'sliders'; showMode(); run(); });
+    ui.slBox = el('div'); ui.slBox.append(ui.grpRev, ui.grpCost, adv, reset);
+    top.append(ui.pickRow, ui.note, ui.status, ui.slBox);
+
+    const fin = card('wi-fin', 'Financials under this scenario', null);
+    ui.finNote = el('p', 'tw-note'); ui.finNote.id = 'wi-fin-note';
+    ui.finBox = el('div', 'tw-table-box'); ui.finBox.id = 'wi-fin-box'; ui.finBox.style.maxHeight = '40rem';
+    fin.append(ui.finNote, ui.finBox);
+
+    const val = card('wi-val-card', null, null);
+    const det = el('details'); const sm = el('summary', null, 'Value per share under this scenario (DCF)'); sm.style.cursor = 'pointer'; det.append(sm);
+    ui.vtab = el('tbody'); ui.vtab.id = 'wi-vps';
+    const vt = el('table', 'tw-table'); const vh = el('thead'); const vr = el('tr'); ['Value per share', 'Base', 'Scenario', 'Change'].forEach((h, i) => vr.append(el('th', i ? 'num' : null, h))); vh.append(vr); vt.append(vh, ui.vtab);
+    det.append(el('p', 'tw-note', 'The long-run valuation layer on the same paths, for reference. The scenario itself is the financials above.'), vt);
+    val.append(det); ui.vcard = val;
+
+    const pre = card('wi-presets-card', 'Earlier full re-simulations: value per share and FY30 operating income', 'Server-side runs with every behavioural rule re-simulated, scored on the long-run outputs. The named scenarios above re-use these runs for the financials where they have been exported.');
+    const pt = el('table', 'tw-table'); pt.id = 'wi-presets'; pt.dataset.source = 'whatif_presets whatif_presets_abs';
+    const ph = el('thead'); const pr = el('tr'); ['Preset', 'Output', 'p10', 'Median', 'p90'].forEach((h, i) => pr.append(el('th', i > 1 ? 'num' : null, h))); ph.append(pr); ui.pre = el('tbody'); pt.append(ph, ui.pre);
+    const pbox = el('div', 'tw-table-box'); pbox.append(pt); const pdet = el('details'); pdet.append(el('summary', 'tw-note', 'Show the table'), pbox); pre.append(pdet);
+    const att = card('va-card', 'Share of each output\'s spread one driver explains', 'First-order sensitivity across simulated paths. Drivers that move together overlap, so shares need not add to 100%.');
+    ui.va = el('div', 'tw-cards'); ui.va.id = 'va-box'; ui.va.dataset.source = 'attribution'; att.append(ui.va);
+    sec.replaceChildren(st, top, fin, val, pre, att);
+  }
+  if (window.dash && dash.calc) dash.calc('whatif_presets_abs', {
+    inputs: ['whatif_presets'], title: 'Scenario presets in whole dollars',
+    description: 'The whatif_presets rows with p10, p50 and p90 in whole dollars for money rows ($mm times 1,000,000); per-share rows unchanged.',
+    fn: (p) => (Array.isArray(p) ? p : (p && p.rows) || []).map((r) => { if (r.unit === 'usd') return r; const o = { ...r }; ['p10', 'p50', 'p90'].forEach((f) => { if (o[f] != null && isFinite(o[f])) o[f] = o[f] * 1e6; }); return o; }),
+  });
+
+  // ---------- periods and rows ----------
+  // Period labels: 'Q4 26' and 'CY27' are calendar; 'Q1 FY27' and 'FY27' are fiscal (window.TWX_FYE, the fiscal year-end month;
+  // fiscal quarters sit on calendar quarter ends). With a December year-end the two coincide.
+  const FYE = () => window.TWX_FYE || 12;
+  const fyOf = (q) => { const y = +q.slice(0, 4), m = +q.slice(5, 7); return m > FYE() ? y + 1 : y; };
+  const yearIdx = (Y, fiscal) => spec.quarters.map((q, i) => ((fiscal ? fyOf(q) : +q.slice(0, 4)) === Y ? i : -1)).filter((i) => i >= 0);
+  const qIdx = (label) => {
+    let m = /^Q([1-4]) (\d{2})$/.exec(label);
+    if (m) { const k = '20' + m[2] + '-' + String(3 * m[1]).padStart(2, '0'); return spec.quarters.findIndex((q) => q.slice(0, 7) === k); }
+    m = /^Q([1-4]) FY(\d{2})$/.exec(label); if (!m) return -1;
+    const ix = yearIdx(2000 + +m[2], true); return ix.length === 4 ? ix[+m[1] - 1] : -1;
+  };
+  const yIdx = (label) => {
+    const m = /^(FY|CY)(\d{2})$/.exec(label); if (!m) return null;
+    const ix = yearIdx(2000 + +m[2], m[1] === 'FY'); return ix.length === 4 ? ix : null;
+  };
+  const rowNodes = (key) => ((ROWMAP[spec.entity] || {})[key] || [key]).map((n) => spec.entity + ':' + n);
+  // per-path value of a projection row in a period, from engine arrays v (mirrors analysis/export_projections.py)
+  function cell(v, kind, nodes, period) {
+    const arr = nodes.map((n) => v[n]); if (arr.some((a) => !a)) return null;
+    if (['ratio', 'growth_ratio', 'eps'].includes(kind) && arr.length < 2) return null;   // a ratio row whose parts are not mapped
+    const Q = model.Q, D = model.D, out = new Float64Array(D);
+    const yi = yIdx(period), qi = yi ? -1 : qIdx(period);
+    if (!yi && qi < 0) return null;
+    for (let d = 0; d < D; d++) {
+      if (yi) {
+        const s = (a) => yi.reduce((t, i) => t + a[d * Q + i], 0);
+        if (kind === 'sum' || kind === 'growth') out[d] = s(arr[0]);
+        else if (kind === 'avg') out[d] = s(arr[0]) / 4;
+        else if (kind === 'ratio' || kind === 'growth_ratio') out[d] = s(arr[0]) / s(arr[1]);
+        else if (kind === 'eps') out[d] = s(arr[0]) / (s(arr[1]) / 4);
+        else if (kind === 'eps_q') out[d] = s(arr[0]);
+        else out[d] = s(arr[0]);
+      } else {
+        out[d] = (kind === 'ratio' || kind === 'growth_ratio' || kind === 'eps') ? arr[0][d * Q + qi] / arr[1][d * Q + qi] : arr[0][d * Q + qi];
+      }
+    }
+    return out;
+  }
+  const med = (a) => (a ? W.quantile(a, 0.5) : NaN);
+  const prior = (p) => { let m = /^Q([1-4]) (FY)?(\d{2})$/.exec(p); if (m) return 'Q' + m[1] + ' ' + (m[2] || '') + String(+m[3] - 1).padStart(2, '0'); m = /^(FY|CY)(\d{2})$/.exec(p); return m ? m[1] + String(+m[2] - 1).padStart(2, '0') : null; };
+  const ratioKind = (k) => k === 'ratio' || k === 'growth_ratio';
+
+  // ---------- engine setup and driver ranking ----------
+  function profitNode(fy) {   // the first profit line the engine actually computes for that year
+    return ['op_income', 'adj_ebitda', 'ebitda', 'ebit', 'operating_income'].map((k) => spec.entity + ':' + k).find((n) => isFinite(fy(base, n)));
+  }
+  function rank() {
+    const E = spec.entity, f0 = spec.first_forecast;
+    const y = fyOf(spec.quarters[f0]) + 1;                          // first full forecast (fiscal) year
+    const yi = yearIdx(y, true);
+    const fy = (v, n) => { const a = v[n]; if (!a || yi.length !== 4) return NaN; const o = new Float64Array(model.D); for (let d = 0; d < model.D; d++) o[d] = yi.reduce((t, i) => t + a[d * model.Q + i], 0); return W.quantile(o, 0.5); };
+    const revN = E + ':revenue.total', pN = profitNode(fy);
+    const r0 = fy(base, revN), p0 = pN ? fy(base, pN) : NaN;
+    const out = [];
+    Object.keys(spec.nodes).filter((n) => spec.nodes[n].kind === 'driver' && !/(^|[._])fx([._]|$)/i.test(short(n))).forEach((n) => {   // FX translation is left to "Any other driver"
+      try {
+        const v = model.run([{ node: n, mode: 'pct', value: 0.1, from: f0 }]);
+        const dr = isFinite(r0) && r0 ? Math.abs(fy(v, revN) / r0 - 1) : 0;
+        const dp = isFinite(p0) && p0 ? Math.abs((fy(v, pN) - p0) / Math.abs(p0)) : 0;
+        if (isFinite(dr) && isFinite(dp)) out.push({ node: n, dr, dp });
+      } catch (e) { /* a driver the engine cannot shock is skipped */ }
+    });
+    const rev = out.filter((x) => x.dr > 0.002).sort((a, b) => b.dr - a.dr).slice(0, 4);
+    const used = new Set(rev.map((x) => x.node));
+    const cost = out.filter((x) => !used.has(x.node) && x.dr <= 0.002 && x.dp > 0.002).sort((a, b) => b.dp - a.dp).slice(0, 4);
+    return { rev, cost, year: y, profit: pN };
+  }
+  function slider(n, box) {
+    const r = el('div', 'twf-slider');
+    const id = 'wi-s-' + short(n).replace(/[^a-z0-9]/gi, '-');
+    const lab = el('label', null, nm(n)); lab.htmlFor = id;
+    const inp = el('input'); inp.type = 'range'; inp.min = '-20'; inp.max = '20'; inp.step = '1'; inp.value = '0'; inp.id = id;
+    const out = el('output', null, '0%');
+    let raf = 0;
+    inp.addEventListener('input', () => { out.textContent = (+inp.value > 0 ? '+' : '') + inp.value + '%'; if (picked !== 'sliders') { picked = 'sliders'; ui.pick.value = 'sliders'; showMode(); } cancelAnimationFrame(raf); raf = requestAnimationFrame(run); });
+    r.append(lab, inp, out); box.append(r); sliders.push({ node: n, input: inp, out });
+  }
+  function setup(s) {
+    spec = s; model = new W.Model(s);
+    // Some inputs were exported for the reported quarters only (one-off and discrete items); without a forecast path every
+    // line built on them comes out blank. Carry each draw's last value forward, then recompute the identities once.
+    let filled = 0; const tgt = new Set(model.edges.map((e) => e.target));
+    Object.keys(s.nodes).forEach((n) => {
+      if (tgt.has(n) || !model.base[n]) return;
+      const a = model.base[n], Q = model.Q;
+      for (let d = 0; d < model.D; d++) { let last = 0; for (let q = 0; q < Q; q++) { const i = d * Q + q; if (isFinite(a[i])) last = a[i]; else if (q >= model.q0) { a[i] = last; filled++; } } }
+    });
+    // one-off lines tied by an identity only inside a window (a settlement quarter) are zero outside it
+    model.edges.forEach((e) => {
+      if (!e.window) return; const a = model.base[e.target], Q = model.Q; if (!a) return;
+      for (let d = 0; d < model.D; d++) for (let q = model.q0; q < Q; q++) { const i = d * Q + q; if (!e.window[q] && !isFinite(a[i])) { a[i] = 0; filled++; } }
+    });
+    if (filled) { model.base0 = model.base; model.base = model.run([]); model.base0 = model.base; }
+    base = model.base;
+    ui.node.replaceChildren(new Option('Pick a driver…', ''), ...Object.keys(s.nodes).filter((n) => s.nodes[n].kind === 'driver').sort((a, b) => nm(a).localeCompare(nm(b))).map((n) => new Option(nm(n), n)));
+    ui.from.replaceChildren(...s.quarters.map((q, i) => (i >= s.first_forecast ? new Option(q, String(i)) : null)).filter(Boolean));
+    ranked = rank(); sliders = [];
+    const yl = (s.year_label || 'FY') + String(ranked.year).slice(2);
+    ui.grpRev.replaceChildren(el('h3', null, 'Revenue drivers'), el('p', 'tw-note', 'The drivers that move ' + yl + ' revenue most.'));
+    ranked.rev.forEach((x) => slider(x.node, ui.grpRev));
+    if (!ranked.rev.length) ui.grpRev.append(el('p', 'tw-empty', 'No revenue driver can be moved on its own in this twin.'));
+    ui.grpCost.replaceChildren(el('h3', null, 'Cost and margin drivers'), el('p', 'tw-note', 'The drivers that move ' + yl + ' ' + (nm(ranked.profit || 'x:op_income')).toLowerCase() + ' most without moving revenue.'));
+    ranked.cost.forEach((x) => slider(x.node, ui.grpCost));
+    if (!ranked.cost.length) ui.grpCost.append(el('p', 'tw-empty', 'No cost driver can be moved on its own in this twin.'));
+    if (!s.valuation && ui.vcard) ui.vcard.hidden = true;
+    buildPick();
+    run();
+  }
+
+  // ---------- named scenarios (server-side full re-simulations) ----------
+  function presetData() {
+    const d = dash.data('whatif_presets_proj');
+    if (!ok(d)) return null;
+    const rows = rows0(d); if (!rows.length) return null;
+    const by = new Map();
+    rows.forEach((r) => { if (!by.has(r.preset)) by.set(r.preset, new Map()); by.get(r.preset).set(r.key + '|' + r.period, r); });
+    const names_ = [...by.keys()];
+    return { by, names: names_, base: names_[0] };
+  }
+  function buildPick() {
+    const pd = presetData();
+    const cur = ui.pick.value || picked;
+    ui.pick.replaceChildren(new Option('Your sliders', 'sliders'), ...(pd ? pd.names.slice(1).map((n) => new Option(n + ' (full re-run)', 'p:' + n)) : []));
+    ui.pick.value = [...ui.pick.options].some((o) => o.value === cur) ? cur : 'sliders';
+    picked = ui.pick.value;
+    ui.pickRow.hidden = !pd;
+    showMode();
+  }
+  function showMode() { ui.slBox.style.opacity = picked === 'sliders' ? '1' : '.5'; }
+
+  // ---------- financials table ----------
+  function drawFin(v) {
+    const pj = dash.data('projections');
+    if (!ok(pj)) { if (pj && pj.status === 'error') tw.fail(ui.finBox); return; }
+    const all = rows0(pj);
+    const periods = []; all.forEach((r) => { if (!periods.includes(r.period)) periods.push(r.period); });
+    const qkey = (p) => { const m = /^Q([1-4]) (?:FY)?(\d{2})$/.exec(p); return m ? m[2] + m[1] : p; };
+    const qs = periods.filter((p) => /^Q/.test(p)).sort((a, b) => qkey(a).localeCompare(qkey(b)));
+    const ys = periods.filter((p) => !/^Q/.test(p)).sort();
+    const cols = qs.concat(ys);
+    const byKey = new Map(); all.forEach((r) => { if (!byKey.has(r.key)) byKey.set(r.key, { r, p: new Map() }); byKey.get(r.key).p.set(r.period, r); });
+    const lines = [...byKey.values()].sort((a, b) => a.r.order - b.r.order);
+    const pd = picked !== 'sliders' ? presetData() : null;
+    const pname = pd ? picked.slice(2) : null;
+    const tbl = el('table', 'tw-table wi3-tbl'); tbl.id = 'wi-fin';
+    const hr = el('tr'); hr.append(el('th', null, 'Line'));
+    cols.forEach((c) => { const th = el('th', 'num' + (/^Q/.test(c) ? '' : ' fy'), c); hr.append(th); });
+    const th = el('thead'); th.append(hr); tbl.append(th);
+    const tb = el('tbody'); let lastSec = null, nMoved = 0;
+    lines.forEach(({ r, p }) => {
+      if (r.section !== lastSec) { const tr = el('tr'); const td = el('td', 'sec', r.section); td.colSpan = cols.length + 1; tr.append(td); tb.append(tr); lastSec = r.section; }
+      const tr = el('tr'); tr.append(el('td', null, r.label.trim() === r.label ? r.label : '  ' + r.label.trim()));
+      const nodes = rowNodes(r.key), growth = !!r.growth_only;
+      cols.forEach((c) => {
+        const pr = p.get(c); const td = el('td', 'num' + (/^Q/.test(c) ? '' : ' fy'));
+        if (!pr) { tr.append(td); return; }
+        const b = growth ? pr.yoy_p50 : pr.p50, unit = growth ? 'pct' : r.unit;
+        if (pr.last) { td.classList.add('rep'); td.textContent = fmt(b, unit); td.title = 'Last reported quarter: not affected by the scenario'; tr.append(td); return; }
+        let s = NaN, how = '';
+        if (pd) {
+          const a = pd.by.get(pname), z = pd.by.get(pd.base);
+          const ra = a && a.get(r.key + '|' + c), rz = z && z.get(r.key + '|' + c);
+          if (ra && rz) {
+            const fa = growth ? ra.yoy_p50 : ra.p50, fz = growth ? rz.yoy_p50 : rz.p50;
+            s = growth || ratioKind(r.kind) ? b + (fa - fz) : (fz ? b * fa / fz : NaN);
+          } else how = 'held';
+        } else {
+          const bb = cell(base, r.kind, nodes, c), vv = cell(v, r.kind, nodes, c);
+          if (!bb || !vv) how = 'held';
+          else if (growth) {
+            const pp = prior(c), b0 = pp && cell(base, r.kind, nodes, pp), v0 = pp && cell(v, r.kind, nodes, pp);
+            if (b0 && v0) { const g = (x, x0) => { const o = new Float64Array(x.length); for (let i = 0; i < x.length; i++) o[i] = x[i] / x0[i] - 1; return o; }; s = b + (med(g(vv, v0)) - med(g(bb, b0))); } else how = 'held';
+          } else if (ratioKind(r.kind)) s = b + (med(vv) - med(bb));
+          else { const mb = med(bb); s = mb ? b * med(vv) / mb : NaN; }
+        }
+        if (how === 'held' || !isFinite(s)) { td.classList.add('held'); td.textContent = fmt(b, unit); td.title = 'Not in the scenario engine: shown at its base value'; tr.append(td); return; }
+        td.append(document.createTextNode(fmt(s, unit)));
+        const rel = growth || ratioKind(r.kind) ? (s - b) * 100 : (b ? (s / b - 1) * 100 : NaN);
+        if (isFinite(rel) && Math.abs(rel) >= 0.05) {
+          nMoved++;
+          const dd = el('span', 'd ' + (rel > 0 ? 'up' : 'dn'), growth || ratioKind(r.kind) ? sgn(rel) + 'pt' : sgn(rel) + '%');
+          td.append(dd); td.title = 'Base ' + fmt(b, unit);
+        }
+        tr.append(td);
+      });
+      tb.append(tr);
+    });
+    tbl.append(tb); ui.finBox.replaceChildren(tbl);
+    const scen = pd ? '"' + pname + '", a full re-simulation with every rule running (its change against the re-run base, applied to the table)' : 'your sliders, on the ' + spec.draws + ' simulated paths of the scenario engine (each line\'s median change, applied to the table)';
+    ui.finNote.textContent = 'The Projections table from the main simulation, moved by ' + scen + '. Small figures under each value are the change against the base case; the last reported quarter does not move, and lines the twin does not tie to the moved drivers stay put. ' + (nMoved ? '' : 'No line moves yet: this is the base case.');
+  }
+
+  // ---------- run ----------
+  function run() {
+    if (!model) return;
+    const ov = [];
+    sliders.forEach((s) => { const v = +s.input.value; if (v) ov.push({ node: s.node, mode: 'pct', value: v / 100, from: spec.first_forecast }); });
+    const av = parseFloat(ui.val.value) / 100;
+    if (ui.node.value && isFinite(av) && (av !== 0 || ui.mode.value === 'growth_yoy')) ov.push({ node: ui.node.value, mode: ui.mode.value, value: av, from: parseInt(ui.from.value, 10) });
+    const v = ov.length ? model.run(ov) : base; lastV = v;
+    drawFin(v);
+    ui.vtab.replaceChildren();
+    if (spec.valuation && picked === 'sliders') {
+      const bv = model.valuePerShare(base), sv = model.valuePerShare(v);
+      [[0.1, '10th percentile'], [0.5, 'Median'], [0.9, '90th percentile']].forEach(([p, lab]) => {
+        const tr = el('tr'); const b = W.quantile(bv, p), s = W.quantile(sv, p);
+        tr.append(el('td', null, lab), el('td', 'num', usd(b)), el('td', 'num', usd(s)), el('td', 'num', b ? sgn((s / b - 1) * 100) + '%' : '—')); ui.vtab.append(tr);
+      });
+    } else if (spec.valuation) {
+      const tr = el('tr'); const td = el('td', 'tw-note', 'For a named scenario, see its value per share in the table of earlier re-simulations below.'); td.colSpan = 4; tr.append(td); ui.vtab.append(tr);
+    }
+  }
+
+  function drawPresets() {
+    const d = dash.data('whatif_presets');
+    if (!d || d.status === 'missing') { const c = document.getElementById('wi-presets-card'); if (c) c.hidden = true; return; }
+    if (d.status === 'error') return tw.fail(ui.pre);
+    if (d.status !== 'ok') return;
+    ui.pre.replaceChildren();
+    rows0(d).forEach((r, i) => {
+      const tr = el('tr');
+      tr.append(el('td', null, r.preset), el('td', null, r.label));
+      ['p10', 'p50', 'p90'].forEach((f) => { const td = el('td', 'num', r.unit === 'usd' ? usd(r[f]) : fmt(r[f], 'usd_mm')); td.dataset.source = r.unit === 'usd' ? 'whatif_presets' : 'whatif_presets_abs'; td.dataset.field = f; td.dataset.row = String(i); tr.append(td); });
+      ui.pre.append(tr);
+    });
+  }
+  function drawAttribution() {
+    const d = dash.data('attribution');
+    if (d.status === 'error') return tw.fail(ui.va);
+    if (d.status !== 'ok') return;
+    ui.va.replaceChildren();
+    [...new Set(d.data.map((r) => r.output))].forEach((o) => {
+      const c = el('div', 'tw-card'); c.append(el('h3', null, o));
+      d.data.map((r, i) => ({ r, i })).filter((x) => x.r.output === o).slice(0, 6).forEach((x) => {
+        const row = el('div', 'tw-row');
+        const lab = el('span', null, x.r.label); lab.title = x.r.feature;
+        const s = el('span', 'num', (100 * x.r.S).toFixed(0) + '%'); s.dataset.source = 'attribution'; s.dataset.field = 'S'; s.dataset.row = String(x.i);
+        row.append(lab, s); c.append(row);
+      });
+      ui.va.append(c);
+    });
+  }
+  function collectNames() {
+    ['tornado', 'attribution'].forEach((id) => { const d = dash.data(id); if (ok(d)) d.data.forEach((r) => { if (r.node && r.label && r.label !== r.node) names[r.node] = r.label; }); });
+    const tr = dash.data('tree'); if (ok(tr)) tr.data.forEach((r) => { if (r.leaf && r.label && r.label !== r.leaf && !names[r.leaf]) names[r.leaf] = r.label; });
+    const pj = dash.data('projections'); if (ok(pj)) rows0(pj).forEach((r) => { if (r.key && r.label && !names[r.key]) names[r.key] = r.label.trim(); });
+  }
+
+  if (!sec) return;
+  ['change'].forEach((ev) => { ui.node.addEventListener(ev, run); ui.mode.addEventListener(ev, run); ui.from.addEventListener(ev, run); });
+  ui.val.addEventListener('input', run);
+  ui.pick.addEventListener('change', () => { picked = ui.pick.value; showMode(); run(); });
+  let seenPj = null, seenPp = null;
+  dash.onData(() => {
+    [drawPresets, drawAttribution].forEach((f) => { try { f(); } catch (e) { console.error('scenarios: ' + f.name, e); } });
+    try {
+      collectNames();
+      const d = dash.data('whatif');
+      if (d.status !== 'ok') { ui.status.textContent = d.status === 'loading' ? 'Loading the simulation…' : d.status === 'error' ? 'The simulated paths could not be loaded.' : ''; return; }
+      ui.status.textContent = '';
+      if (d.data && d.data.nodes && d.data !== spec) { setup(d.data); return; }
+      const pj = dash.data('projections'), pp = dash.data('whatif_presets_proj');
+      if (model && ((ok(pj) && pj.data !== seenPj) || (pp && ok(pp) && pp.data !== seenPp))) { seenPj = ok(pj) ? pj.data : null; seenPp = pp && ok(pp) ? pp.data : null; buildPick(); run(); }
+    } catch (e) { ui.status.textContent = 'The scenario engine stopped: ' + e.message; console.error('scenarios', e); }
+  });
+  window.addEventListener('tw-show', () => { if (window.twActive === 'whatif' && model) run(); });
+})();

@@ -37,5 +37,5 @@ export default {
   search: false,
   pager: false,
   cleanUrls: true,
-  footer: "Thomas Allen · <a href=\"mailto:tmallen426@gmail.com\">tmallen426@gmail.com</a> · Personal research, not investment advice. Company figures from SEC filings and company releases; no Street consensus is shown."
+  footer: "Thomas Allen · <a href=\"mailto:tmallen426@gmail.com\">tmallen426@gmail.com</a> · Personal research, not investment advice. Featured views use SEC filings and company releases only; the twin dashboards also show their comparisons with Street estimates."
 };

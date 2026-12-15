@@ -162,8 +162,8 @@ window.TWX_FYE = 12;
   </header>
   <div class="tw-banner" id="banner-main" data-source="notes" hidden></div>
 
-  <nav class="tw-tabs" role="tablist" aria-label="Views">
-    <button class="tw-tab" role="tab" id="tab-nowcast" data-page="nowcast" aria-selected="true">Nowcast</button>
+  <nav class="tw-tabs" role="tablist" aria-label="Views"><!--TWF:tabs--><button class="tw-tab" role="tab" id="tab-debates" data-page="debates" aria-selected="true">Thesis</button><button class="tw-tab" role="tab" id="tab-whatif" data-page="whatif" aria-selected="false">Scenarios</button><button class="tw-tab" role="tab" id="tab-printsetup" data-page="printsetup" aria-selected="false">Q4 26 print setup</button><span id="tw-engine-slot"></span><!--/TWF:tabs-->
+    <button class="tw-tab" role="tab" id="tab-nowcast" data-page="nowcast" aria-selected="false">Nowcast</button>
     <!--TWG:tab--><button class="tw-tab" role="tab" id="tab-growthrates" data-page="growthrates" aria-selected="false">Growth rates</button><!--/TWG:tab-->
     <!--TWH:tab--><button class="tw-tab" role="tab" id="tab-history" data-page="history" aria-selected="false">History</button><!--/TWH:tab-->
     <button class="tw-tab" role="tab" id="tab-tree" data-page="tree" aria-selected="false">Driver tree</button>
@@ -184,7 +184,12 @@ window.TWX_FYE = 12;
     <button class="tw-tab" role="tab" id="tab-evidence" data-page="evidence" aria-selected="false">Evidence</button>
   </nav>
 
-  <section class="tw-page" id="nowcast" role="tabpanel" aria-labelledby="tab-nowcast">
+  <!--TWF:sections-->
+<section class="tw-page" id="debates" role="tabpanel" aria-labelledby="tab-debates"></section>
+<section class="tw-page" id="whatif" role="tabpanel" aria-labelledby="tab-whatif" hidden></section>
+<section class="tw-page" id="printsetup" role="tabpanel" aria-labelledby="tab-printsetup" hidden></section>
+<!--/TWF:sections-->
+<section class="tw-page" id="nowcast" role="tabpanel" aria-labelledby="tab-nowcast" hidden>
     <div class="tw-row">
       <span class="tw-chip" data-source="nowcast"><span class="tw-dot" style="background: var(--color-warn)"></span><span id="frozen-text">—</span></span>
       <span class="tw-note">Median and 80% range from the twin. Benchmarks: last quarter, last year-on-year growth carried forward, and management guidance where it gives any.</span>
@@ -642,7 +647,7 @@ window.TWX_FYE = 12;
   };
   tabs.forEach((t) => t.addEventListener('click', () => show(t.dataset.page)));
   const named = location.hash.slice(1);
-  window.twActive = 'nowcast';
+  window.twActive = 'debates';
   if (tabs.some((t) => t.dataset.page === named)) show(named);
 })();
 </script>
@@ -2313,3 +2318,4 @@ dash.calc('growth_now', {
   dash.onData(() => { const hs = dash.data('history'), it = dash.data('history_items'); if (hs && it && hs.status === 'ok' && it.status === 'ok' && hsSeen !== hs.data) { hsSeen = hs.data; window.dispatchEvent(new Event('tw-show')); } });
 })();
 </script><!--/TWX:script-->
+<!--TWF:scripts--><script src="twf.js"></script><!--/TWF:scripts-->

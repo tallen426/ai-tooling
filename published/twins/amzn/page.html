@@ -1,3 +1,88 @@
+<!--TWX:head--><script>
+/* Shared axis fix (twx): time axes get one tick per fiscal year on long spans and one per quarter on short ones,
+   and a '%Y' label on a quarter boundary names the quarter, so no axis prints the same year twice.
+   TWX_FYE is the fiscal year-end month (12 = December; MSFT = 6). */
+window.TWX_FYE = 12;
+(() => {
+  if (!window.d3 || d3.__twx) return; d3.__twx = true;
+  const FYE = window.TWX_FYE || 12, S = FYE % 12;
+  const isQStart = (d) => d instanceof Date && d.getUTCDate() === 1 && d.getUTCHours() === 0 && d.getUTCMinutes() === 0 && (d.getUTCMonth() - S + 12) % 3 === 0;
+  const fyOf = (d) => (S > 0 && d.getUTCMonth() >= S ? d.getUTCFullYear() + 1 : d.getUTCFullYear());
+  const yy = (y) => String(y).slice(2);
+  const label = (d) => {
+    const q = Math.floor(((d.getUTCMonth() - S + 12) % 12) / 3) + 1, y = fyOf(d);
+    if (q === 1 && step !== 3) return FYE === 12 ? String(y) : 'FY' + yy(y);
+    return FYE === 12 ? 'Q' + q + ' ' + yy(y) : 'Q' + q + ' FY' + yy(y);
+  };
+  let step = 12;
+  const of = d3.utcFormat;
+  d3.utcFormat = function (spec) {
+    const f = of.apply(this, arguments);
+    if (spec !== '%Y') return f;
+    return (d) => { const x = d instanceof Date ? d : new Date(d); return isQStart(x) ? label(x) : f(x); };
+  };
+  const bounds = (a, b, stepM) => { const out = []; const s = new Date(a); let y = s.getUTCFullYear(), m = s.getUTCMonth();
+    m = S + Math.floor(((m - S + 12) % 12) / stepM) * stepM; if (m >= 12) { m -= 12; } if (Date.UTC(y, m, 1) > a + 864e5 * 40) y -= 1;
+    for (let i = 0; i < 400; i++) { const t = Date.UTC(y, m, 1); if (t > b) break; if (t >= a) out.push(new Date(t)); m += stepM; while (m >= 12) { m -= 12; y += 1; } }
+    return out; };
+  const patch = (sc) => {
+    const t0 = sc.ticks, c0 = sc.copy;
+    sc.ticks = function (arg) {
+      if (arg == null || typeof arg === 'number') {
+        const [a, b] = sc.domain().map(Number); const n = Math.max(1, arg == null ? 10 : arg); const span = (b - a) / (365.25 * 864e5);
+        let tk = null;
+        step = 12; if (span >= 2) tk = bounds(a, b, 12); else if (span >= 0.45) { tk = bounds(a, b, 3); step = 3; }
+        if (tk && tk.length) { const k = Math.ceil(tk.length / n); return tk.filter((d, i) => (tk.length - 1 - i) % k === 0); }
+      }
+      return t0.apply(sc, arguments);
+    };
+    sc.copy = function () { return patch(c0.apply(sc, arguments)); };
+    return sc;
+  };
+  const os = d3.scaleUtc;
+  d3.scaleUtc = function () { return patch(os.apply(this, arguments)); };
+  window.twxLabel = label;
+})();
+</script><!--/TWX:head-->
+<!--TWX:style--><style>
+.twx-seg { display: inline-flex; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); overflow: hidden; }
+.twx-seg button { appearance: none; border: 0; background: var(--color-bg); color: var(--color-fg-muted); font: inherit; font-size: var(--cds-font-size-caption); padding: 2px var(--cds-pad-sm); cursor: pointer; }
+.twx-seg button[aria-pressed="true"] { background: var(--color-fg); color: var(--color-bg); }
+</style><!--/TWX:style-->
+<!--TWH:style--><style>
+.twh-ctrl { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm); align-items: center; }
+.twh-seg { display: inline-flex; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); overflow: hidden; }
+.twh-seg button { appearance: none; border: 0; background: var(--color-bg); color: var(--color-fg-muted); font: inherit; font-size: var(--cds-font-size-caption); padding: 2px var(--cds-pad-sm); cursor: pointer; }
+.twh-seg button[aria-pressed="true"] { background: var(--color-fg); color: var(--color-bg); }
+.twh-grid { display: grid; gap: var(--cds-gap-md); grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); }
+.twh-mini { appearance: none; text-align: left; font: inherit; color: inherit; background: var(--color-bg); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-sm) var(--cds-pad-md); display: flex; flex-direction: column; gap: 2px; cursor: pointer; min-width: 0; }
+.twh-mini:hover, .twh-mini.is-sel { border-color: var(--color-fg); }
+.twh-mini .l { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.twh-mini .v { font-family: var(--font-anthropic-serif); font-size: var(--cds-font-size-heading); font-variant-numeric: tabular-nums; }
+.twh-mini .s { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
+.twh-mini svg { display: block; width: 100%; height: 44px; }
+.twh-sec { grid-column: 1 / -1; margin: var(--cds-gap-sm) 0 0; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); text-transform: uppercase; letter-spacing: .04em; }
+.twh-tbl { width: max-content; min-width: 100%; }
+.twh-tbl th, .twh-tbl td { white-space: nowrap; }
+.twh-tbl td.fy, .twh-tbl th.fy { font-weight: var(--cds-font-weight-medium); border-left: 1px solid var(--color-border-line); }
+.twh-tbl .der { font-style: italic; color: var(--color-fg-muted); }
+.twh-tbl .neg { color: var(--color-bad); }
+.twh-more { align-self: center; }
+</style><!--/TWH:style-->
+<!--TWG:style--><style>
+.twg-tbl { width: max-content; min-width: 100%; }
+.twg-tbl th, .twg-tbl td { white-space: nowrap; }
+.twg-tbl th:first-child, .twg-tbl td:first-child { position: sticky; left: 0; background: var(--color-panel); z-index: 1; max-width: 22rem; overflow: hidden; text-overflow: ellipsis; }
+.twg-tbl thead th:first-child { z-index: 2; }
+.twg-tbl tbody tr { cursor: pointer; }
+.twg-tbl tbody tr:hover td, .twg-tbl tbody tr.is-sel td { background: color-mix(in srgb, var(--color-fg) 6%, var(--color-panel)); }
+.twg-tbl .twg-f { background: color-mix(in srgb, var(--color-warn) 9%, var(--color-panel)); }
+.twg-tbl .twg-est { font-style: italic; color: var(--color-fg-muted); }
+.twg-tbl .twg-neg { color: var(--color-bad); }
+.twg-tbl .twg-nm { color: var(--color-fg-muted); }
+.twg-ctrl { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm); align-items: center; }
+.twg-sw { width: 1rem; height: 2px; display: inline-block; }
+</style><!--/TWG:style-->
 <style>
 /* Layout: header + takeaway, tab bar, one page at a time. Cards on the panel color; big numbers in serif. */
 #dash-root { --dash-gutter: var(--cds-pad-lg); }
@@ -77,30 +162,101 @@
   </header>
   <div class="tw-banner" id="banner-main" data-source="notes" hidden></div>
 
-  <nav class="tw-tabs" role="tablist" aria-label="Views">
-    <button class="tw-tab" role="tab" id="tab-nowcast" data-page="nowcast" aria-selected="true">Nowcast</button>
+  <nav class="tw-tabs" role="tablist" aria-label="Views"><!--TWF:tabs--><button class="tw-tab" role="tab" id="tab-debates" data-page="debates" aria-selected="true">Thesis</button><button class="tw-tab" role="tab" id="tab-whatif" data-page="whatif" aria-selected="false">Scenarios</button><button class="tw-tab" role="tab" id="tab-printsetup" data-page="printsetup" aria-selected="false">Q4 26 print setup</button><span id="tw-engine-slot"></span><!--/TWF:tabs-->
+    <button class="tw-tab" role="tab" id="tab-nowcast" data-page="nowcast" aria-selected="false">Nowcast</button>
+    <!--TWG:tab--><button class="tw-tab" role="tab" id="tab-growthrates" data-page="growthrates" aria-selected="false">Growth rates</button><!--/TWG:tab-->
+    <!--TWH:tab--><button class="tw-tab" role="tab" id="tab-history" data-page="history" aria-selected="false">History</button><!--/TWH:tab-->
     <button class="tw-tab" role="tab" id="tab-tree" data-page="tree" aria-selected="false">Driver tree</button>
     <button class="tw-tab" role="tab" id="tab-moved" data-page="moved" aria-selected="false">What moved</button>
                 <button class="tw-tab" role="tab" id="tab-backtest" data-page="backtest" aria-selected="false">Backtest</button>
     <button class="tw-tab" role="tab" id="tab-evidence" data-page="evidence" aria-selected="false">Evidence</button>
     <button class="tw-tab" role="tab" id="tab-datapoints" data-page="datapoints" aria-selected="false">Datapoints</button>
   </nav>
+<!--TWF:sections-->
+<section class="tw-page" id="debates" role="tabpanel" aria-labelledby="tab-debates"></section>
+<section class="tw-page" id="whatif" role="tabpanel" aria-labelledby="tab-whatif" hidden></section>
+<section class="tw-page" id="printsetup" role="tabpanel" aria-labelledby="tab-printsetup" hidden></section>
+<!--/TWF:sections-->
 
-  <section class="tw-page" id="nowcast" role="tabpanel" aria-labelledby="tab-nowcast">
+  <section class="tw-page" id="nowcast" role="tabpanel" aria-labelledby="tab-nowcast" hidden>
     <div class="tw-row">
       <span class="tw-chip" data-source="nowcast"><span class="tw-dot" style="background: var(--color-warn)"></span><span id="frozen-text">—</span></span>
       <span class="tw-note">Median and 80% range from the twin. Benchmarks: last quarter, last year-on-year growth carried forward, and management guidance where it gives any.</span>
     </div>
     <div class="tw-cards" id="kpis" data-source="nowcast"></div>
+<!--TWG:now-->    <div class="tw-card" id="gr-now">
+      <div class="tw-row">
+        <h2 id="gr-now-title">Growth at the nowcast</h2>
+        <button class="tw-link tw-th" id="gr-now-more" type="button">All line items →</button>
+      </div>
+      <p class="tw-note">Twin median for the nowcast quarter against history. QoQ is against the prior quarter; YoY range uses the twin's 80% range; the 2-year stack adds this quarter's YoY to the same quarter's YoY a year earlier, and the 3-year stack adds the year before that too. Last YoY is the latest reported quarter, for comparison. Ratios and margins are left out; n/m where the base is zero or negative or history is too short.</p>
+      <div class="tw-scroll">
+        <table class="tw-table twg-tbl" id="gr-now-table" data-source="growth_now" data-row-key="metric">
+          <thead><tr><th data-field="label">Line item</th><th class="num" data-field="value" id="gr-now-qh">Nowcast</th><th class="num" data-field="qoq">QoQ</th><th class="num" data-field="yoy">YoY</th><th class="num" data-field="yoy_range">YoY 80% range</th><th class="num" data-field="stack2">2-yr stack</th><th class="num" data-field="stack3">3-yr stack</th><th class="num" data-field="last_yoy">Last reported YoY</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div><!--/TWG:now-->
     <div class="tw-card" id="history-card">
       <div class="tw-row">
         <h2 id="history-title">History and nowcast</h2>
-        <select class="tw-sel" id="history-metric" aria-label="Metric"></select>
+        <select class="tw-sel" id="history-metric" aria-label="Metric"></select><!--TWX:ctrl--><span class="twx-seg" role="group" aria-label="Range"><button type="button" data-twx-range="full" aria-pressed="true">Full history</button><button type="button" data-twx-range="twin" aria-pressed="false">Twin window</button></span><!--/TWX:ctrl-->
       </div>
       <p class="tw-note">Dots are reported figures. The band is the twin's 80% range; the line is its median. The shaded last quarter is the nowcast.</p>
-      <div class="tw-chart" id="history-chart" data-source="series"></div>
+      <div class="tw-chart" id="history-chart" data-source="series history history_items"></div>
+<!--TWX:note--><p class="tw-note" id="twx-note" hidden>Before the twin's estimation window, the line and hollow dots are reported figures from the 10-K and 10-Q filings (History tab), on the same basis as the driver.</p><!--/TWX:note-->
     </div>
   </section>
+<!--TWG:section-->  <section class="tw-page" id="growthrates" role="tabpanel" aria-labelledby="tab-growthrates" hidden>
+    <div class="tw-card" id="gr-grid-card">
+      <div class="tw-row">
+        <h2 id="gr-title">Growth by line item</h2>
+        <div class="twg-ctrl">
+          <select class="tw-sel" id="gr-measure" aria-label="Measure"><option value="yoy">YoY</option><option value="qoq">QoQ</option><option value="stack2">2-yr stack</option><option value="stack3">3-yr stack</option><option value="value">Level</option></select>
+          <select class="tw-sel" id="gr-group" aria-label="Source"></select>
+          <select class="tw-sel" id="gr-span" aria-label="Quarters"><option value="all" selected>All quarters</option><option value="20">Last 20 quarters</option><option value="12">Last 12 quarters</option><option value="8">Last 8 quarters</option></select>
+          <input class="tw-search" id="gr-q" type="search" placeholder="Filter line items" aria-label="Filter line items">
+        </div>
+      </div>
+      <p class="tw-note">Reported history (the default) is every filed line from the History tab, back to fiscal 2016 or the first year reported; <i>italics</i> there are derived quarters (Q4 = fiscal year less Q1 to Q3). The Driver tree group uses reported figures where the company reports them and the twin's estimate (<i>italics</i>) where it does not. Shaded columns are the nowcast and forecast quarters (twin median). Stacks are simple sums of YoY rates: 2-yr = this YoY + the YoY a year earlier; 3-yr adds the year before. n/m where a base is zero or negative. Ratios, margins and shares are left out. Click a row to chart it.</p>
+      <div class="tw-table-box" id="gr-grid" data-source="growth_lines"></div>
+    </div>
+    <div class="tw-card" id="gr-detail-card">
+      <div class="tw-row">
+        <h2 id="gr-detail-title">—</h2>
+        <div class="tw-legend" id="gr-legend"></div>
+      </div>
+      <p class="tw-note">Lines are YoY and the 2- and 3-year stacks; dashed is QoQ. Whiskers on the nowcast and forecast quarters are the twin's 80% range for YoY.</p>
+      <div class="tw-chart" id="gr-chart" data-source="growth_lines"></div>
+    </div>
+  </section><!--/TWG:section-->
+<!--TWH:section-->  <section class="tw-page" id="history" role="tabpanel" aria-labelledby="tab-history" hidden>
+    <div class="tw-card" id="hist-detail-card">
+      <div class="tw-row">
+        <h2 id="hist-title">—</h2>
+        <div class="twh-ctrl">
+          <span class="twh-seg" role="group" aria-label="Frequency"><button type="button" data-freq="Q" aria-pressed="true">Quarterly</button><button type="button" data-freq="FY" aria-pressed="false">Fiscal year</button></span>
+          <span class="twh-seg" role="group" aria-label="Measure"><button type="button" data-meas="level" aria-pressed="true">Level</button><button type="button" data-meas="yoy" aria-pressed="false">YoY</button></span>
+        </div>
+      </div>
+      <p class="tw-note" id="hist-sub"></p>
+      <div class="tw-chart" id="hist-chart" data-source="history history_items"></div>
+      <div class="tw-table-box" id="hist-table" data-source="history"></div>
+      <p class="tw-note" id="hist-note"></p>
+    </div>
+    <div class="tw-card" id="hist-all-card">
+      <div class="tw-row">
+        <h2>Every KPI and line item</h2>
+        <div class="twh-ctrl">
+          <select class="tw-sel" id="hist-section" aria-label="Section"></select>
+          <input class="tw-search" id="hist-q" type="search" placeholder="Filter" aria-label="Filter line items">
+        </div>
+      </div>
+      <p class="tw-note">From the company's 10-K and 10-Q filings and approved KPIs (sec-model-builder), back to fiscal 2016 or the first year the company reported. Quarters come from the model and a ten-year build of the same model from the filings; anything still missing is filled from SEC XBRL where the quarters tie to the fiscal year (or to the later restated year, marked as such). Companies that listed later have only fiscal years before their first 10-Q. KPIs go back as far as the approved model KPIs. Q4 is FY less Q1 to Q3 where the company reports only the year. Share counts and per-share figures are on today's share basis after splits. Italics in the table mark derived figures. Click a chart to open it above.</p>
+      <div class="twh-grid" id="hist-grid" data-source="history history_items"></div>
+      <button class="tw-link tw-th twh-more" id="hist-more" type="button" hidden>Show more</button>
+    </div>
+  </section><!--/TWH:section-->
 
   <section class="tw-page" id="tree" role="tabpanel" aria-labelledby="tab-tree" hidden>
     <div class="tw-card">
@@ -115,7 +271,7 @@
           <h3 id="detail-title">—</h3>
           <p class="tw-note" id="detail-desc"></p>
           <dl class="tw-vs" id="detail-stats"></dl>
-          <div class="tw-chart" id="detail-chart" data-source="series" style="min-height: 180px"></div>
+          <div class="tw-chart" id="detail-chart" data-source="series history history_items" style="min-height: 180px"></div>
           <h3>Outside evidence</h3>
           <ul class="tw-detail-list" id="detail-ev"></ul>
         </aside>
@@ -291,7 +447,7 @@
   };
   tabs.forEach((t) => t.addEventListener('click', () => show(t.dataset.page)));
   const named = location.hash.slice(1);
-  window.twActive = 'nowcast';
+  window.twActive = 'debates';
   if (tabs.some((t) => t.dataset.page === named)) show(named);
 })();
 </script>
@@ -457,6 +613,7 @@
     if (!tw.ready(mv) || window.twActive !== 'moved') return;
     box.replaceChildren();
     const rows = mv.data.filter((r) => r.shift_sd != null && isFinite(r.shift_sd)).sort((a, b) => Math.abs(b.shift_sd) - Math.abs(a.shift_sd)).slice(0, 16);
+    /*twx-moved*/if (!rows.length) { const p = document.createElement('p'); p.className = 'tw-empty'; p.textContent = 'Nothing to compare yet: no earlier run covers the same quarters.'; box.append(p); return; }
     const W = Math.max(320, box.clientWidth), RH = 26, H = rows.length * RH + 30;
     const svg = d3.select(box).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`);
     const probe = svg.append('text').attr('font-size', 12);
@@ -644,4 +801,551 @@
   dash.onData(draw); window.addEventListener('tw-show', draw); window.addEventListener('resize', () => draw());
 })();
 </script>
+<!--TWG:script--><script>
+window.twGrowth = (() => {
+  // Growth rates for every level line item (dollars, counts, users, per-unit dollars, indices).
+  // Ratios, margins, shares, rates and already-growth series are left out. A rate is n/m when its base is zero or negative.
+  const LEVEL = /^(usd|count|users|people|shares|hours|bn_|impressions|gw|items|number|index|local_currency|nights|rn_|orders|trips|thousand|members|subs|dau|mau|bookings|eur|gbp|jpy|brl)/i;
+  const NOT_UNIT = /ratio|pct|percent|mult|bps|yoy|qoq|share_of|rate$/i;
+  const NOT_NAME = /(^|[._])(rate|share|penetration|multiple|margin|mix|pct|ratio|yoy|qoq|growth|elasticity|beta|z)([._]|$)|_rate$|_share$|_yoy|_qoq|_pct$|_margin$|_mix$/i;
+  const ABBR = { oi: 'operating income', rnd: 'R&D', gna: 'G&A', ppe: 'PP&E', tac: 'TAC', cor: 'cost of revenue', mkt: 'marketing', dep: 'depreciation', amort: 'amortization', opex: 'opex', capex: 'capex', fcf: 'FCF', ocf: 'operating cash flow', rev: 'revenue', eps: 'EPS', sbc: 'SBC' };
+  const human = (s) => String(s).replace(/[._:]+/g, ' ').replace(/\s+/g, ' ').trim().replace(/^\w/, (c) => c.toUpperCase());
+  const ym = (d) => String(d).slice(0, 7);
+  const shift = (k, m) => { let y = +k.slice(0, 4), mo = +k.slice(5, 7) + m; while (mo < 1) { mo += 12; y--; } while (mo > 12) { mo -= 12; y++; } return y + '-' + String(mo).padStart(2, '0'); };
+  const num = (v) => (v == null || v === '' ? null : (isFinite(+v) ? +v : null));
+  const g = (a, b) => (a != null && b != null && b > 0 && a >= 0 ? a / b - 1 : null);
+  const isLevel = (unit, name, vals) => {
+    if (NOT_NAME.test(name || '')) return false;
+    if (unit) { if (NOT_UNIT.test(unit)) return false; if (LEVEL.test(unit)) return true; }
+    const v = vals.filter((x) => x != null);
+    if (!v.length) return false;
+    if (!unit && v.every((x) => Math.abs(x) <= 1)) return false;
+    return !unit || /usd|count|mm|bn|000/.test(unit);
+  };
+  const usable = (pts) => { const v = pts.map((p) => p.v).filter((x) => x != null); return v.length >= 2 && v.filter((x) => x <= 0).length <= v.length * 0.25; };
+  function rates(it) {
+    const by = new Map(it.pts.map((p) => [p.k, p]));
+    const yo = (k) => { const p = by.get(k), b = by.get(shift(k, -12)); return p && b ? g(p.v, b.v) : null; };
+    return it.pts.map((p, i) => {
+      const b = by.get(shift(p.k, -12)), q = it.freq === 'Q' ? by.get(shift(p.k, -3)) : null;
+      const y = yo(p.k), y1 = yo(shift(p.k, -12)), y2 = yo(shift(p.k, -24));
+      const lo = b && p.lo != null ? g(p.lo, b.v) : null, hi = b && p.hi != null ? g(p.hi, b.v) : null;
+      return {
+        id: it.key + '|' + p.d, key: it.key, group: it.group, label: it.label, unit: it.unit || '', order: it.order, quarter: p.d, freq: it.freq, basis: p.basis, value: p.v,
+        qoq: q ? g(p.v, q.v) : null, yoy: y, yoy_lo: lo, yoy_hi: hi,
+        stack2: y != null && y1 != null ? y + y1 : null, stack3: y != null && y1 != null && y2 != null ? y + y1 + y2 : null,
+      };
+    });
+  }
+  const push = (out, it) => { it.pts.sort((a, b) => (a.k < b.k ? -1 : 1)); if (usable(it.pts) && isLevel(it.unit, it.name, it.pts.map((p) => p.v))) { const r = rates(it); if (r.some((x) => x.yoy != null || x.qoq != null)) out.push(...r); } };
 
+  function fromSeries(series, tree, nowcast, out) {
+    const node = new Map((tree || []).map((n) => [n.leaf, n]));
+    const base = (m) => String(m).split('@')[0];
+    const nc = new Map((nowcast || []).map((r) => [base(r.metric) + '|' + ym(r.quarter), r]));
+    const ncQ = new Set((nowcast || []).map((r) => ym(r.quarter)));
+    const ncL = new Map((nowcast || []).map((r) => [base(r.metric), r]));
+    const byLeaf = new Map();
+    (series || []).forEach((r) => { if (!byLeaf.has(r.leaf)) byLeaf.set(r.leaf, []); byLeaf.get(r.leaf).push(r); });
+    byLeaf.forEach((rows, leaf) => {
+      const n = node.get(leaf), m = ncL.get(leaf);
+      const it = { key: leaf, name: leaf, group: 'Driver tree', label: n ? n.label : m ? m.label : human(leaf), unit: n ? n.unit : m ? m.unit : '', order: n && n.rank != null ? +n.rank : 9999, freq: 'Q', pts: [] };
+      rows.forEach((r) => {
+        const k = ym(r.quarter), o = nc.get(leaf + '|' + k), rep = num(r.reported);
+        if (o) { it.pts.push({ k, d: r.quarter, v: num(o.p50), lo: num(o.p10), hi: num(o.p90), basis: 'nowcast' }); return; }
+        const fut = !!r.nowcast && rep == null;
+        it.pts.push({ k, d: r.quarter, v: rep != null ? rep : num(r.p50), lo: fut ? num(r.p10) : null, hi: fut ? num(r.p90) : null, basis: rep != null ? 'reported' : fut ? (ncQ.has(k) ? 'nowcast' : 'forecast') : 'twin' });
+      });
+      push(out, it);
+    });
+  }
+  function qEnd(col) {
+    let m = /^Q([1-4])\s*FY\s*(\d{4})$/i.exec(col); if (m) return { k: m[2] + '-' + String(3 * m[1]).padStart(2, '0'), freq: 'Q' };
+    m = /^Q([1-4])\s*'?(\d{2})$/i.exec(col); if (m) return { k: '20' + m[2] + '-' + String(3 * m[1]).padStart(2, '0'), freq: 'Q' };
+    m = /^FY\s*(\d{4})$/i.exec(col); if (m) return { k: m[1] + '-12', freq: 'FY' };
+    return null;
+  }
+  const endOf = (k) => { const [y, m] = k.split('-').map(Number); return new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10); };
+  function fromQuarterly(rows, out) {
+    if (!rows || !rows.length) return;
+    if ('line' in rows[0] && 'col' in rows[0]) {
+      const items = new Map();
+      rows.forEach((r) => {
+        if (/commit/i.test(r.table || '')) return;
+        const p = qEnd(r.col); if (!p) return;
+        const key = 'fin:' + (r.table || '') + ':' + r.line + ':' + (r.unit || '') + ':' + p.freq;
+        if (!items.has(key)) items.set(key, { key, name: r.line, group: 'Reported financials', label: r.line + (p.freq === 'FY' ? ' (fiscal year)' : '') + (r.unit === 'usd' || r.unit === 'shares_mm' ? ' · ' + r.unit.replace('_mm', '') : ''), unit: r.unit, order: (+r.order || 0) + (p.freq === 'FY' ? 1000 : 0), freq: p.freq, pts: [] });
+        items.get(key).pts.push({ k: p.k, d: endOf(p.k), v: num(r.value), basis: 'reported' });
+      });
+      items.forEach((it) => push(out, it));
+      return;
+    }
+    const dateCol = ['period_end', 'quarter_end', 'date'].find((c) => c in rows[0]); if (!dateCol) return;
+    const cols = Object.keys(rows[0]).filter((c) => c !== dateCol && rows.some((r) => num(r[c]) != null && typeof r[c] !== 'boolean'));
+    cols.forEach((c, i) => {
+      const it = { key: 'fin:' + c, name: c, group: 'Reported financials', label: human(c.split('_').map((w) => ABBR[w] || w).join(' ')), unit: '', order: i, freq: 'Q', pts: [] };
+      rows.forEach((r) => { const k = ym(r[dateCol]); if (/^\d{4}-\d{2}$/.test(k)) it.pts.push({ k, d: String(r[dateCol]).slice(0, 10), v: num(r[c]), basis: 'reported' }); });
+      push(out, it);
+    });
+  }
+  function fromUnit(rows, out) {
+    const items = new Map();
+    (rows || []).forEach((r) => {
+      const base = r.leaf || r.key; if (!base || !r.quarter || /100|pct|share|ratio|rate/i.test(r.basis || '')) return;
+      const key = 'unit:' + [base, r.segment, r.basis].filter(Boolean).join(':');
+      if (!items.has(key)) items.set(key, { key, name: base, group: 'Unit economics', label: (r.label || human(base)) + (r.segment ? ' · ' + r.segment : '') + (r.basis ? (r.basis === 'unit' ? ' · per unit' : ' (' + r.basis + ')') : ''), unit: r.unit || '', order: items.size, freq: 'Q', pts: [] });
+      const fut = !!r.nowcast;
+      items.get(key).pts.push({ k: ym(r.quarter), d: r.quarter, v: num(r.reported != null ? r.reported : r.p50), lo: fut ? num(r.p10) : null, hi: fut ? num(r.p90) : null, basis: fut ? 'nowcast' : r.reported != null ? 'reported' : 'twin' });
+    });
+    items.forEach((it) => push(out, it));
+  }
+  function fromDatapoints(rows, out) {
+    const items = new Map();
+    (rows || []).forEach((r) => {
+      const v = num(r.value); if (v == null || !r.series || !r.period_end) return;
+      const s = r.period_start ? (Date.parse(r.period_end) - Date.parse(r.period_start)) / 864e5 : 0;
+      const freq = s <= 1 ? 'Q' : s >= 80 && s <= 100 ? 'Q' : s >= 350 && s <= 380 ? 'FY' : null;
+      if (!freq) return;
+      const k = ym(r.period_end); if (freq === 'Q' && s <= 1 && ![3, 6, 9, 12].includes(+k.slice(5))) return;
+      const key = 'dp:' + r.series + ':' + (r.unit || '') + ':' + freq + (s <= 1 ? ':pt' : '');
+      if (!items.has(key)) items.set(key, { key, name: r.series, group: 'Datapoints', label: human(r.series) + (freq === 'FY' ? ' (annual)' : '') + (r.unit ? ' · ' + r.unit : ''), unit: r.unit || '', order: 0, freq, pts: [], seen: new Map() });
+      const it = items.get(key), prev = it.seen.get(k);
+      if (prev && String(prev.known) >= String(r.known_at || '')) return;
+      const p = { k, d: String(r.period_end).slice(0, 10), v, basis: r.grade === 'A' ? 'reported' : 'third-party', known: r.known_at || '' };
+      if (prev) it.pts[it.pts.indexOf(prev)] = p; else it.pts.push(p);
+      it.seen.set(k, p);
+    });
+    [...items.values()].sort((a, b) => a.label.localeCompare(b.label)).forEach((it, i) => { it.order = i; push(out, it); });
+  }
+  function fromHistory(rows, items, out) {
+    if (!rows || !items) return;
+    const SEC = ['Income statement', 'Segments', 'KPIs', 'Calculated', 'Cash flow', 'Balance sheet'];
+    const meta = new Map(items.map((m, i) => [m.item, { ...m, i }]));
+    const by = new Map();
+    rows.forEach((r) => { if (r.freq === 'FY' || !r.end || r.value == null) return; if (!by.has(r.item)) by.set(r.item, []); by.get(r.item).push(r); });
+    by.forEach((rs, item) => {
+      const m = meta.get(item); if (!m || m.kind === 'rate' || m.kind === 'per_share' && m.unit !== 'usd_per_share') return;
+      const it = { key: 'h:' + item, name: m.label, group: 'Reported history', label: m.label + (SEC.indexOf(m.section) > 1 ? ' · ' + m.section : ''), unit: m.unit || '', order: Math.max(0, SEC.indexOf(m.section)) * 10000 + m.i, freq: 'Q', pts: [] };
+      rs.forEach((r) => it.pts.push({ k: ym(r.end), d: r.end, v: num(r.value), basis: /^(derived|implied|= FY)/.test(r.source || '') ? 'derived' : 'reported' }));
+      push(out, it);
+    });
+  }
+  function lines(d) {
+    const out = [];
+    const safe = (fn, ...a) => { try { fn(...a, out); } catch (e) { /* one malformed source must not blank the page */ } };
+    safe(fromHistory, d.history, d.history_items);
+    safe(fromSeries, d.series, d.tree, d.nowcast);
+    safe(fromQuarterly, d.quarterly);
+    safe(fromUnit, d.unit);
+    safe(fromDatapoints, d.datapoints);
+    return out;
+  }
+  function now(gl, nowcast) {
+    const tree = gl.filter((r) => r.group === 'Driver tree');
+    const idx = new Map(tree.map((r) => [r.key + '|' + ym(r.quarter), r]));
+    const keys = new Set(tree.map((x) => x.key));
+    return (nowcast || []).filter((n) => keys.has(String(n.metric).split('@')[0])).sort((a, b) => (a.order ?? 99) - (b.order ?? 99)).map((n) => {
+      const m = String(n.metric).split('@')[0], r = idx.get(m + '|' + ym(n.quarter)) || {};
+      const hist = tree.filter((x) => x.key === m && (x.basis === 'reported' || x.basis === 'twin') && ym(x.quarter) < ym(n.quarter));
+      const last = hist.filter((x) => x.basis === 'reported').pop() || hist.pop() || {};
+      const pc = (v) => (v == null ? 'n/m' : (v >= 0 ? '+' : '') + (v * 100).toFixed(1) + '%');
+      return {
+        metric: n.metric, label: n.label, unit: n.unit, quarter: n.quarter, value: num(n.p50),
+        qoq: r.qoq ?? null, yoy: r.yoy ?? null, yoy_range: r.yoy_lo != null && r.yoy_hi != null ? pc(r.yoy_lo) + ' to ' + pc(r.yoy_hi) : 'n/m',
+        stack2: r.stack2 ?? null, stack3: r.stack3 ?? null, last_yoy: last.yoy ?? null, last_quarter: last.quarter ?? null,
+      };
+    });
+  }
+  return { lines, now, human };
+})();
+</script>
+<script>
+dash.calc('growth_lines', {
+  inputs: ['series', 'tree', 'nowcast', 'datapoints', 'history', 'history_items'],
+  title: 'Growth by line item',
+  description: 'QoQ, YoY, 2-yr stack (YoY + YoY a year earlier) and 3-yr stack for every dollar, count and per-unit line item; reported values where reported, else the twin median; n/m on a zero or negative base.',
+  fn: (series, tree, nowcast, datapoints, history, history_items) => twGrowth.lines({ series, tree, nowcast, datapoints, history, history_items }),
+});
+dash.calc('growth_now', {
+  inputs: ['growth_lines', 'nowcast'],
+  title: 'Growth at the nowcast',
+  description: 'The nowcast quarter of each nowcast metric with its growth rates, YoY range from the twin 80% range, and the latest reported YoY.',
+  fn: (growth_lines, nowcast) => twGrowth.now(growth_lines, nowcast),
+});
+</script>
+<script>
+(() => {
+  const pc = (v) => (v == null || !isFinite(v) ? 'n/m' : d3.format('+.1%')(v));
+  const ym = (d) => String(d).slice(0, 7);
+  const LABEL = { yoy: 'YoY', qoq: 'QoQ', stack2: '2-yr stack', stack3: '3-yr stack', value: 'Level' };
+  const els = { m: document.getElementById('gr-measure'), g: document.getElementById('gr-group'), s: document.getElementById('gr-span'), q: document.getElementById('gr-q') };
+  let picked = null;
+  const td = (txt, cls) => { const c = document.createElement('td'); c.textContent = txt; if (cls) c.className = cls; return c; };
+  const sign = (v) => (v == null || !isFinite(v) ? 'num twg-nm' : v < 0 ? 'num twg-neg' : 'num');
+
+  function drawNow() {
+    const gn = dash.data('growth_now'); const tb = document.querySelector('#gr-now-table tbody');
+    if (gn.status === 'error') { tw.fail(tb); return; }
+    if (!tw.ready(gn)) return;
+    const rows = gn.data;
+    document.getElementById('gr-now').hidden = !rows.length;
+    if (!rows.length) return;
+    const qs = [...new Set(rows.map((r) => r.quarter))];
+    document.getElementById('gr-now-qh').textContent = 'Nowcast' + (qs.length === 1 ? ' ' + tw.qlabel(qs[0]) : '');
+    tb.replaceChildren(...rows.map((r) => {
+      const tr = document.createElement('tr'); tr.dataset.key = r.metric;
+      tr.append(td(r.label + (qs.length > 1 ? ' · ' + tw.qlabel(r.quarter) : '')), td(tw.f(r.unit, r.value), 'num'), td(pc(r.qoq), sign(r.qoq)), td(pc(r.yoy), sign(r.yoy)), td(r.yoy_range, 'num twg-nm'), td(pc(r.stack2), sign(r.stack2)), td(pc(r.stack3), sign(r.stack3)), td(pc(r.last_yoy) + (r.last_quarter ? ' (' + tw.qlabel(r.last_quarter) + ')' : ''), sign(r.last_yoy)));
+      tr.addEventListener('click', () => { picked = 'Driver tree|' + String(r.metric).split('@')[0]; els.g.value = 'Driver tree'; document.getElementById('tab-growthrates').click(); });
+      return tr;
+    }));
+  }
+  document.getElementById('gr-now-more').addEventListener('click', () => document.getElementById('tab-growthrates').click());
+
+  function items(gl) {
+    const m = new Map();
+    gl.forEach((r) => { const k = r.group + '|' + r.key; if (!m.has(k)) m.set(k, { id: k, key: r.key, group: r.group, label: r.label, unit: r.unit, order: r.order, rows: [] }); m.get(k).rows.push(r); });
+    return [...m.values()].sort((a, b) => a.order - b.order || a.label.localeCompare(b.label));
+  }
+  function drawGrid() {
+    const gl = dash.data('growth_lines'); const box = document.getElementById('gr-grid');
+    if (gl.status === 'error') return tw.fail(box);
+    if (!tw.ready(gl) || window.twActive !== 'growthrates') return;
+    const all = items(gl.data);
+    const RANK = ['Reported history', 'Driver tree', 'Reported financials', 'Unit economics', 'Datapoints'];
+    const groups = [...new Set(all.map((i) => i.group))].sort((a, b) => RANK.indexOf(a) - RANK.indexOf(b));
+    if (els.g.options.length !== groups.length) {
+      const cur = els.g.value;
+      els.g.replaceChildren(...groups.map((g) => new Option(g + ' (' + all.filter((i) => i.group === g).length + ')', g)));
+      els.g.value = groups.includes(cur) ? cur : groups[0];
+    }
+    const meas = els.m.value, q = els.q.value.trim().toLowerCase();
+    const list = all.filter((i) => i.group === els.g.value && (!q || i.label.toLowerCase().includes(q) || i.key.toLowerCase().includes(q)));
+    const rows = list.flatMap((i) => i.rows);
+    const nc = dash.data('nowcast');
+    const anchor = tw.ready(nc) && nc.data.length ? nc.data.map((r) => ym(r.quarter)).sort().pop() : null;
+    let cols = [...new Set(rows.map((r) => ym(r.quarter)))].sort();
+    if (els.s.value !== 'all') { const upto = anchor && cols.includes(anchor) ? cols.indexOf(anchor) + 1 : cols.length; cols = cols.slice(Math.max(0, upto - +els.s.value), upto); }
+    const fut = new Set(rows.filter((r) => r.basis === 'nowcast' || r.basis === 'forecast').map((r) => ym(r.quarter)));
+    const tbl = document.createElement('table'); tbl.className = 'tw-table twg-tbl';
+    const hr = document.createElement('tr'); const h0 = document.createElement('th'); h0.textContent = 'Line item · ' + LABEL[meas]; hr.append(h0);
+    cols.forEach((c) => { const th = document.createElement('th'); th.className = 'num' + (fut.has(c) ? ' twg-f' : ''); th.textContent = tw.qlabel(c + '-28') + (fut.has(c) ? ' e' : ''); hr.append(th); });
+    const th = document.createElement('thead'); th.append(hr); tbl.append(th);
+    const tb = document.createElement('tbody');
+    if (!list.length) { const tr = document.createElement('tr'); tr.append(td('No line items match.')); tb.append(tr); }
+    list.forEach((i) => {
+      const by = new Map(i.rows.map((r) => [ym(r.quarter), r]));
+      const tr = document.createElement('tr'); if (i.id === picked) tr.className = 'is-sel';
+      const c0 = td(i.label); c0.title = i.key; tr.append(c0);
+      cols.forEach((c) => {
+        const r = by.get(c); const v = r ? r[meas] : null;
+        let cls = meas === 'value' ? 'num' : sign(v);
+        if (r && r.basis !== 'reported') cls += r.basis === 'twin' || r.basis === 'third-party' || r.basis === 'derived' ? ' twg-est' : '';
+        if (fut.has(c)) cls += ' twg-f';
+        tr.append(td(r == null ? '' : meas === 'value' ? tw.f(i.unit, v) : pc(v), cls));
+      });
+      tr.addEventListener('click', () => { picked = i.id; tb.querySelectorAll('tr.is-sel').forEach((x) => x.classList.remove('is-sel')); tr.classList.add('is-sel'); drawChart(); });
+      tb.append(tr);
+    });
+    tbl.append(tb); box.replaceChildren(tbl);
+    if (!picked || !all.some((i) => i.id === picked && i.group === els.g.value)) {
+      const hm = dash.data('history_items'); const revItem = tw.ready(hm) ? (hm.data.find((m) => (m.leaf || []).includes('revenue.total')) || {}).item : null;
+      const pick = list.find((i) => i.key === 'revenue.total') || (revItem && list.find((i) => i.key === 'h:' + revItem)) || list.find((i) => /^(total )?(net )?(revenues?|net sales)$/i.test(i.label)) || list[0];
+      picked = pick ? pick.id : null;
+    }
+    drawChart();
+  }
+  function drawChart() {
+    const gl = dash.data('growth_lines'); const box = document.getElementById('gr-chart');
+    if (gl.status === 'error') return tw.fail(box);
+    if (!tw.ready(gl) || window.twActive !== 'growthrates') return;
+    const it = items(gl.data).find((i) => i.id === picked);
+    const title = document.getElementById('gr-detail-title'); const lg = document.getElementById('gr-legend');
+    box.replaceChildren();
+    if (!it) { title.textContent = '—'; lg.replaceChildren(); return; }
+    title.textContent = it.label + ': growth over time';
+    const span = els.s.value === 'all' ? Infinity : +els.s.value + 4;
+    const data = it.rows.slice(-span).map((r) => ({ ...r, d: new Date(r.quarter) }));
+    const ser = [['yoy', 'YoY', dash.colors[0], null], ['stack2', '2-yr stack', dash.colors[1], null], ['stack3', '3-yr stack', dash.colors[2], null], ['qoq', 'QoQ', dash.colors[3], '4 3']];
+    lg.replaceChildren(...ser.map(([, n, c, dsh]) => { const s = document.createElement('span'); const w = document.createElement('i'); w.className = 'twg-sw'; w.style.background = c; if (dsh) w.style.opacity = '.7'; s.append(w, n); return s; }));
+    const vals = data.flatMap((r) => [r.yoy, r.stack2, r.stack3, r.qoq, r.yoy_lo, r.yoy_hi]).filter((v) => v != null && isFinite(v));
+    if (!vals.length) { const p = document.createElement('p'); p.className = 'tw-empty'; p.textContent = 'Not enough history for growth rates.'; box.append(p); return; }
+    const W = Math.max(280, box.clientWidth), H = 280;
+    const y = d3.scaleLinear([Math.min(0, d3.min(vals)), Math.max(0, d3.max(vals))], [H - 24, 10]).nice(5);
+    const svg = d3.select(box).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`);
+    const mL = 52, x = d3.scaleUtc(d3.extent(data, (r) => r.d), [mL, W - 14]);
+    const g = svg.append('g');
+    g.append('g').selectAll('line').data(y.ticks(5)).join('line').attr('x1', mL).attr('x2', W - 14).attr('y1', y).attr('y2', y).attr('stroke', (v) => (v === 0 ? 'var(--cds-chart-axis)' : 'var(--cds-chart-grid)'));
+    g.append('g').selectAll('text').data(y.ticks(5)).join('text').attr('x', mL - 6).attr('y', y).attr('dy', '0.32em').attr('text-anchor', 'end').attr('font-size', 11).attr('fill', 'var(--color-fg-muted)').text((v) => d3.format('.0%')(v));
+    const every = Math.max(1, Math.ceil(data.length / Math.max(2, Math.floor((W - mL) / 64))));
+    const xt = data.filter((r, i) => (data.length - 1 - i) % every === 0);
+    g.append('g').selectAll('text').data(xt).join('text').attr('x', (r) => x(r.d)).attr('y', H - 6).attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', 'var(--color-fg-muted)').text((r) => tw.qlabel(r.quarter));
+    const f0 = data.find((r) => r.basis === 'nowcast' || r.basis === 'forecast');
+    if (f0) g.append('rect').attr('x', x(f0.d) - 8).attr('y', 10).attr('width', W - 14 - x(f0.d) + 8).attr('height', H - 34).attr('fill', 'var(--cds-chart-grid)').attr('opacity', .6);
+    g.append('g').selectAll('line').data(data.filter((r) => r.yoy_lo != null && r.yoy_hi != null)).join('line').attr('x1', (r) => x(r.d)).attr('x2', (r) => x(r.d)).attr('y1', (r) => y(r.yoy_lo)).attr('y2', (r) => y(r.yoy_hi)).attr('stroke', dash.colors[0]).attr('stroke-width', 3).attr('stroke-linecap', 'round').attr('opacity', .45);
+    ser.forEach(([k, , c, dsh]) => {
+      const line = d3.line().defined((r) => r[k] != null && isFinite(r[k])).x((r) => x(r.d)).y((r) => y(r[k]));
+      g.append('path').datum(data).attr('fill', 'none').attr('stroke', c).attr('stroke-width', k === 'yoy' ? 2.4 : 1.6).attr('stroke-dasharray', dsh).attr('d', line);
+      g.append('g').selectAll('circle').data(data.filter((r) => r[k] != null && isFinite(r[k]))).join('circle').attr('cx', (r) => x(r.d)).attr('cy', (r) => y(r[k])).attr('r', k === 'yoy' ? 2.6 : 1.8).attr('fill', c);
+    });
+    const t = tw.tip(box); const hov = g.append('line').attr('y1', 10).attr('y2', H - 24).attr('stroke', 'var(--cds-chart-axis)').attr('opacity', 0);
+    svg.append('rect').attr('x', mL).attr('y', 0).attr('width', W - mL).attr('height', H).attr('fill', 'transparent')
+      .on('mousemove', (ev) => {
+        const [mx] = d3.pointer(ev); const r = data[d3.bisectCenter(data.map((z) => +z.d), +x.invert(mx))];
+        hov.attr('x1', x(r.d)).attr('x2', x(r.d)).attr('opacity', 1);
+        t.replaceChildren();
+        const k = document.createElement('div'); k.className = 'k'; k.textContent = tw.qlabel(r.quarter) + ' · ' + (r.basis === 'reported' ? 'reported' : r.basis === 'twin' ? 'twin estimate' : r.basis) + ' ' + tw.f(it.unit, r.value); t.append(k);
+        [['YoY', r.yoy], ['QoQ', r.qoq], ['2-yr stack', r.stack2], ['3-yr stack', r.stack3]].forEach(([n, v]) => { const a = document.createElement('div'); a.textContent = n + ' ' + pc(v); t.append(a); });
+        if (r.yoy_lo != null && r.yoy_hi != null) { const a = document.createElement('div'); a.textContent = 'YoY 80% range ' + pc(r.yoy_lo) + ' to ' + pc(r.yoy_hi); t.append(a); }
+        const rect = box.getBoundingClientRect(); tw.place(box, t, ev.clientX - rect.left, ev.clientY - rect.top);
+      })
+      .on('mouseleave', () => { t.hidden = true; hov.attr('opacity', 0); });
+  }
+  [els.m, els.g, els.s].forEach((e) => e.addEventListener('change', drawGrid));
+  els.q.addEventListener('input', drawGrid);
+  dash.onData(() => { drawNow(); drawGrid(); });
+  window.addEventListener('tw-show', () => { drawGrid(); });
+})();
+</script><!--/TWG:script-->
+<!--TWH:script--><script>
+(() => {
+  const PAGE = 36;
+  const st = { freq: 'Q', meas: 'level', item: null, sec: 'all', q: '', shown: PAGE };
+  const el = (id) => document.getElementById(id);
+  const fv = (u, v) => (v == null || !isFinite(v) ? '—' : u === 'mult' ? d3.format('.1f')(v) + 'x' : u === 'count' || u === 'number' ? d3.format(',.4~r')(v) : tw.f(u, v));
+  const pc = (v) => (v == null || !isFinite(v) ? 'n/m' : d3.format('+.1%')(v));
+  let cacheKey = null, idx = null;
+  function index(hs, its) {
+    if (cacheKey === hs.data) return idx;
+    const by = new Map();
+    hs.data.forEach((r) => { if (!by.has(r.item)) by.set(r.item, { Q: [], FY: [] }); by.get(r.item)[r.freq === 'FY' ? 'FY' : 'Q'].push(r); });
+    by.forEach((v) => { const k = (r) => r.fy * 10 + (r.q || 5); v.Q.sort((a, b) => k(a) - k(b)); v.FY.sort((a, b) => a.fy - b.fy); });
+    const meta = new Map(its.data.map((m) => [m.item, m]));
+    cacheKey = hs.data; idx = { by, meta, list: its.data.filter((m) => by.has(m.item)) };
+    return idx;
+  }
+  const yoyOf = (pts, freq) => {
+    const m = new Map(pts.map((r) => [freq === 'FY' ? r.fy : r.fy * 10 + r.q, r]));
+    return pts.map((r) => { const p = m.get(freq === 'FY' ? r.fy - 1 : (r.fy - 1) * 10 + r.q); return { ...r, yoy: p && p.value > 0 && r.value >= 0 ? r.value / p.value - 1 : null }; });
+  };
+  const ratioUnit = (u) => u === 'ratio';
+  function series(it, freq, meas) {
+    const v = idx.by.get(it.item); if (!v) return [];
+    const pts = freq === 'FY' ? v.FY : v.Q;
+    if (meas === 'level' || ratioUnit(it.unit)) return pts.map((r) => ({ ...r, y: r.value }));
+    return yoyOf(pts, freq).map((r) => ({ ...r, y: r.yoy }));
+  }
+  function bars(box, pts, unit, opts) {
+    box.replaceChildren();
+    const data = pts.filter((r) => r.y != null && isFinite(r.y));
+    if (!data.length) { const p = document.createElement('p'); p.className = 'tw-empty'; p.textContent = 'No figures for this view.'; box.append(p); return; }
+    const W = Math.max(280, box.clientWidth), H = opts.h, mini = !!opts.mini;
+    const lo = Math.min(0, d3.min(data, (r) => r.y)), hi = Math.max(0, d3.max(data, (r) => r.y));
+    const y = d3.scaleLinear([lo, hi], [H - (mini ? 2 : 22), mini ? 2 : 8]).nice(mini ? 2 : 5);
+    const svg = d3.select(box).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`).attr('preserveAspectRatio', mini ? 'none' : null);
+    let mL = 0;
+    if (!mini) { const pr = svg.append('text').attr('font-size', 11).text(opts.pct ? '-100%' : fv(unit, y.domain()[1])); mL = Math.ceil(pr.node().getComputedTextLength()) + 10; pr.remove(); }
+    const x = d3.scaleBand(data.map((r) => r.period), [mL, W - (mini ? 0 : 8)]).padding(data.length > 30 ? 0.15 : 0.25);
+    const g = svg.append('g');
+    if (!mini) {
+      g.append('g').selectAll('line').data(y.ticks(5)).join('line').attr('x1', mL).attr('x2', W - 8).attr('y1', y).attr('y2', y).attr('stroke', (v) => (v === 0 ? 'var(--cds-chart-axis)' : 'var(--cds-chart-grid)'));
+      g.append('g').selectAll('text').data(y.ticks(5)).join('text').attr('x', mL - 6).attr('y', y).attr('dy', '0.32em').attr('text-anchor', 'end').attr('font-size', 11).attr('fill', 'var(--color-fg-muted)').text((v) => (opts.pct ? d3.format('.0%')(v) : fv(unit, v)));
+      const every = Math.max(1, Math.ceil(data.length / Math.max(2, Math.floor((W - mL) / 56))));
+      g.append('g').selectAll('text').data(data.filter((r, i) => (data.length - 1 - i) % every === 0)).join('text').attr('x', (r) => x(r.period) + x.bandwidth() / 2).attr('y', H - 6).attr('text-anchor', (r, i, n) => (i === n.length - 1 && x(r.period) + x.bandwidth() / 2 > W - 30 ? 'end' : 'middle')).attr('font-size', 11).attr('fill', 'var(--color-fg-muted)').text((r) => r.period);
+    }
+    const col = (r) => (r.y < 0 ? dash.colors[1] : dash.colors[0]);
+    g.append('g').selectAll('rect').data(data).join('rect').attr('x', (r) => x(r.period)).attr('width', x.bandwidth()).attr('y', (r) => Math.min(y(0), y(r.y))).attr('height', (r) => Math.max(mini ? 0.5 : 1, Math.abs(y(r.y) - y(0)))).attr('rx', mini ? 0 : 1.5).attr('fill', col)
+      .attr('fill-opacity', (r) => (/^derived|^implied|^= FY|earlier basis/.test(r.source || '') ? 0.55 : 1));
+    if (mini) return;
+    const t = tw.tip(box);
+    svg.append('rect').attr('x', mL).attr('y', 0).attr('width', W - mL).attr('height', H).attr('fill', 'transparent')
+      .on('mousemove', (ev) => {
+        const [mx] = d3.pointer(ev); const i = Math.max(0, Math.min(data.length - 1, Math.floor((mx - mL) / x.step()))); const r = data[i];
+        t.replaceChildren();
+        const k = document.createElement('div'); k.className = 'k'; k.textContent = r.period + ' · ' + (r.source || ''); t.append(k);
+        const a = document.createElement('div'); a.textContent = opts.pct ? 'YoY ' + pc(r.y) + ' (' + fv(unit, r.value) + ')' : fv(unit, r.y); t.append(a);
+        const rect = box.getBoundingClientRect(); tw.place(box, t, ev.clientX - rect.left, ev.clientY - rect.top);
+      })
+      .on('mouseleave', () => { t.hidden = true; });
+  }
+  function drawDetail() {
+    const hs = dash.data('history'), its = dash.data('history_items'); const box = el('hist-chart');
+    if (hs.status === 'error' || its.status === 'error') return tw.fail(box);
+    if (!tw.ready(hs) || !tw.ready(its) || window.twActive !== 'history') return;
+    index(hs, its);
+    if (!st.item || !idx.meta.has(st.item)) {
+      const rev = idx.list.find((m) => (m.leaf || []).includes('revenue.total'))
+        || idx.list.find((m) => m.section === 'Income statement' && /^(total )?(net )?(revenues?|net sales|sales)$/i.test(m.label))
+        || idx.list.find((m) => m.section === 'Income statement' && /revenue|sales/i.test(m.label));
+      st.item = (rev || idx.list[0] || {}).item;
+    }
+    const it = idx.meta.get(st.item); if (!it) return;
+    el('hist-title').textContent = it.label;
+    const isPct = st.meas === 'yoy' && !ratioUnit(it.unit);
+    const span = [it.q_first ? 'quarters ' + it.q_first + ' to ' + it.q_last : 'no quarterly figures', it.fy_first ? 'fiscal years FY' + String(it.fy_first).slice(2) + ' to FY' + String(it.fy_last).slice(2) : 'no fiscal-year figures'].join(' · ');
+    el('hist-sub').textContent = it.section + ' · ' + span + (st.meas === 'yoy' && ratioUnit(it.unit) ? ' · YoY is not shown for ratios' : '') + ((it.leaf || []).length ? ' · twin driver' : '');
+    bars(box, series(it, st.freq, st.meas), it.unit, { h: 300, pct: isPct });
+    // fiscal year x quarter table
+    const v = idx.by.get(it.item); const qy = yoyOf(v.Q, 'Q'), fy = yoyOf(v.FY, 'FY');
+    const years = [...new Set([...v.Q.map((r) => r.fy), ...v.FY.map((r) => r.fy)])].sort((a, b) => b - a);
+    const tbl = document.createElement('table'); tbl.className = 'tw-table twh-tbl';
+    const hr = document.createElement('tr');
+    ['Fiscal year', 'Q1', 'Q2', 'Q3', 'Q4', 'FY'].forEach((h, i) => { const th = document.createElement('th'); th.textContent = h; th.className = i ? 'num' + (i === 5 ? ' fy' : '') : ''; hr.append(th); });
+    const th = document.createElement('thead'); th.append(hr); tbl.append(th);
+    const tb = document.createElement('tbody');
+    const cell = (r, isFy) => {
+      const td = document.createElement('td'); td.className = 'num' + (isFy ? ' fy' : '');
+      if (!r) return td;
+      const val = isPct ? r.yoy : r.value;
+      td.textContent = isPct ? pc(val) : fv(it.unit, val);
+      if (/^derived|^implied|^= FY|earlier basis|split-adj/.test(r.source || '')) td.classList.add('der');
+      if (val != null && val < 0) td.classList.add('neg');
+      td.title = r.source || '';
+      return td;
+    };
+    years.forEach((y) => {
+      const tr = document.createElement('tr'); const c0 = document.createElement('td'); c0.textContent = 'FY' + String(y).slice(2); tr.append(c0);
+      [1, 2, 3, 4].forEach((q) => tr.append(cell(qy.find((r) => r.fy === y && r.q === q), false)));
+      tr.append(cell(fy.find((r) => r.fy === y), true)); tb.append(tr);
+    });
+    tbl.append(tb); el('hist-table').replaceChildren(tbl);
+    el('hist-note').textContent = it.note ? 'Notes: ' + it.note + '.' : '';
+  }
+  function drawGrid() {
+    const hs = dash.data('history'), its = dash.data('history_items'); const grid = el('hist-grid');
+    if (hs.status === 'error' || its.status === 'error') return tw.fail(grid);
+    if (!tw.ready(hs) || !tw.ready(its) || window.twActive !== 'history') return;
+    index(hs, its);
+    const secs = [...new Set(idx.list.map((m) => m.section))];
+    const sel = el('hist-section');
+    if (sel.options.length !== secs.length + 1) {
+      sel.replaceChildren(new Option('All sections (' + idx.list.length + ')', 'all'), ...secs.map((s) => new Option(s + ' (' + idx.list.filter((m) => m.section === s).length + ')', s)));
+      sel.value = st.sec;
+    }
+    const q = st.q.toLowerCase();
+    const list = idx.list.filter((m) => (st.sec === 'all' || m.section === st.sec) && (!q || m.label.toLowerCase().includes(q)));
+    const show = list.slice(0, st.shown);
+    const nodes = []; let last = null;
+    show.forEach((m) => {
+      if (m.section !== last && st.sec === 'all') { const h = document.createElement('h3'); h.className = 'twh-sec'; h.textContent = m.section; nodes.push(h); last = m.section; }
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'twh-mini' + (m.item === st.item ? ' is-sel' : '');
+      let pts = series(m, st.freq, ratioUnit(m.unit) ? 'level' : st.meas), alt = '';
+      if (!pts.some((r) => r.y != null)) { const o = st.freq === 'FY' ? 'Q' : 'FY'; pts = series(m, o, ratioUnit(m.unit) ? 'level' : st.meas); alt = o === 'FY' ? ' · fiscal years only' : ' · quarters only'; }
+      const lastPt = [...pts].reverse().find((r) => r.y != null);
+      const l = document.createElement('span'); l.className = 'l'; l.textContent = m.label; l.title = m.label;
+      const v = document.createElement('span'); v.className = 'v'; v.textContent = lastPt ? (st.meas === 'yoy' && !ratioUnit(m.unit) ? pc(lastPt.y) : fv(m.unit, lastPt.y)) : '—';
+      const s = document.createElement('span'); s.className = 's'; s.textContent = (lastPt ? lastPt.period : '') + ' · since ' + m.first + alt;
+      const c = document.createElement('div'); c.className = 'twh-spark';
+      b.append(l, v, c, s);
+      b.addEventListener('click', () => { st.item = m.item; drawDetail(); grid.querySelectorAll('.is-sel').forEach((x) => x.classList.remove('is-sel')); b.classList.add('is-sel'); el('hist-detail-card').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+      nodes.push(b); b._pts = pts; b._u = m.unit;
+    });
+    if (!list.length) { const p = document.createElement('p'); p.className = 'tw-empty'; p.textContent = 'No line items match.'; nodes.push(p); }
+    grid.replaceChildren(...nodes);
+    grid.querySelectorAll('.twh-mini').forEach((b) => bars(b.querySelector('.twh-spark'), b._pts.slice(b._pts.length && b._pts[0].freq === 'FY' ? -11 : -44), b._u, { h: 44, mini: true }));
+    const more = el('hist-more'); more.hidden = list.length <= st.shown; more.textContent = 'Show more (' + (list.length - st.shown) + ' left)';
+  }
+  const all = () => { drawDetail(); drawGrid(); };
+  document.querySelectorAll('#history [data-freq]').forEach((b) => b.addEventListener('click', () => { st.freq = b.dataset.freq; document.querySelectorAll('#history [data-freq]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); all(); }));
+  document.querySelectorAll('#history [data-meas]').forEach((b) => b.addEventListener('click', () => { st.meas = b.dataset.meas; document.querySelectorAll('#history [data-meas]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); all(); }));
+  el('hist-section').addEventListener('change', (e) => { st.sec = e.target.value; st.shown = PAGE; drawGrid(); });
+  el('hist-q').addEventListener('input', (e) => { st.q = e.target.value.trim(); st.shown = PAGE; drawGrid(); });
+  el('hist-more').addEventListener('click', () => { st.shown += PAGE * 2; drawGrid(); });
+  dash.onData(all); window.addEventListener('tw-show', all);
+})();
+</script><!--/TWH:script-->
+<!--TWX:script--><script>
+(() => {
+  const FYE = window.TWX_FYE || 12;
+  if (window.tw && FYE !== 12) {  // fiscal quarter names for a non-December year-end (period-end date in)
+    tw.qlabel = (d) => { const x = new Date(d); const m = x.getUTCMonth() + 1; const q = Math.floor(((m - FYE - 1 + 12) % 12) / 3) + 1; const y = m > FYE ? x.getUTCFullYear() + 1 : x.getUTCFullYear(); return 'Q' + q + ' FY' + String(y).slice(2); };
+  }
+  window.twxFull = true;
+  let key = null, map = null;
+  window.twxHist = (leaf) => {
+    const hs = dash.data('history'), it = dash.data('history_items');
+    if (!hs || !it || hs.status !== 'ok' || it.status !== 'ok') return [];
+    if (key !== hs.data) {
+      key = hs.data; map = new Map(); const byItem = new Map();
+      hs.data.forEach((r) => { if (r.freq !== 'FY' && r.end && r.value != null) { if (!byItem.has(r.item)) byItem.set(r.item, []); byItem.get(r.item).push(r); } });
+      it.data.forEach((m) => ((v) => { if (Array.isArray(v)) return v; if (typeof v !== 'string' || !v.trim()) return []; const s = v.trim(); if (s.charAt(0) === '[') { try { const a = JSON.parse(s); return Array.isArray(a) ? a : [a]; } catch (e) { /* fall through */ } } return s.split(/[;|,]/).map((x) => x.trim().replace(/^["']|["']$/g, '')).filter(Boolean); })(m.leaf).forEach((l) => { if (!map.has(l) && byItem.has(m.item)) map.set(l, { item: m, rows: byItem.get(m.item).slice().sort((a, b) => (a.end < b.end ? -1 : 1)) }); }));
+    }
+    const h = map.get(leaf); return h ? h.rows : [];
+  };
+  const f = (u, v) => tw.f(u, v);
+  tw.fan = (box, rows, unit, opts = {}) => {
+    box.replaceChildren();
+    const leaf = rows.length ? rows[0].leaf : null;
+    let data = rows.map((r) => ({ ...r, d: new Date(r.quarter) }));
+    const hx = window.twxFull && leaf ? window.twxHist(leaf) : [];
+    const first = data.length ? Math.min(...data.map((r) => +r.d)) : Infinity;
+    const pre = hx.filter((h) => +new Date(h.end) < first - 20 * 864e5).map((h) => ({ quarter: h.end, d: new Date(h.end), p10: null, p50: null, p90: null, reported: h.value, hist: true, source: h.source }));
+    data = pre.concat(data).sort((a, b) => a.d - b.d);
+    const note = document.getElementById('twx-note'); if (note && box.id === 'history-chart') note.hidden = !pre.length;
+    if (!data.length) { const p = document.createElement('p'); p.className = 'tw-empty'; p.textContent = 'No estimate for this driver.'; box.append(p); return; }
+    const W = Math.max(280, box.clientWidth), H = opts.height || 260;
+    const ys = data.flatMap((r) => [r.p10, r.p90, r.reported].filter((v) => v != null && isFinite(v)));
+    const y = d3.scaleLinear([d3.min(ys), d3.max(ys)], [H - 24, 8]).nice(5);
+    const svg = d3.select(box).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`);
+    const probe = svg.append('text').attr('font-size', 11).text(f(unit, y.domain()[1]));
+    const mL = Math.ceil(probe.node().getComputedTextLength()) + 10; probe.remove();
+    const x = d3.scaleUtc(d3.extent(data, (r) => r.d), [mL, W - 12]);
+    const g = svg.append('g');
+    g.append('g').selectAll('line').data(y.ticks(5)).join('line').attr('x1', mL).attr('x2', W - 12).attr('y1', y).attr('y2', y).attr('stroke', 'var(--cds-chart-grid)');
+    g.append('g').selectAll('text').data(y.ticks(5)).join('text').attr('x', mL - 6).attr('y', y).attr('dy', '0.32em').attr('text-anchor', 'end').attr('font-size', 11).attr('fill', 'var(--color-fg-muted)').text((v) => f(unit, v));
+    const xt = x.ticks(Math.max(2, Math.floor((W - mL) / 70)));
+    g.append('g').selectAll('text').data(xt).join('text').attr('x', x).attr('y', H - 6).attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', 'var(--color-fg-muted)').text((d) => d3.utcFormat('%Y')(d));
+    const nowStart = data.find((r) => r.nowcast);
+    if (nowStart) g.append('rect').attr('x', x(nowStart.d) - 8).attr('y', 8).attr('width', Math.max(0, W - 12 - x(nowStart.d) + 8)).attr('height', H - 32).attr('fill', 'var(--cds-chart-grid)').attr('opacity', .6);
+    const tw0 = data.find((r) => !r.hist);
+    if (pre.length && tw0) {
+      g.append('line').attr('x1', x(tw0.d)).attr('x2', x(tw0.d)).attr('y1', 8).attr('y2', H - 24).attr('stroke', 'var(--cds-chart-axis)').attr('stroke-dasharray', '3 3');
+      g.append('text').attr('x', x(tw0.d) + 4).attr('y', 16).attr('font-size', 10).attr('fill', 'var(--color-fg-muted)').text('twin from ' + tw.qlabel(tw0.quarter));
+    }
+    const est = data.filter((r) => !r.hist);
+    g.append('path').datum(est).attr('fill', dash.colors[0]).attr('fill-opacity', .18).attr('d', d3.area().defined((r) => r.p10 != null && r.p90 != null).x((r) => x(r.d)).y0((r) => y(r.p10)).y1((r) => y(r.p90)));
+    g.append('path').datum(est).attr('fill', 'none').attr('stroke', dash.colors[0]).attr('stroke-width', 2).attr('stroke-linecap', 'round').attr('stroke-linejoin', 'round').attr('d', d3.line().defined((r) => r.p50 != null).x((r) => x(r.d)).y((r) => y(r.p50)));
+    if (pre.length) {
+      const join = pre.concat(est.filter((r) => r.reported != null).slice(0, 1));
+      g.append('path').datum(join).attr('fill', 'none').attr('stroke', 'var(--color-fg-muted)').attr('stroke-width', 1.4).attr('d', d3.line().x((r) => x(r.d)).y((r) => y(r.reported)));
+      g.append('g').selectAll('circle').data(pre).join('circle').attr('cx', (r) => x(r.d)).attr('cy', (r) => y(r.reported)).attr('r', 2.6).attr('fill', 'var(--color-panel)').attr('stroke', 'var(--color-fg)').attr('stroke-width', 1.2);
+    }
+    g.append('g').selectAll('circle').data(est.filter((r) => r.reported != null)).join('circle').attr('cx', (r) => x(r.d)).attr('cy', (r) => y(r.reported)).attr('r', 3).attr('fill', 'var(--color-fg)');
+    const last = est[est.length - 1];
+    if (last && last.p50 != null) g.append('circle').attr('cx', x(last.d)).attr('cy', y(last.p50)).attr('r', 4.5).attr('fill', dash.colors[0]).attr('stroke', 'var(--color-panel)').attr('stroke-width', 2);
+    const t = tw.tip(box); const hov = g.append('line').attr('y1', 8).attr('y2', H - 24).attr('stroke', 'var(--cds-chart-axis)').attr('opacity', 0);
+    svg.append('rect').attr('x', mL).attr('y', 0).attr('width', W - mL).attr('height', H).attr('fill', 'transparent')
+      .on('mousemove', (ev) => {
+        const [mx] = d3.pointer(ev); const i = d3.bisectCenter(data.map((r) => +r.d), +x.invert(mx)); const r = data[i];
+        hov.attr('x1', x(r.d)).attr('x2', x(r.d)).attr('opacity', 1);
+        t.replaceChildren();
+        const k = document.createElement('div'); k.className = 'k'; k.textContent = tw.qlabel(r.quarter) + (r.nowcast ? ' · nowcast' : r.hist ? ' · reported' : ''); t.append(k);
+        if (r.hist) { const a = document.createElement('div'); a.textContent = f(unit, r.reported) + '  (' + (r.source || 'filing') + ')'; t.append(a); }
+        else {
+          const a = document.createElement('div'); a.textContent = 'Twin ' + f(unit, r.p50) + '  (' + f(unit, r.p10) + ' – ' + f(unit, r.p90) + ')'; t.append(a);
+          if (r.reported != null) { const b = document.createElement('div'); b.textContent = 'Reported ' + f(unit, r.reported); t.append(b); }
+        }
+        const rect = box.getBoundingClientRect(); tw.place(box, t, ev.clientX - rect.left, ev.clientY - rect.top);
+      })
+      .on('mouseleave', () => { t.hidden = true; hov.attr('opacity', 0); });
+  };
+  document.querySelectorAll('[data-twx-range]').forEach((b) => b.addEventListener('click', () => {
+    window.twxFull = b.dataset.twxRange === 'full';
+    document.querySelectorAll('[data-twx-range]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    window.dispatchEvent(new Event('tw-show'));
+  }));
+  let hsSeen = null;  // redraw once when the history arrives so the charts extend
+  dash.onData(() => { const hs = dash.data('history'), it = dash.data('history_items'); if (hs && it && hs.status === 'ok' && it.status === 'ok' && hsSeen !== hs.data) { hsSeen = hs.data; window.dispatchEvent(new Event('tw-show')); } });
+})();
+</script><!--/TWX:script-->
+<!--TWF:scripts--><script>
+/* MP004 loader: the front-tier scripts are stored as page assets and run in order. */
+(async () => {
+  const U = ['260c395dd85d80bb52f07830127984a3', '734d8280064848ad1131695472601c0b', '77d1a2fbdcf240a87641419258af7e34', '4ded645e576ca60f8747f9a0b281741d', '83a1351ce2b03f59a27556163aecd889', '4451fe2257a9625a1abb9261c23c7a71'];
+  // 7 Dec 2026: newer front tier, projection table (whole-unit marks) and Multiple tab (MP006 approved) replace the stored ones.
+  const SWAP = [['/* Front tier', 'b98e82bfbe30e4768cc724cf422ef45c'], ['/* Projection table', '77c115bc1d75ee7509ff73eb41be4992'], ['/* Multiple tab', '6abe9fa9e81ea70f591463014b6aa234'], ['/* Scenarios view', '97487b9cb2d63a50cfc3e98b55c00200']];  // 15 Dec 2026: Scenarios v3 drive the projection table
+  for (const id of U) {
+    try { const r = await fetch('_blob/' + id); let t = await r.text(); const w = SWAP.find(([p, n]) => t.startsWith(p) && n !== id); if (w) t = await (await fetch('_blob/' + w[1])).text(); const s = document.createElement('script'); s.textContent = t; document.body.append(s); }
+    catch (e) { console.error('front-tier loader', id, e); }
+  }
+})();
+</script><!--/TWF:scripts-->

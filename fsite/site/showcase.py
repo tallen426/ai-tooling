@@ -27,7 +27,7 @@ NAMES = {"META": "Meta Platforms", "GOOGL": "Alphabet", "PINS": "Pinterest", "RD
          "ABNB": "Airbnb", "BKNG": "Booking Holdings", "EXPE": "Expedia Group", "AAPL": "Apple", "MSFT": "Microsoft", "NFLX": "Netflix",
          "RBLX": "Roblox", "ANT": "Anthropic (private)"}
 # Twins that exist (published on claude.ai) but have no hosted snapshot yet.
-TWIN_ELSEWHERE = {"APP", "BKNG", "COST", "MELI", "RBLX", "SHOP", "TOST", "WMT"}
+TWIN_ELSEWHERE: set[str] = set()  # built but not hosted here; empty since the sync15 bundle (all 26 hosted)
 FLAGS = ("META", "GOOGL", "DASH")
 FLAG_TITLE = {"META": "The ad engine is compounding", "GOOGL": "Deceleration, not impairment",
               "DASH": "A defensible marketplace, under-monetised"}
@@ -76,7 +76,7 @@ class Showcase:
     # ---------------------------------------------------------------------------------------------------------------
     def home(self) -> str:
         n_names = sum(len(v) for _, v in SECTORS)
-        n_twins = len(self.man["dashboards"]) + len(TWIN_ELSEWHERE)
+        n_twins = len(set(self.man["dashboards"]) | TWIN_ELSEWHERE)
         n_models = len(self.man["workbooks"])
         out = fm(f"{OWNER} · TMT equity research", h1=False)
         out += f"""<div class="hero2">
@@ -190,7 +190,7 @@ refresh the workbook drivers.
     def coverage(self) -> str:
         out = fm("Coverage universe", toc=False)
         out += ('<p class="lede">Every covered name has a sourced forecast workbook and, for most, a digital twin. Workbooks are built from SEC '
-                'and company disclosures only; twin dashboards are read-only copies with Street consensus and broker figures removed.</p>\n\n')
+                'and company disclosures only; twin dashboards are read-only copies of the live twins, including their comparisons with Street estimates.</p>\n\n')
         for sector, ticks in SECTORS:
             out += f"## {sector}\n\n"
             rows = []
@@ -200,7 +200,7 @@ refresh the workbook drivers.
                 name = f'<b>{t}</b> <span class="u">{esc(NAMES[t])}</span>' + (f' <a class="chip feat" href="./{t.lower()}">Featured view</a>' if t in FLAGS else "")
                 model = f'<a href="./models/{t}_model.xlsx" download>.xlsx</a> <span class="u">{w["as_of"]}</span>' if w else '<span class="u">–</span>'
                 if d:
-                    twin = f'<a href="./twins/{t.lower()}/">Open twin →</a> <span class="u">{d["as_of"]}</span>'
+                    twin = f'<a href="./twins/{t.lower()}/{"#nowcast" if d.get("missing_scripts") else ""}">Open twin →</a> <span class="u">{d["as_of"]}</span>'
                     inside = ", ".join(v for k, v in tabs_of(t) if k not in ("nowcast", "backtest", "evidence", "street"))
                 elif t in TWIN_ELSEWHERE:
                     twin, inside = '<span class="u">Built; hosted copy in preparation</span>', ""
@@ -250,7 +250,7 @@ refresh the workbook drivers.
                     "marks: [Plot.barX(bridge, {x: 'value', y: 'part', fy: 'world', fill: 'world', tip: true}), Plot.ruleX([0])]}));\n```\n\n")
         out += "## Caveats\n\n" + "".join(f"- {esc(c)}\n" for c in th["caveats"]) + "\n"
         out += ('<p class="note2">Personal research, not investment advice. Company figures are from SEC filings and company releases; '
-                'twin figures are model outputs with stated sources; no Street consensus is shown.</p>\n')
+                'twin figures are model outputs with stated sources; no Street consensus is used on this page.</p>\n')
         return out
 
     def pages(self) -> dict[str, str]:

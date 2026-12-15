@@ -1,3 +1,43 @@
+<!--TWX:head--><script src="tw01.js"></script><!--/TWX:head-->
+<!--TWX:style--><style>
+.twx-seg { display: inline-flex; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); overflow: hidden; }
+.twx-seg button { appearance: none; border: 0; background: var(--color-bg); color: var(--color-fg-muted); font: inherit; font-size: var(--cds-font-size-caption); padding: 2px var(--cds-pad-sm); cursor: pointer; }
+.twx-seg button[aria-pressed="true"] { background: var(--color-fg); color: var(--color-bg); }
+</style><!--/TWX:style-->
+<!--TWH:style--><style>
+.twh-ctrl { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm); align-items: center; }
+.twh-seg { display: inline-flex; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); overflow: hidden; }
+.twh-seg button { appearance: none; border: 0; background: var(--color-bg); color: var(--color-fg-muted); font: inherit; font-size: var(--cds-font-size-caption); padding: 2px var(--cds-pad-sm); cursor: pointer; }
+.twh-seg button[aria-pressed="true"] { background: var(--color-fg); color: var(--color-bg); }
+.twh-grid { display: grid; gap: var(--cds-gap-md); grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); }
+.twh-mini { appearance: none; text-align: left; font: inherit; color: inherit; background: var(--color-bg); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-sm) var(--cds-pad-md); display: flex; flex-direction: column; gap: 2px; cursor: pointer; min-width: 0; }
+.twh-mini:hover, .twh-mini.is-sel { border-color: var(--color-fg); }
+.twh-mini .l { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.twh-mini .v { font-family: var(--font-anthropic-serif); font-size: var(--cds-font-size-heading); font-variant-numeric: tabular-nums; }
+.twh-mini .s { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
+.twh-mini svg { display: block; width: 100%; height: 44px; }
+.twh-sec { grid-column: 1 / -1; margin: var(--cds-gap-sm) 0 0; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); text-transform: uppercase; letter-spacing: .04em; }
+.twh-tbl { width: max-content; min-width: 100%; }
+.twh-tbl th, .twh-tbl td { white-space: nowrap; }
+.twh-tbl td.fy, .twh-tbl th.fy { font-weight: var(--cds-font-weight-medium); border-left: 1px solid var(--color-border-line); }
+.twh-tbl .der { font-style: italic; color: var(--color-fg-muted); }
+.twh-tbl .neg { color: var(--color-bad); }
+.twh-more { align-self: center; }
+</style><!--/TWH:style-->
+<!--TWG:style--><style>
+.twg-tbl { width: max-content; min-width: 100%; }
+.twg-tbl th, .twg-tbl td { white-space: nowrap; }
+.twg-tbl th:first-child, .twg-tbl td:first-child { position: sticky; left: 0; background: var(--color-panel); z-index: 1; max-width: 22rem; overflow: hidden; text-overflow: ellipsis; }
+.twg-tbl thead th:first-child { z-index: 2; }
+.twg-tbl tbody tr { cursor: pointer; }
+.twg-tbl tbody tr:hover td, .twg-tbl tbody tr.is-sel td { background: color-mix(in srgb, var(--color-fg) 6%, var(--color-panel)); }
+.twg-tbl .twg-f { background: color-mix(in srgb, var(--color-warn) 9%, var(--color-panel)); }
+.twg-tbl .twg-est { font-style: italic; color: var(--color-fg-muted); }
+.twg-tbl .twg-neg { color: var(--color-bad); }
+.twg-tbl .twg-nm { color: var(--color-fg-muted); }
+.twg-ctrl { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm); align-items: center; }
+.twg-sw { width: 1rem; height: 2px; display: inline-block; }
+</style><!--/TWG:style-->
 <style>
 /* Layout: header + takeaway, tab bar, one page at a time. Cards on the panel color; big numbers in serif. */
 #dash-root { --dash-gutter: var(--cds-pad-lg); }
@@ -79,6 +119,8 @@
 
   <nav class="tw-tabs" role="tablist" aria-label="Views">
     <button class="tw-tab" role="tab" id="tab-nowcast" data-page="nowcast" aria-selected="true">Nowcast</button>
+    <!--TWG:tab--><button class="tw-tab" role="tab" id="tab-growthrates" data-page="growthrates" aria-selected="false">Growth rates</button><!--/TWG:tab-->
+    <!--TWH:tab--><button class="tw-tab" role="tab" id="tab-history" data-page="history" aria-selected="false">History</button><!--/TWH:tab-->
     <button class="tw-tab" role="tab" id="tab-tree" data-page="tree" aria-selected="false">Driver tree</button>
     <button class="tw-tab" role="tab" id="tab-moved" data-page="moved" aria-selected="false">What moved</button>
     <button class="tw-tab" role="tab" id="tab-sens" data-page="sens" aria-selected="false">Sensitivity</button>
@@ -93,15 +135,79 @@
       <span class="tw-note">Median and 80% range from the twin. Benchmarks: last quarter, last year-on-year growth carried forward, and management guidance where it gives any.</span>
     </div>
     <div class="tw-cards" id="kpis" data-source="nowcast"></div>
+<!--TWG:now-->    <div class="tw-card" id="gr-now">
+      <div class="tw-row">
+        <h2 id="gr-now-title">Growth at the nowcast</h2>
+        <button class="tw-link tw-th" id="gr-now-more" type="button">All line items →</button>
+      </div>
+      <p class="tw-note">Twin median for the nowcast quarter against history. QoQ is against the prior quarter; YoY range uses the twin's 80% range; the 2-year stack adds this quarter's YoY to the same quarter's YoY a year earlier, and the 3-year stack adds the year before that too. Last YoY is the latest reported quarter, for comparison. Ratios and margins are left out; n/m where the base is zero or negative or history is too short.</p>
+      <div class="tw-scroll">
+        <table class="tw-table twg-tbl" id="gr-now-table" data-source="growth_now" data-row-key="metric">
+          <thead><tr><th data-field="label">Line item</th><th class="num" data-field="value" id="gr-now-qh">Nowcast</th><th class="num" data-field="qoq">QoQ</th><th class="num" data-field="yoy">YoY</th><th class="num" data-field="yoy_range">YoY 80% range</th><th class="num" data-field="stack2">2-yr stack</th><th class="num" data-field="stack3">3-yr stack</th><th class="num" data-field="last_yoy">Last reported YoY</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div><!--/TWG:now-->
     <div class="tw-card" id="history-card">
       <div class="tw-row">
         <h2 id="history-title">History and nowcast</h2>
-        <select class="tw-sel" id="history-metric" aria-label="Metric"></select>
+        <select class="tw-sel" id="history-metric" aria-label="Metric"></select><!--TWX:ctrl--><span class="twx-seg" role="group" aria-label="Range"><button type="button" data-twx-range="full" aria-pressed="true">Full history</button><button type="button" data-twx-range="twin" aria-pressed="false">Twin window</button></span><!--/TWX:ctrl-->
       </div>
       <p class="tw-note">Dots are reported figures. The band is the twin's 80% range; the line is its median. The shaded last quarter is the nowcast.</p>
-      <div class="tw-chart" id="history-chart" data-source="series"></div>
+      <div class="tw-chart" id="history-chart" data-source="series history history_items"></div>
+<!--TWX:note--><p class="tw-note" id="twx-note" hidden>Before the twin's estimation window, the line and hollow dots are reported figures from the 10-K and 10-Q filings (History tab), on the same basis as the driver.</p><!--/TWX:note-->
     </div>
   </section>
+<!--TWG:section-->  <section class="tw-page" id="growthrates" role="tabpanel" aria-labelledby="tab-growthrates" hidden>
+    <div class="tw-card" id="gr-grid-card">
+      <div class="tw-row">
+        <h2 id="gr-title">Growth by line item</h2>
+        <div class="twg-ctrl">
+          <select class="tw-sel" id="gr-measure" aria-label="Measure"><option value="yoy">YoY</option><option value="qoq">QoQ</option><option value="stack2">2-yr stack</option><option value="stack3">3-yr stack</option><option value="value">Level</option></select>
+          <select class="tw-sel" id="gr-group" aria-label="Source"></select>
+          <select class="tw-sel" id="gr-span" aria-label="Quarters"><option value="all" selected>All quarters</option><option value="20">Last 20 quarters</option><option value="12">Last 12 quarters</option><option value="8">Last 8 quarters</option></select>
+          <input class="tw-search" id="gr-q" type="search" placeholder="Filter line items" aria-label="Filter line items">
+        </div>
+      </div>
+      <p class="tw-note">Reported history (the default) is every filed line from the History tab, back to fiscal 2016 or the first year reported; <i>italics</i> there are derived quarters (Q4 = fiscal year less Q1 to Q3). The Driver tree group uses reported figures where the company reports them and the twin's estimate (<i>italics</i>) where it does not. Shaded columns are the nowcast and forecast quarters (twin median). Stacks are simple sums of YoY rates: 2-yr = this YoY + the YoY a year earlier; 3-yr adds the year before. n/m where a base is zero or negative. Ratios, margins and shares are left out. Click a row to chart it.</p>
+      <div class="tw-table-box" id="gr-grid" data-source="growth_lines"></div>
+    </div>
+    <div class="tw-card" id="gr-detail-card">
+      <div class="tw-row">
+        <h2 id="gr-detail-title">—</h2>
+        <div class="tw-legend" id="gr-legend"></div>
+      </div>
+      <p class="tw-note">Lines are YoY and the 2- and 3-year stacks; dashed is QoQ. Whiskers on the nowcast and forecast quarters are the twin's 80% range for YoY.</p>
+      <div class="tw-chart" id="gr-chart" data-source="growth_lines"></div>
+    </div>
+  </section><!--/TWG:section-->
+<!--TWH:section-->  <section class="tw-page" id="history" role="tabpanel" aria-labelledby="tab-history" hidden>
+    <div class="tw-card" id="hist-detail-card">
+      <div class="tw-row">
+        <h2 id="hist-title">—</h2>
+        <div class="twh-ctrl">
+          <span class="twh-seg" role="group" aria-label="Frequency"><button type="button" data-freq="Q" aria-pressed="true">Quarterly</button><button type="button" data-freq="FY" aria-pressed="false">Fiscal year</button></span>
+          <span class="twh-seg" role="group" aria-label="Measure"><button type="button" data-meas="level" aria-pressed="true">Level</button><button type="button" data-meas="yoy" aria-pressed="false">YoY</button></span>
+        </div>
+      </div>
+      <p class="tw-note" id="hist-sub"></p>
+      <div class="tw-chart" id="hist-chart" data-source="history history_items"></div>
+      <div class="tw-table-box" id="hist-table" data-source="history"></div>
+      <p class="tw-note" id="hist-note"></p>
+    </div>
+    <div class="tw-card" id="hist-all-card">
+      <div class="tw-row">
+        <h2>Every KPI and line item</h2>
+        <div class="twh-ctrl">
+          <select class="tw-sel" id="hist-section" aria-label="Section"></select>
+          <input class="tw-search" id="hist-q" type="search" placeholder="Filter" aria-label="Filter line items">
+        </div>
+      </div>
+      <p class="tw-note">From the company's 10-K and 10-Q filings and approved KPIs (sec-model-builder), back to fiscal 2016 or the first year the company reported. Quarters come from the model and a ten-year build of the same model from the filings; anything still missing is filled from SEC XBRL where the quarters tie to the fiscal year (or to the later restated year, marked as such). Companies that listed later have only fiscal years before their first 10-Q. KPIs go back as far as the approved model KPIs. Q4 is FY less Q1 to Q3 where the company reports only the year. Share counts and per-share figures are on today's share basis after splits. Italics in the table mark derived figures. Click a chart to open it above.</p>
+      <div class="twh-grid" id="hist-grid" data-source="history history_items"></div>
+      <button class="tw-link tw-th twh-more" id="hist-more" type="button" hidden>Show more</button>
+    </div>
+  </section><!--/TWH:section-->
 
   <section class="tw-page" id="tree" role="tabpanel" aria-labelledby="tab-tree" hidden>
     <div class="tw-card">
@@ -116,7 +222,7 @@
           <h3 id="detail-title">—</h3>
           <p class="tw-note" id="detail-desc"></p>
           <dl class="tw-vs" id="detail-stats"></dl>
-          <div class="tw-chart" id="detail-chart" data-source="series" style="min-height: 180px"></div>
+          <div class="tw-chart" id="detail-chart" data-source="series history history_items" style="min-height: 180px"></div>
           <h3>Outside evidence</h3>
           <ul class="tw-detail-list" id="detail-ev" data-source="evidence"></ul>
         </aside>
@@ -213,453 +319,24 @@
   </section>
 </div>
 
-<script>
-(() => {
-  const fmt = {
-    usd: (v) => '$' + d3.format(',.2f')(v),
-    usd_mm: (v) => Math.abs(v) >= 1000 ? '$' + d3.format(',.1f')(v / 1000) + 'bn' : '$' + d3.format(',.0f')(v) + 'mm',
-    people_mm: (v) => d3.format(',.0f')(v) + 'mm',
-    count_mm: (v) => d3.format(',.1f')(v) + 'mm',
-    ratio: (v) => d3.format('.1%')(v),
-    pct: (v) => d3.format('.0%')(v),
-    usd_per_mille: (v) => '$' + d3.format('.2f')(v),
-    index: (v) => d3.format('.2f')(v),
-    usd_per_share: (v) => '$' + d3.format('.2f')(v),
-    shares_mm: (v) => d3.format(',.0f')(v) + 'mm',
-  };
-  const f = (unit, v) => {
-    if (v == null || !isFinite(v)) return '—';
-    if (fmt[unit]) return fmt[unit](v);
-    if (/^usd_mm/.test(unit)) return fmt.usd_mm(v);
-    return d3.format(',.2~f')(v);
-  };
-  const qlabel = (d) => { const x = new Date(d); return 'Q' + (Math.floor(x.getUTCMonth() / 3) + 1) + ' ' + String(x.getUTCFullYear()).slice(2); };
-  const pinColor = { reported: 'var(--cds-chart-status-critical)', anchored: dash.colors[0], partly: dash.colors[2], assumed: 'var(--cds-chart-muted)' };
-  const pinName = { reported: 'Reported directly', anchored: 'Pinned by data', partly: 'Partly informed', assumed: 'Mostly assumption' };
-  const fail = (el) => { el.replaceChildren(); const p = document.createElement('div'); p.className = 'tw-fail'; p.textContent = 'Failed to load'; el.append(p); };
-  const tip = (box) => { let t = box.querySelector(':scope > .tw-tip'); if (!t) { t = document.createElement('div'); t.className = 'tw-tip'; t.hidden = true; box.append(t); } return t; };
-  const place = (box, t, x, y) => { const w = box.clientWidth; t.hidden = false; const tw = t.offsetWidth; t.style.left = Math.max(0, Math.min(w - tw, x + 12)) + 'px'; t.style.top = Math.max(0, y - 10) + 'px'; };
-  const fan = (box, rows, unit, opts = {}) => {
-    box.replaceChildren();
-    if (!rows.length) { const p = document.createElement('p'); p.className = 'tw-empty'; p.textContent = 'No estimate for this driver.'; box.append(p); return; }
-    const W = Math.max(280, box.clientWidth), H = opts.height || 260;
-    const data = rows.map((r) => ({ ...r, d: new Date(r.quarter) }));
-    const ys = data.flatMap((r) => [r.p10, r.p90, r.reported].filter((v) => v != null));
-    const y = d3.scaleLinear([d3.min(ys), d3.max(ys)], [H - 24, 8]).nice(5);
-    const svg = d3.select(box).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`);
-    const probe = svg.append('text').attr('font-size', 11).text(f(unit, y.domain()[1]));
-    const mL = Math.ceil(probe.node().getComputedTextLength()) + 10; probe.remove();
-    const x = d3.scaleUtc(d3.extent(data, (r) => r.d), [mL, W - 12]);
-    const g = svg.append('g');
-    g.append('g').selectAll('line').data(y.ticks(5)).join('line').attr('x1', mL).attr('x2', W - 12).attr('y1', y).attr('y2', y).attr('stroke', 'var(--cds-chart-grid)');
-    g.append('g').selectAll('text').data(y.ticks(5)).join('text').attr('x', mL - 6).attr('y', y).attr('dy', '0.32em').attr('text-anchor', 'end').attr('font-size', 11).attr('fill', 'var(--color-fg-muted)').text((v) => f(unit, v));
-    const xt = x.ticks(Math.max(2, Math.floor((W - mL) / 90)));
-    g.append('g').selectAll('text').data(xt).join('text').attr('x', x).attr('y', H - 6).attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', 'var(--color-fg-muted)').text((d) => d3.utcFormat('%Y')(d));
-    const nowStart = data.find((r) => r.nowcast);
-    if (nowStart) g.append('rect').attr('x', x(nowStart.d) - 8).attr('y', 8).attr('width', W - 12 - x(nowStart.d) + 8).attr('height', H - 32).attr('fill', 'var(--cds-chart-grid)').attr('opacity', .6);
-    g.append('path').datum(data).attr('fill', dash.colors[0]).attr('fill-opacity', .18).attr('d', d3.area().x((r) => x(r.d)).y0((r) => y(r.p10)).y1((r) => y(r.p90)));
-    g.append('path').datum(data).attr('fill', 'none').attr('stroke', dash.colors[0]).attr('stroke-width', 2).attr('stroke-linecap', 'round').attr('stroke-linejoin', 'round').attr('d', d3.line().x((r) => x(r.d)).y((r) => y(r.p50)));
-    g.append('g').selectAll('circle').data(data.filter((r) => r.reported != null)).join('circle').attr('cx', (r) => x(r.d)).attr('cy', (r) => y(r.reported)).attr('r', 3).attr('fill', 'var(--color-fg)');
-    const last = data[data.length - 1];
-    g.append('circle').attr('cx', x(last.d)).attr('cy', y(last.p50)).attr('r', 4.5).attr('fill', dash.colors[0]).attr('stroke', 'var(--color-panel)').attr('stroke-width', 2);
-    const t = tip(box); const hov = g.append('line').attr('y1', 8).attr('y2', H - 24).attr('stroke', 'var(--cds-chart-axis)').attr('opacity', 0);
-    svg.append('rect').attr('x', mL).attr('y', 0).attr('width', W - mL).attr('height', H).attr('fill', 'transparent')
-      .on('mousemove', (ev) => {
-        const [mx] = d3.pointer(ev); const i = d3.bisectCenter(data.map((r) => +r.d), +x.invert(mx)); const r = data[i];
-        hov.attr('x1', x(r.d)).attr('x2', x(r.d)).attr('opacity', 1);
-        t.replaceChildren();
-        const k = document.createElement('div'); k.className = 'k'; k.textContent = qlabel(r.quarter) + (r.nowcast ? ' · nowcast' : ''); t.append(k);
-        const a = document.createElement('div'); a.textContent = 'Twin ' + f(unit, r.p50) + '  (' + f(unit, r.p10) + ' – ' + f(unit, r.p90) + ')'; t.append(a);
-        if (r.reported != null) { const b = document.createElement('div'); b.textContent = 'Reported ' + f(unit, r.reported); t.append(b); }
-        const rect = box.getBoundingClientRect(); place(box, t, ev.clientX - rect.left, ev.clientY - rect.top);
-      })
-      .on('mouseleave', () => { t.hidden = true; hov.attr('opacity', 0); });
-  };
-  const safeUrl = (u) => /^https:\/\//.test(u || '') ? u : null;
-  const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return 'source'; } };
-  window.tw = { f, fmt, qlabel, pinColor, pinName, fail, tip, place, fan, safeUrl, host, ready: (s) => s.status === 'ok' };
-})();
-</script>
+<script src="tw02.js"></script>
 
-<script>
-(() => {
-  const tabs = [...document.querySelectorAll('.tw-tab')];
-  const show = (id) => {
-    tabs.forEach((t) => t.setAttribute('aria-selected', String(t.dataset.page === id)));
-    document.querySelectorAll('.tw-page').forEach((p) => { p.hidden = p.id !== id; });
-    dash.setLink(id); window.twActive = id; window.dispatchEvent(new Event('tw-show'));
-  };
-  tabs.forEach((t) => t.addEventListener('click', () => show(t.dataset.page)));
-  const named = location.hash.slice(1);
-  window.twActive = 'nowcast';
-  if (tabs.some((t) => t.dataset.page === named)) show(named);
-})();
-</script>
+<script src="tw03.js"></script>
 
-<script>
-(() => {
-  // Narrative text lives in the `notes` dataset ({kind, title?, text, order?}); no figures are typed into the page.
-  const kinds = {
-    banner_main: 'banner-main', banner_sens: 'banner-sens', banner_market: 'banner-market', banner_scen: 'banner-scen',
-  };
-  const plain = { moved_note: 'moved-note', bt_intro: 'bt-intro', mk_grid_note: 'mk-grid-note', mk_rev_note: 'mk-rev-note' };
-  function draw() {
-    const n = dash.data('notes');
-    if (n.status !== 'ok') return;
-    const rows = n.data.slice().sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
-    const one = (k) => rows.find((r) => r.kind === k);
-    Object.entries(kinds).forEach(([k, id]) => {
-      const el = document.getElementById(id); const r = one(k); if (!el) return;
-      el.replaceChildren(); el.hidden = !r; if (!r) return;
-      if (r.title) { const b = document.createElement('b'); b.textContent = r.title + ' '; el.append(b); }
-      el.append(r.text);
-    });
-    Object.entries(plain).forEach(([k, id]) => { const el = document.getElementById(id); const r = one(k); if (el && r) el.textContent = r.text; });
-    const mt = one('moved_title'); if (mt) document.getElementById('moved-title').textContent = mt.text;
-    const wk = document.getElementById('weak');
-    wk.replaceChildren(...rows.filter((r) => r.kind === 'weak').map((r) => { const li = document.createElement('li'); li.textContent = r.text; return li; }));
-  }
-  dash.onData(draw);
-})();
-</script>
-<script>
-(() => {
-  const sel = document.getElementById('history-metric');
-  sel.addEventListener('change', () => draw());
-  function draw() {
-    const nc = dash.data('nowcast');
-    const take = document.getElementById('takeaway');
-    const cards = document.getElementById('kpis');
-    if (!tw.ready(nc)) { if (nc.status === 'error') { tw.fail(cards); take.classList.remove('dash-skeleton'); } return; }
-    take.classList.remove('dash-skeleton');
-    const by = Object.fromEntries(nc.data.map((r) => [r.metric, r]));
-    const rv = by['revenue.total'] || nc.data.slice().sort((a, b) => (a.order ?? 99) - (b.order ?? 99))[0];
-    const q = tw.qlabel(rv.quarter);
-    let s = `${q} nowcast: revenue ${tw.f(rv.unit, rv.p50)} (80% range ${tw.f(rv.unit, rv.p10)} to ${tw.f(rv.unit, rv.p90)}).`;
-    if (rv.guide_mid) s += ` Guidance is ${tw.f(rv.unit, rv.guide_low)} to ${tw.f(rv.unit, rv.guide_high)}; the twin sits ${d3.format('+.1%')(rv.p50 / rv.guide_mid - 1)} from the midpoint.`;
-    take.textContent = s;
-    document.getElementById('frozen-text').textContent = rv.frozen_at ? `Forecast frozen ${d3.utcFormat('%b %-d, %Y')(new Date(rv.frozen_at))} on graph ${rv.frozen_graph}` + (rv.next_print ? `; scored when ${q} is reported (${rv.next_print})` : '') : 'No forecast frozen yet';
-    cards.replaceChildren(...nc.data.slice().sort((a, b) => (a.order ?? 99) - (b.order ?? 99)).map((r) => {
-      const k = r.metric, u = r.unit;
-      const c = document.createElement('div'); c.className = 'tw-card'; c.id = 'kpi-' + k.replace(/\./g, '-');
-      const l = document.createElement('div'); l.className = 'tw-kpi-label'; l.textContent = r.label + ' · ' + q;
-      const v = document.createElement('div'); v.className = 'tw-kpi'; v.textContent = tw.f(u, r.p50);
-      v.dataset.source = 'nowcast'; v.dataset.field = 'p50'; v.dataset.where = 'metric=' + encodeURIComponent(k);
-      const rg = document.createElement('div'); rg.className = 'tw-range';
-      const lo = document.createElement('span'); lo.textContent = tw.f(u, r.p10); lo.dataset.source = 'nowcast'; lo.dataset.field = 'p10'; lo.dataset.where = 'metric=' + encodeURIComponent(k);
-      const hi = document.createElement('span'); hi.textContent = tw.f(u, r.p90); hi.dataset.source = 'nowcast'; hi.dataset.field = 'p90'; hi.dataset.where = 'metric=' + encodeURIComponent(k);
-      rg.append('80% range ', lo, ' – ', hi);
-      const dl = document.createElement('dl'); dl.className = 'tw-vs';
-      [['Frozen forecast', 'frozen_p50'], ['Last quarter', 'naive'], ['Last yoy carried', 'seasonal'], ['Guidance midpoint', 'guide_mid'], [rv.baseline_label || 'Earlier run', 'baseline_p50']].forEach(([lab, fld]) => {
-        if (r[fld] == null) return;
-        const dt = document.createElement('dt'); dt.textContent = lab;
-        const dd = document.createElement('dd'); dd.textContent = tw.f(u, r[fld]); dd.dataset.source = 'nowcast'; dd.dataset.field = fld; dd.dataset.where = 'metric=' + encodeURIComponent(k);
-        dl.append(dt, dd);
-      });
-      c.append(l, v, rg, dl);
-      if (r.caution) { const cp = document.createElement('p'); cp.className = 'tw-caution'; cp.textContent = r.caution; c.append(cp); }
-      return c;
-    }));
-    if (!sel.options.length) {
-      const tr = dash.data('tree');
-      if (tw.ready(tr)) tr.data.slice().sort((a, b) => a.rank - b.rank || a.label.localeCompare(b.label)).forEach((n) => sel.append(new Option(n.label, n.leaf)));
-      if (sel.options.length) sel.value = by['revenue.total'] ? 'revenue.total' : rv.metric;
-    }
-    const sr = dash.data('series'); const box = document.getElementById('history-chart');
-    if (sr.status === 'error') return tw.fail(box);
-    if (!tw.ready(sr) || window.twActive !== 'nowcast') return;
-    const k = sel.value || rv.metric;
-    const tr = dash.data('tree'); const node = tw.ready(tr) ? tr.data.find((n) => n.leaf === k) : null;
-    document.getElementById('history-title').textContent = (node ? node.label : k) + ': history and nowcast';
-    tw.fan(box, sr.data.filter((r) => r.leaf === k), node ? node.unit : (by[k] ? by[k].unit : ''), { height: 280 });
-  }
-  dash.onData(draw); window.addEventListener('tw-show', draw);
-})();
-</script>
+<script src="tw04.js"></script>
+<script src="tw05.js"></script>
 
-<script>
-(() => {
-  let picked = 'revenue.total';
-  const legend = document.getElementById('tree-legend');
-  legend.replaceChildren(...Object.keys(tw.pinName).map((k) => { const s = document.createElement('span'); const w = document.createElement('i'); w.className = 'tw-sw'; w.style.background = tw.pinColor[k]; s.append(w, tw.pinName[k]); return s; }));
-  function detail() {
-    const tr = dash.data('tree'), sr = dash.data('series'), ev = dash.data('evidence');
-    if (!tw.ready(tr)) return;
-    const n = tr.data.find((r) => r.leaf === picked) || tr.data[0];
-    document.getElementById('detail-title').textContent = n.label;
-    document.getElementById('detail-desc').textContent = n.description || n.leaf;
-    const dl = document.getElementById('detail-stats'); dl.replaceChildren();
-    const add = (k, v, fld) => { const a = document.createElement('dt'); a.textContent = k; const b = document.createElement('dd'); b.textContent = v; if (fld) { b.dataset.source = 'tree'; b.dataset.field = fld; b.dataset.where = 'leaf=' + encodeURIComponent(n.leaf); } dl.append(a, b); };
-    add('Last reported quarter', tw.f(n.unit, n.p50_last), 'p50_last');
-    add('80% range', tw.f(n.unit, n.p10_last) + ' – ' + tw.f(n.unit, n.p90_last));
-    add('Source of the estimate', tw.pinName[n.pin]);
-    if (n.post_prior_sd != null) add('Uncertainty left vs prior', d3.format('.0%')(n.post_prior_sd), 'post_prior_sd');
-    const box = document.getElementById('detail-chart');
-    if (tw.ready(sr)) tw.fan(box, sr.data.filter((r) => r.leaf === n.leaf), n.unit, { height: 180 });
-    const ul = document.getElementById('detail-ev'); ul.replaceChildren();
-    if (tw.ready(ev)) {
-      const mine = ev.data.filter((r) => r.leaf === n.leaf).sort((a, b) => b.quarter.localeCompare(a.quarter));
-      if (!mine.length) { const li = document.createElement('li'); li.className = 'tw-empty'; li.textContent = 'No outside readings for this driver; it is set by reported figures and the structure.'; ul.append(li); }
-      mine.forEach((r) => {
-        const li = document.createElement('li');
-        const h = document.createElement('div'); h.textContent = r.period + ' · reading ' + tw.f(r.unit, r.evidence) + ' · model ' + tw.f(r.unit, r.model_p50);
-        h.className = Math.abs(r.z) > 1 ? 'warn' : ''; h.dataset.source = 'evidence'; h.dataset.field = 'model_p50'; h.dataset.where = 'id=' + encodeURIComponent(r.id);
-        const p = document.createElement('div'); p.className = 'tw-note'; p.textContent = r.notes;
-        li.append(h, p); ul.append(li);
-      });
-    }
-  }
-  function draw() {
-    const tr = dash.data('tree'), ed = dash.data('edges'); const box = document.getElementById('tree-chart');
-    if (tr.status === 'error' || ed.status === 'error') return tw.fail(box);
-    if (!tw.ready(tr) || !tw.ready(ed) || window.twActive !== 'tree') return;
-    box.replaceChildren();
-    const nodes = tr.data.map((d) => ({ ...d })); const byId = Object.fromEntries(nodes.map((d) => [d.leaf, d]));
-    const links = ed.data.filter((e) => byId[e.parent] && byId[e.child]);
-    const cols = d3.group(nodes, (d) => d.rank); const maxR = d3.max(nodes, (d) => d.rank);
-    const NW = 170, NH = 40, CG = 48, RG = 8;
-    const tallest = d3.max([...cols.values()], (c) => c.length);
-    const W = (maxR + 1) * NW + maxR * CG + 16, H = tallest * (NH + RG) + 16;
-    for (let r = 0; r <= maxR; r++) {
-      const col = cols.get(r) || [];
-      col.forEach((d) => { const ps = links.filter((e) => e.child === d.leaf && byId[e.parent].y != null).map((e) => byId[e.parent].y); d._k = ps.length ? d3.mean(ps) : 0; });
-      col.sort((a, b) => a._k - b._k || a.label.localeCompare(b.label));
-      const off = (tallest - col.length) * (NH + RG) / 2;
-      col.forEach((d, i) => { d.x = 8 + r * (NW + CG); d.y = 8 + off + i * (NH + RG); });
-    }
-    box.style.width = W + 'px'; box.style.minHeight = H + 'px';
-    const svg = d3.select(box).append('svg').attr('width', W).attr('height', H).attr('viewBox', `0 0 ${W} ${H}`);
-    const link = svg.append('g').attr('fill', 'none').selectAll('path').data(links).join('path')
-      .attr('d', (e) => { const a = byId[e.parent], b = byId[e.child]; const x1 = a.x + NW, y1 = a.y + NH / 2, x2 = b.x, y2 = b.y + NH / 2; return `M${x1},${y1}C${(x1 + x2) / 2},${y1} ${(x1 + x2) / 2},${y2} ${x2},${y2}`; })
-      .attr('stroke', 'var(--cds-chart-axis)').attr('stroke-opacity', .35).attr('stroke-dasharray', (e) => e.kind === 'estimated' ? '4 3' : null);
-    const g = svg.append('g').selectAll('g').data(nodes).join('g').attr('class', (d) => 'tw-node' + (d.leaf === picked ? ' is-sel' : ''))
-      .attr('transform', (d) => `translate(${d.x},${d.y})`).attr('tabindex', 0).attr('role', 'button').attr('aria-label', (d) => d.label);
-    g.append('rect').attr('width', NW).attr('height', NH).attr('rx', 6).attr('fill', 'var(--color-bg)').attr('stroke', (d) => tw.pinColor[d.pin]);
-    g.append('rect').attr('width', 5).attr('height', NH).attr('rx', 2).attr('fill', (d) => tw.pinColor[d.pin]);
-    g.append('text').attr('x', 12).attr('y', 16).attr('font-size', 11.5).attr('fill', 'var(--color-fg)').text((d) => d.label.length > 26 ? d.label.slice(0, 25) + '…' : d.label);
-    g.append('text').attr('x', 12).attr('y', 31).attr('font-size', 11).attr('fill', 'var(--color-fg-muted)').attr('font-variant-numeric', 'tabular-nums').text((d) => tw.f(d.unit, d.p50_last) + (d.evidence ? '  ·  ' + d.evidence + ' reading' + (d.evidence > 1 ? 's' : '') : ''));
-    const hi = (leaf) => link.attr('stroke-opacity', (e) => e.parent === leaf || e.child === leaf ? .9 : .2).attr('stroke', (e) => e.parent === leaf || e.child === leaf ? 'var(--color-fg)' : 'var(--cds-chart-axis)');
-    const pick = (d) => { picked = d.leaf; g.attr('class', (x) => 'tw-node' + (x.leaf === picked ? ' is-sel' : '')); hi(picked); detail(); };
-    g.on('click', (ev, d) => pick(d)).on('keydown', (ev, d) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); pick(d); } })
-      .on('mouseenter', (ev, d) => hi(d.leaf)).on('mouseleave', () => hi(picked));
-    hi(picked); detail();
-  }
-  dash.onData(draw); window.addEventListener('tw-show', draw);
-})();
-</script>
+<script src="tw06.js"></script>
 
-<script>
-(() => {
-  function draw() {
-    const mv = dash.data('moved'); const box = document.getElementById('moved-chart');
-    if (mv.status === 'error') return tw.fail(box);
-    if (!tw.ready(mv) || window.twActive !== 'moved') return;
-    box.replaceChildren();
-    const rows = mv.data.filter((r) => r.shift_sd != null && isFinite(r.shift_sd)).sort((a, b) => Math.abs(b.shift_sd) - Math.abs(a.shift_sd)).slice(0, 16);
-    const W = Math.max(320, box.clientWidth), RH = 26, H = rows.length * RH + 30;
-    const svg = d3.select(box).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`);
-    const probe = svg.append('text').attr('font-size', 12);
-    const lw = d3.max(rows, (r) => { probe.text(r.label); return probe.node().getComputedTextLength(); }) + 12;
-    const vw = d3.max(rows, (r) => { probe.text(tw.f(r.unit, r.before) + ' → ' + tw.f(r.unit, r.after)); return probe.node().getComputedTextLength(); }) + 12; probe.remove();
-    const m = d3.max(rows, (r) => Math.abs(r.shift_sd)) || 1;
-    const x = d3.scaleLinear([-m, m], [lw, Math.max(lw + 120, W - vw)]).nice();
-    const y = (i) => 20 + i * RH;
-    svg.append('line').attr('x1', x(0)).attr('x2', x(0)).attr('y1', 10).attr('y2', H - 4).attr('stroke', 'var(--cds-chart-reference)');
-    svg.append('g').selectAll('text').data(x.ticks(4)).join('text').attr('x', x).attr('y', 10).attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', 'var(--color-fg-muted)').text((v) => d3.format('+.1~f')(v) + ' sd');
-    const row = svg.append('g').selectAll('g').data(rows).join('g').attr('transform', (r, i) => `translate(0,${y(i)})`);
-    row.append('text').attr('x', lw - 8).attr('y', RH / 2).attr('dy', '0.32em').attr('text-anchor', 'end').attr('font-size', 12).attr('fill', 'var(--color-fg)').text((r) => r.label);
-    row.append('rect').attr('x', (r) => Math.min(x(0), x(r.shift_sd))).attr('y', 6).attr('height', Math.max(6, (RH - 12))).attr('rx', 4)
-      .attr('width', (r) => Math.abs(x(r.shift_sd) - x(0))).attr('fill', (r) => r.shift_sd >= 0 ? dash.colors[0] : dash.colors[1]).attr('fill-opacity', (r) => r.sd_ratio < 0.9 ? 1 : .55);
-    row.append('text').attr('x', W - 4).attr('y', RH / 2).attr('dy', '0.32em').attr('text-anchor', 'end').attr('font-size', 11).attr('fill', 'var(--color-fg-muted)').attr('font-variant-numeric', 'tabular-nums').text((r) => tw.f(r.unit, r.before) + ' → ' + tw.f(r.unit, r.after));
-  }
-  dash.onData(draw); window.addEventListener('tw-show', draw);
-})();
-</script>
+<script src="tw07.js"></script>
 
-<script>
-(() => {
-  let sortKey = 'quarter', asc = false;
-  document.querySelectorAll('#ev-table .tw-th').forEach((b) => b.addEventListener('click', () => { const k = b.dataset.sort; asc = sortKey === k ? !asc : k !== 'quarter'; sortKey = k; draw(); }));
-  document.getElementById('ev-search').addEventListener('input', () => draw());
-  function draw() {
-    if (window.twActive !== 'evidence') return;
-    const ev = dash.data('evidence'); const dis = document.getElementById('disagree'); const tb = document.querySelector('#ev-table tbody');
-    if (ev.status === 'error') { tw.fail(dis); return; }
-    if (!tw.ready(ev)) return;
-    const off = ev.data.filter((r) => Math.abs(r.z) > 1).sort((a, b) => Math.abs(b.z) - Math.abs(a.z));
-    dis.replaceChildren(...(off.length ? off : [null]).map((r) => {
-      const li = document.createElement('li');
-      if (!r) { li.className = 'tw-empty'; li.textContent = 'Every reading sits within one standard error of the model.'; return li; }
-      const h = document.createElement('div'); const b = document.createElement('b'); b.textContent = r.label; h.append(b, ' · ' + r.period + ' · reading ' + tw.f(r.unit, r.evidence) + ', model ');
-      const p = document.createElement('span'); p.className = 'warn'; p.textContent = tw.f(r.unit, r.model_p50); p.dataset.source = 'evidence'; p.dataset.field = 'model_p50'; p.dataset.where = 'id=' + encodeURIComponent(r.id); h.append(p, ' (' + d3.format('+.1f')(r.z) + ' standard errors)');
-      li.append(h); return li;
-    }));
-    const qy = document.getElementById('ev-search').value.trim().toLowerCase();
-    const rows = ev.data.filter((r) => !qy || (r.label + ' ' + r.period + ' ' + r.notes + ' ' + tw.host(r.source)).toLowerCase().includes(qy))
-      .sort((a, b) => { const x = a[sortKey], y = b[sortKey]; const c = typeof x === 'number' ? x - y : String(x).localeCompare(String(y)); return asc ? c : -c; });
-    document.querySelectorAll('#ev-table th').forEach((th) => { const b = th.querySelector('.tw-th'); th.setAttribute('aria-sort', b && b.dataset.sort === sortKey ? (asc ? 'ascending' : 'descending') : 'none'); });
-    tb.replaceChildren(...rows.map((r) => {
-      const tr = document.createElement('tr'); tr.dataset.key = r.id;
-      const td = (txt, cls) => { const c = document.createElement('td'); if (cls) c.className = cls; c.textContent = txt; tr.append(c); return c; };
-      td(r.period); td(r.label);
-      td(tw.f(r.unit, r.evidence) + (r.evidence_sd ? ' ± ' + tw.f(r.unit, r.evidence_sd) : ''), 'num');
-      td(tw.f(r.unit, r.model_p50) + ' (' + tw.f(r.unit, r.model_p10) + ' – ' + tw.f(r.unit, r.model_p90) + ')', 'num');
-      const c = document.createElement('td'); const bar = document.createElement('div'); bar.className = 'tw-zbar';
-      const mid = document.createElement('u'); const mk = document.createElement('i'); const zc = Math.max(-3, Math.min(3, r.z || 0));
-      mk.style.left = 'calc(' + ((zc + 3) / 6 * 100) + '% - 1.5px)'; if (Math.abs(r.z) > 1) mk.style.background = 'var(--color-warn)'; bar.append(mid, mk);
-      const lab = document.createElement('div'); lab.textContent = d3.format('+.1f')(r.z); c.append(lab, bar); tr.append(c);
-      const sc = document.createElement('td'); const u = tw.safeUrl(r.source);
-      if (u) { const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.className = 'tw-link'; a.textContent = tw.host(u); sc.append(a, ' · ' + d3.utcFormat('%b %-d, %Y')(new Date(r.known_at))); } else sc.textContent = 'n/a';
-      tr.append(sc); td(r.notes);
-      return tr;
-    }));
-  }
-  dash.onData(draw); window.addEventListener('tw-show', draw);
-})();
-</script>
+<script src="tw08.js"></script>
 
-<script>
-(() => {
-  const M = { twin: 'Twin', naive: 'Last quarter', seasonal: 'Last yoy carried', guide_mid: 'Guide midpoint', guide_cal: 'Guide x recent beat' };
-  const sel = document.getElementById('bt-metric'); sel.addEventListener('change', () => draw());
-  const tdn = (tr, t, c) => { const td = document.createElement('td'); td.textContent = t; if (c) td.className = c; tr.append(td); };
-  const pct = (v, d = 1) => (v == null ? '—' : (v >= 0 ? '+' : '') + v.toFixed(d) + '%');
-  function draw() {
-    const bt = dash.data('backtest'), sc = dash.data('score'), nt = dash.data('notes'); const box = document.getElementById('bt-chart');
-    if (bt.status === 'error' || sc.status === 'error') return tw.fail(box);
-    if (!tw.ready(bt) || !tw.ready(sc) || window.twActive !== 'backtest') return;
-    const lab = {}, uni = {};
-    bt.data.forEach((r) => { lab[r.leaf] = r.label || r.leaf; uni[r.leaf] = r.unit || 'usd_mm'; });
-    if (!sel.options.length) {
-      const leaves = [...new Set(bt.data.map((r) => r.leaf))];
-      const first = leaves.includes('revenue.total') ? ['revenue.total'] : [];
-      first.concat(leaves.filter((l) => !first.includes(l))).forEach((k) => sel.add(new Option(lab[k], k)));
-    }
-    const k = sel.value, u = uni[k];
-    const rows = bt.data.filter((r) => r.leaf === k && r.actual != null).sort((a, b) => a.quarter < b.quarter ? -1 : 1);
-    box.replaceChildren();
-    if (!rows.length) { const p = document.createElement('p'); p.className = 'tw-empty'; p.textContent = 'No scored releases for this driver.'; box.append(p); return; }
-    const W = Math.max(320, box.clientWidth), H = 280, m = {l: 52, r: 12, t: 12, b: 26};
-    const svg = d3.select(box).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`);
-    const xs = d3.scalePoint(rows.map((r) => r.quarter), [m.l, W - m.r]).padding(0.4);
-    const lo = d3.min(rows, (r) => Math.min(r.p10, r.actual)), hi = d3.max(rows, (r) => Math.max(r.p90, r.actual));
-    const y = d3.scaleLinear([lo - (hi - lo) * 0.05, hi + (hi - lo) * 0.05], [H - m.b, m.t]).nice();
-    svg.append('g').selectAll('text').data(y.ticks(5)).join('text').attr('x', m.l - 6).attr('y', y).attr('dy', '0.32em').attr('text-anchor', 'end').attr('font-size', 11).attr('fill', 'var(--color-fg-muted)').text((v) => tw.f(u, v));
-    svg.append('g').selectAll('line').data(y.ticks(5)).join('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y).attr('y2', y).attr('stroke', 'var(--color-border-line)');
-    svg.append('g').selectAll('text').data(rows).join('text').attr('x', (r) => xs(r.quarter)).attr('y', H - 8).attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', 'var(--color-fg-muted)').text((r) => tw.qlabel(r.quarter));
-    svg.append('path').datum(rows).attr('fill', dash.colors[0]).attr('fill-opacity', .18).attr('d', d3.area().x((r) => xs(r.quarter)).y0((r) => y(r.p10)).y1((r) => y(r.p90)));
-    svg.append('path').datum(rows).attr('fill', 'none').attr('stroke', dash.colors[0]).attr('stroke-width', 2).attr('d', d3.line().x((r) => xs(r.quarter)).y((r) => y(r.p50)));
-    const gc = rows.filter((r) => r.guide_cal != null);
-    if (gc.length) svg.append('g').selectAll('path').data(gc).join('path').attr('transform', (r) => `translate(${xs(r.quarter)},${y(r.guide_cal)})`).attr('d', d3.symbol(d3.symbolDiamond, 50)()).attr('fill', 'none').attr('stroke', 'var(--color-fg-muted)').attr('stroke-width', 1.5);
-    svg.append('g').selectAll('circle').data(rows).join('circle').attr('cx', (r) => xs(r.quarter)).attr('cy', (r) => y(r.actual)).attr('r', 4).attr('fill', 'var(--color-fg)');
-    const tb = document.querySelector('#bt-rows tbody'); tb.replaceChildren();
-    rows.slice().reverse().forEach((r) => { const tr = document.createElement('tr'); const e = (r.p50 / r.actual - 1) * 100;
-      tdn(tr, tw.qlabel(r.quarter)); tdn(tr, tw.f(u, r.actual), 'num'); tdn(tr, tw.f(u, r.p50), 'num'); tdn(tr, pct(e), 'num'); tdn(tr, r.actual >= r.p10 && r.actual <= r.p90 ? 'yes' : 'no'); tb.append(tr); });
-    const sb = document.querySelector('#bt-score tbody'); sb.replaceChildren();
-    const order = Object.keys(M);
-    sc.data.filter((r) => r.leaf === k).sort((a, b) => order.indexOf(a.model) - order.indexOf(b.model)).forEach((r) => { const tr = document.createElement('tr');
-      tdn(tr, lab[r.leaf] || r.leaf); tdn(tr, M[r.model] || r.model); tdn(tr, String(r.n), 'num'); tdn(tr, r.mape == null ? '—' : r.mape.toFixed(1) + '%', 'num'); tdn(tr, pct(r.bias), 'num'); tdn(tr, r.coverage80 == null ? '—' : Math.round(r.coverage80 * 100) + '%', 'num'); sb.append(tr); });
-    // The summary sentence is computed from the score rows shown, so it cannot drift from the table.
-    const tw1 = sc.data.find((r) => r.leaf === k && r.model === 'twin');
-    const bench = sc.data.filter((r) => r.leaf === k && r.model !== 'twin' && r.mape != null).sort((a, b) => a.mape - b.mape)[0];
-    let s = tw1 ? `${lab[k]}: the twin is off by ${tw1.mape.toFixed(1)}% on average one quarter ahead over ${tw1.n} releases` + (tw1.coverage80 != null ? `, with ${Math.round(tw1.coverage80 * 100)}% of actuals inside its 80% range` : '') + '.' : '';
-    if (tw1 && bench) s += ` The best simple benchmark (${M[bench.model] || bench.model}) is off by ${bench.mape.toFixed(1)}%.`;
-    const cav = nt.status === 'ok' ? nt.data.find((r) => r.kind === 'bt_caveat') : null;
-    document.getElementById('bt-note').textContent = s + (cav ? ' ' + cav.text : '');
-  }
-  dash.onData(draw); window.addEventListener('tw-show', draw);
-})();
-</script>
-<script>
-(() => {
-  const sel = document.getElementById('sc-metric'); sel.addEventListener('change', () => draw());
-  const short = (n) => n.replace(/ \(.*$/, '');
-  const td = (tr, t, c) => { const x = document.createElement('td'); x.textContent = t; if (c) x.className = c; tr.append(x); return x; };
-  function draw() {
-    const sc = dash.data('scenarios'); const box = document.getElementById('sc-chart');
-    if (sc.status === 'error') return tw.fail(box);
-    if (!tw.ready(sc) || window.twActive !== 'scenarios') return;
-    const lab = {}, uni = {};
-    sc.data.forEach((r) => { lab[r.metric] = r.label || r.metric; uni[r.metric] = r.unit || 'usd_mm'; });
-    if (!sel.options.length) Object.keys(lab).forEach((k) => sel.add(new Option(lab[k], k)));
-    const k = sel.value, u = uni[k];
-    const rows = sc.data.filter((r) => r.metric === k);
-    const names = [...new Set(rows.map((r) => r.scenario))];
-    const isBase = (n) => /^baseline/.test(n), nof = (n) => /no_fade|undamped/.test(n);
-    const base = rows.filter((r) => r.scenario === (names.find(isBase) || names[0])).sort((a, b) => a.fy - b.fy);
-    box.replaceChildren();
-    const W = Math.max(320, box.clientWidth), H = 420, m = {l: 64, r: 150, t: 12, b: 26};
-    const svg = d3.select(box).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`);
-    const shown = rows.filter((r) => !nof(r.scenario));
-    const x = d3.scaleLinear(d3.extent(rows, (r) => r.fy), [m.l, W - m.r]);
-    const hi = d3.max(shown, (r) => r.p90), lo = Math.min(0, d3.min(shown, (r) => r.p10));
-    const y = d3.scaleLinear([lo, hi * 1.03], [H - m.b, m.t]).nice();
-    svg.append('g').selectAll('line').data(y.ticks(6)).join('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y).attr('y2', y).attr('stroke', 'var(--color-border-line)');
-    svg.append('g').selectAll('text').data(y.ticks(6)).join('text').attr('x', m.l - 6).attr('y', y).attr('dy', '0.32em').attr('text-anchor', 'end').attr('font-size', 11).attr('fill', 'var(--color-fg-muted)').text((v) => tw.f(u, v));
-    svg.append('g').selectAll('text').data(x.ticks(8).filter(Number.isInteger)).join('text').attr('x', x).attr('y', H - 8).attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', 'var(--color-fg-muted)').text((v) => 'FY' + String(v).slice(2));
-    svg.append('path').datum(base).attr('fill', dash.colors[0]).attr('fill-opacity', .15).attr('d', d3.area().x((r) => x(r.fy)).y0((r) => y(r.p10)).y1((r) => y(r.p90)));
-    names.forEach((n, i) => {
-      const pts = rows.filter((r) => r.scenario === n && (!nof(n) || r.p50 <= y.domain()[1])).sort((a, b) => a.fy - b.fy);
-      svg.append('path').datum(pts).attr('fill', 'none').attr('stroke', nof(n) ? 'var(--color-fg-muted)' : dash.colors[i % dash.colors.length]).attr('stroke-width', isBase(n) ? 2.8 : 1.6).attr('stroke-dasharray', nof(n) ? '4 3' : null).attr('d', d3.line().x((r) => x(r.fy)).y((r) => y(r.p50)));
-      const last = pts[pts.length - 1];
-      if (last && !nof(n)) svg.append('text').attr('x', W - m.r + 6).attr('y', y(last.p50)).attr('dy', '0.32em').attr('font-size', 10.5).attr('fill', 'var(--color-fg-muted)').text(short(n).slice(0, 22));
-    });
-    const t = tw.tip(box); const hov = svg.append('line').attr('y1', m.t).attr('y2', H - m.b).attr('stroke', 'var(--cds-chart-axis)').attr('opacity', 0);
-    svg.append('rect').attr('x', m.l).attr('y', 0).attr('width', W - m.l - m.r).attr('height', H).attr('fill', 'transparent')
-      .on('mousemove', (ev) => {
-        const fy = Math.round(x.invert(d3.pointer(ev)[0])); hov.attr('x1', x(fy)).attr('x2', x(fy)).attr('opacity', 1);
-        t.replaceChildren(); const kk = document.createElement('div'); kk.className = 'k'; kk.textContent = 'FY' + fy; t.append(kk);
-        names.forEach((n) => { const r = rows.find((q) => q.scenario === n && q.fy === fy); if (r) { const d = document.createElement('div'); d.textContent = short(n) + ' ' + tw.f(u, r.p50); t.append(d); } });
-        const rect = box.getBoundingClientRect(); tw.place(box, t, ev.clientX - rect.left, ev.clientY - rect.top);
-      }).on('mouseleave', () => { t.hidden = true; hov.attr('opacity', 0); });
-    // table columns: years flagged `col` in the data, else up to six evenly spaced years
-    const fys = [...new Set(rows.map((r) => r.fy))].sort((a, b) => a - b);
-    const flagged = [...new Set(rows.filter((r) => r.col).map((r) => r.fy))].sort((a, b) => a - b);
-    const cols = flagged.length ? flagged : fys.filter((_, i) => fys.length <= 6 || i % Math.ceil(fys.length / 6) === 0);
-    const head = document.getElementById('sc-head');
-    head.replaceChildren(...['Scenario'].concat(cols.map((c) => 'FY' + String(c).slice(2))).map((h, i) => { const th = document.createElement('th'); th.textContent = h; if (i) th.className = 'num'; return th; }));
-    const tb = document.querySelector('#sc-table tbody'); tb.replaceChildren();
-    names.forEach((n) => { const tr = document.createElement('tr'); td(tr, n);
-      cols.forEach((fy) => { const r = rows.find((q) => q.scenario === n && q.fy === fy); td(tr, r ? tw.f(u, r.p50) + ' (' + tw.f(u, r.p10) + ' to ' + tw.f(u, r.p90) + ')' : '—', 'num'); });
-      tb.append(tr); });
-  }
-  dash.onData(draw); window.addEventListener('tw-show', draw);
-})();
-</script>
-<script>
-(() => {
-  const td = (tr, t, c) => { const x = document.createElement('td'); x.textContent = t; if (c) x.className = c; tr.append(x); return x; };
-  const pc = d3.format('+.1%');
-  const sel = ['sens-test', 'sens-metric', 'sens-fy'].map((i) => document.getElementById(i));
-  sel.forEach((e) => e.addEventListener('change', () => draw()));
-  const TEST = { pct10: 'Same size: +10%', sd: 'One plausible move' };
-  function draw() {
-    const sd = dash.data('sensitivity'); const box = document.getElementById('sens-chart');
-    if (sd.status === 'error') return tw.fail(box);
-    if (!tw.ready(sd) || window.twActive !== 'sens') return;
-    if (!sel[0].options.length) {
-      [...new Set(sd.data.map((r) => r.test))].forEach((v) => sel[0].add(new Option(TEST[v] || v, v)));
-      const ml = {}; sd.data.forEach((r) => { ml[r.metric] = r.metric_label || r.metric; });
-      Object.keys(ml).forEach((v) => sel[1].add(new Option(ml[v], v)));
-      [...new Set(sd.data.map((r) => r.fy))].sort((a, b) => b - a).forEach((v) => sel[2].add(new Option('FY' + String(v).slice(2), String(v))));
-    }
-    const [test, met, fy] = sel.map((e) => e.value);
-    const rows = sd.data.filter((r) => r.test === test && r.metric === met && String(r.fy) === fy);
-    const mlab = (rows[0] && rows[0].metric_label) || met;
-    const top = rows.filter((r) => Math.abs(r.effect) > 5e-5).sort((a, b) => Math.abs(b.effect) - Math.abs(a.effect)).slice(0, 14);
-    document.getElementById('sens-title').textContent = 'What moves FY' + fy.slice(2) + ' ' + mlab.toLowerCase();
-    document.getElementById('sens-zero').textContent = 'No effect on this output: ' + (rows.filter((r) => Math.abs(r.effect) <= 5e-5).map((r) => r.label).join(', ') || 'none') + '.';
-    box.replaceChildren();
-    const W = Math.max(320, box.clientWidth), rh = 26, H = top.length * rh + 30, m = {l: 190, r: 56, t: 6, b: 22};
-    const svg = d3.select(box).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`);
-    const ext = d3.max(top, (r) => Math.abs(r.effect)) || 0.01;
-    const x = d3.scaleLinear([-ext, ext], [m.l, W - m.r]).nice(); const y = d3.scaleBand(top.map((r) => r.node), [m.t, H - m.b]).padding(0.25);
-    svg.append('line').attr('x1', x(0)).attr('x2', x(0)).attr('y1', m.t).attr('y2', H - m.b).attr('stroke', 'var(--color-border-line)');
-    svg.append('g').selectAll('text').data(x.ticks(5)).join('text').attr('x', x).attr('y', H - 6).attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', 'var(--color-fg-muted)').text((v) => d3.format('+.0%')(v));
-    svg.append('g').selectAll('text').data(top).join('text').attr('x', m.l - 8).attr('y', (r) => y(r.node) + y.bandwidth() / 2).attr('dy', '0.32em').attr('text-anchor', 'end').attr('font-size', 11.5).attr('fill', 'var(--color-fg)').text((r) => r.label.length > 30 ? r.label.slice(0, 29) + '…' : r.label);
-    svg.append('g').selectAll('rect').data(top).join('rect').attr('x', (r) => Math.min(x(0), x(r.effect))).attr('width', (r) => Math.abs(x(r.effect) - x(0))).attr('y', (r) => y(r.node)).attr('height', y.bandwidth()).attr('rx', 3).attr('fill', (r) => r.effect >= 0 ? dash.colors[0] : dash.colors[1]);
-    svg.append('g').selectAll('text').data(top).join('text').attr('x', (r) => r.effect >= 0 ? x(r.effect) + 5 : x(r.effect) - 5).attr('y', (r) => y(r.node) + y.bandwidth() / 2).attr('dy', '0.32em').attr('text-anchor', (r) => r.effect >= 0 ? 'start' : 'end').attr('font-size', 11).attr('fill', 'var(--color-fg-muted)').text((r) => pc(r.effect));
-  }
-  dash.onData(draw); window.addEventListener('tw-show', draw);
-})();
-</script>
+<script src="tw09.js"></script>
+<script src="tw10.js"></script>
+<script src="tw11.js"></script>
+<!--TWG:script--><script src="tw12.js"></script>
+<script src="tw13.js"></script>
+<script src="tw14.js"></script><!--/TWG:script-->
+<!--TWH:script--><script src="tw15.js"></script><!--/TWH:script-->
+<!--TWX:script--><script src="tw16.js"></script><!--/TWX:script-->

@@ -1,0 +1,786 @@
+try {
+
+/* Shared axis fix (twx): time axes get one tick per fiscal year on long spans and one per quarter on short ones,
+   and a '%Y' label on a quarter boundary names the quarter, so no axis prints the same year twice.
+   TWX_FYE is the fiscal year-end month (12 = December; MSFT = 6). */
+window.TWX_FYE = 12;
+(() => {
+  if (!window.d3 || d3.__twx) return; d3.__twx = true;
+  const FYE = window.TWX_FYE || 12, S = FYE % 12;
+  const isQStart = (d) => d instanceof Date && d.getUTCDate() === 1 && d.getUTCHours() === 0 && d.getUTCMinutes() === 0 && (d.getUTCMonth() - S + 12) % 3 === 0;
+  const fyOf = (d) => (S > 0 && d.getUTCMonth() >= S ? d.getUTCFullYear() + 1 : d.getUTCFullYear());
+  const yy = (y) => String(y).slice(2);
+  const label = (d) => {
+    const q = Math.floor(((d.getUTCMonth() - S + 12) % 12) / 3) + 1, y = fyOf(d);
+    if (q === 1 && step !== 3) return FYE === 12 ? String(y) : 'FY' + yy(y);
+    return FYE === 12 ? 'Q' + q + ' ' + yy(y) : 'Q' + q + ' FY' + yy(y);
+  };
+  let step = 12;
+  const of = d3.utcFormat;
+  d3.utcFormat = function (spec) {
+    const f = of.apply(this, arguments);
+    if (spec !== '%Y') return f;
+    return (d) => { const x = d instanceof Date ? d : new Date(d); return isQStart(x) ? label(x) : f(x); };
+  };
+  const bounds = (a, b, stepM) => { const out = []; const s = new Date(a); let y = s.getUTCFullYear(), m = s.getUTCMonth();
+    m = S + Math.floor(((m - S + 12) % 12) / stepM) * stepM; if (m >= 12) { m -= 12; } if (Date.UTC(y, m, 1) > a + 864e5 * 40) y -= 1;
+    for (let i = 0; i < 400; i++) { const t = Date.UTC(y, m, 1); if (t > b) break; if (t >= a) out.push(new Date(t)); m += stepM; while (m >= 12) { m -= 12; y += 1; } }
+    return out; };
+  const patch = (sc) => {
+    const t0 = sc.ticks, c0 = sc.copy;
+    sc.ticks = function (arg) {
+      if (arg == null || typeof arg === 'number') {
+        const [a, b] = sc.domain().map(Number); const n = Math.max(1, arg == null ? 10 : arg); const span = (b - a) / (365.25 * 864e5);
+        let tk = null;
+        step = 12; if (span >= 2) tk = bounds(a, b, 12); else if (span >= 0.45) { tk = bounds(a, b, 3); step = 3; }
+        if (tk && tk.length) { const k = Math.ceil(tk.length / n); return tk.filter((d, i) => (tk.length - 1 - i) % k === 0); }
+      }
+      return t0.apply(sc, arguments);
+    };
+    sc.copy = function () { return patch(c0.apply(sc, arguments)); };
+    return sc;
+  };
+  const os = d3.scaleUtc;
+  d3.scaleUtc = function () { return patch(os.apply(this, arguments)); };
+  window.twxLabel = label;
+})();
+
+} catch (e) { console.error("page script", e); }
+try {
+
+(() => {
+  const fmt = {
+    usd: (v) => '$' + d3.format(',.2f')(v),
+    usd_mm: (v) => Math.abs(v) >= 1000 ? '$' + d3.format(',.1f')(v / 1000) + 'bn' : '$' + d3.format(',.0f')(v) + 'mm',
+    people_mm: (v) => d3.format(',.0f')(v) + 'mm',
+    count_mm: (v) => d3.format(',.1f')(v) + 'mm',
+    ratio: (v) => d3.format('.1%')(v),
+    pct: (v) => d3.format('.0%')(v),
+    usd_per_mille: (v) => '$' + d3.format('.2f')(v),
+    index: (v) => d3.format('.2f')(v),
+    usd_per_share: (v) => '$' + d3.format('.2f')(v),
+    shares_mm: (v) => d3.format(',.0f')(v) + 'mm',
+  };
+  const f = (unit, v) => {
+    if (v == null || !isFinite(v)) return '—';
+    if (fmt[unit]) return fmt[unit](v);
+    if (/^usd_mm/.test(unit)) return fmt.usd_mm(v);
+    return d3.format(',.2~f')(v);
+  };
+  const qlabel = (d) => { const x = new Date(d); return 'Q' + (Math.floor(x.getUTCMonth() / 3) + 1) + ' ' + String(x.getUTCFullYear()).slice(2); };
+  const pinColor = { reported: 'var(--cds-chart-status-critical)', anchored: dash.colors[0], partly: dash.colors[2], assumed: 'var(--cds-chart-muted)' };
+  const pinName = { reported: 'Reported directly', anchored: 'Pinned by data', partly: 'Partly informed', assumed: 'Mostly assumption' };
+  const fail = (el) => { el.replaceChildren(); const p = document.createElement('div'); p.className = 'tw-fail'; p.textContent = 'Failed to load'; el.append(p); };
+  const tip = (box) => { let t = box.querySelector(':scope > .tw-tip'); if (!t) { t = document.createElement('div'); t.className = 'tw-tip'; t.hidden = true; box.append(t); } return t; };
+  const place = (box, t, x, y) => { const w = box.clientWidth; t.hidden = false; const tw = t.offsetWidth; t.style.left = Math.max(0, Math.min(w - tw, x + 12)) + 'px'; t.style.top = Math.max(0, y - 10) + 'px'; };
+  const fan = (box, rows, unit, opts = {}) => {
+    box.replaceChildren();
+    if (!rows.length) { const p = document.createElement('p'); p.className = 'tw-empty'; p.textContent = 'No estimate for this driver.'; box.append(p); return; }
+    const W = Math.max(280, box.clientWidth), H = opts.height || 260;
+    const data = rows.map((r) => ({ ...r, d: new Date(r.quarter) }));
+    const ys = data.flatMap((r) => [r.p10, r.p90, r.reported].filter((v) => v != null));
+    const y = d3.scaleLinear([d3.min(ys), d3.max(ys)], [H - 24, 8]).nice(5);
+    const svg = d3.select(box).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`);
+    const probe = svg.append('text').attr('font-size', 11).text(f(unit, y.domain()[1]));
+    const mL = Math.ceil(probe.node().getComputedTextLength()) + 10; probe.remove();
+    const x = d3.scaleUtc(d3.extent(data, (r) => r.d), [mL, W - 12]);
+    const g = svg.append('g');
+    g.append('g').selectAll('line').data(y.ticks(5)).join('line').attr('x1', mL).attr('x2', W - 12).attr('y1', y).attr('y2', y).attr('stroke', 'var(--cds-chart-grid)');
+    g.append('g').selectAll('text').data(y.ticks(5)).join('text').attr('x', mL - 6).attr('y', y).attr('dy', '0.32em').attr('text-anchor', 'end').attr('font-size', 11).attr('fill', 'var(--color-fg-muted)').text((v) => f(unit, v));
+    const xt = x.ticks(Math.max(2, Math.floor((W - mL) / 90)));
+    g.append('g').selectAll('text').data(xt).join('text').attr('x', x).attr('y', H - 6).attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', 'var(--color-fg-muted)').text((d) => d3.utcFormat('%Y')(d));
+    const nowStart = data.find((r) => r.nowcast);
+    if (nowStart) g.append('rect').attr('x', x(nowStart.d) - 8).attr('y', 8).attr('width', W - 12 - x(nowStart.d) + 8).attr('height', H - 32).attr('fill', 'var(--cds-chart-grid)').attr('opacity', .6);
+    g.append('path').datum(data).attr('fill', dash.colors[0]).attr('fill-opacity', .18).attr('d', d3.area().x((r) => x(r.d)).y0((r) => y(r.p10)).y1((r) => y(r.p90)));
+    g.append('path').datum(data).attr('fill', 'none').attr('stroke', dash.colors[0]).attr('stroke-width', 2).attr('stroke-linecap', 'round').attr('stroke-linejoin', 'round').attr('d', d3.line().x((r) => x(r.d)).y((r) => y(r.p50)));
+    g.append('g').selectAll('circle').data(data.filter((r) => r.reported != null)).join('circle').attr('cx', (r) => x(r.d)).attr('cy', (r) => y(r.reported)).attr('r', 3).attr('fill', 'var(--color-fg)');
+    const last = data[data.length - 1];
+    g.append('circle').attr('cx', x(last.d)).attr('cy', y(last.p50)).attr('r', 4.5).attr('fill', dash.colors[0]).attr('stroke', 'var(--color-panel)').attr('stroke-width', 2);
+    const t = tip(box); const hov = g.append('line').attr('y1', 8).attr('y2', H - 24).attr('stroke', 'var(--cds-chart-axis)').attr('opacity', 0);
+    svg.append('rect').attr('x', mL).attr('y', 0).attr('width', W - mL).attr('height', H).attr('fill', 'transparent')
+      .on('mousemove', (ev) => {
+        const [mx] = d3.pointer(ev); const i = d3.bisectCenter(data.map((r) => +r.d), +x.invert(mx)); const r = data[i];
+        hov.attr('x1', x(r.d)).attr('x2', x(r.d)).attr('opacity', 1);
+        t.replaceChildren();
+        const k = document.createElement('div'); k.className = 'k'; k.textContent = qlabel(r.quarter) + (r.nowcast ? ' · nowcast' : ''); t.append(k);
+        const a = document.createElement('div'); a.textContent = 'Twin ' + f(unit, r.p50) + '  (' + f(unit, r.p10) + ' – ' + f(unit, r.p90) + ')'; t.append(a);
+        if (r.reported != null) { const b = document.createElement('div'); b.textContent = 'Reported ' + f(unit, r.reported); t.append(b); }
+        const rect = box.getBoundingClientRect(); place(box, t, ev.clientX - rect.left, ev.clientY - rect.top);
+      })
+      .on('mouseleave', () => { t.hidden = true; hov.attr('opacity', 0); });
+  };
+  const safeUrl = (u) => /^https:\/\//.test(u || '') ? u : null;
+  const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return 'source'; } };
+  window.tw = { f, fmt, qlabel, pinColor, pinName, fail, tip, place, fan, safeUrl, host, ready: (s) => s.status === 'ok' };
+})();
+
+} catch (e) { console.error("page script", e); }
+try {
+
+(() => {
+  const tabs = [...document.querySelectorAll('.tw-tab')];
+  const show = (id) => {
+    tabs.forEach((t) => t.setAttribute('aria-selected', String(t.dataset.page === id)));
+    document.querySelectorAll('.tw-page').forEach((p) => { p.hidden = p.id !== id; });
+    dash.setLink(id); window.twActive = id; window.dispatchEvent(new Event('tw-show'));
+  };
+  tabs.forEach((t) => t.addEventListener('click', () => show(t.dataset.page)));
+  const named = location.hash.slice(1);
+  window.twActive = 'debates';
+  if (tabs.some((t) => t.dataset.page === named)) show(named);
+})();
+
+} catch (e) { console.error("page script", e); }
+try {
+
+(() => {
+  // Narrative text lives in the `notes` dataset ({kind, title?, text, order?}); no figures are typed into the page.
+  const kinds = {
+    banner_main: 'banner-main', banner_sens: 'banner-sens', banner_market: 'banner-market', banner_scen: 'banner-scen',
+  };
+  const plain = { moved_note: 'moved-note', bt_intro: 'bt-intro', mk_grid_note: 'mk-grid-note', mk_rev_note: 'mk-rev-note' };
+  function draw() {
+    const n = dash.data('notes');
+    if (n.status !== 'ok') return;
+    const rows = n.data.slice().sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+    const one = (k) => rows.find((r) => r.kind === k);
+    Object.entries(kinds).forEach(([k, id]) => {
+      const el = document.getElementById(id); const r = one(k); if (!el) return;
+      el.replaceChildren(); el.hidden = !r; if (!r) return;
+      if (r.title) { const b = document.createElement('b'); b.textContent = r.title + ' '; el.append(b); }
+      el.append(r.text);
+    });
+    Object.entries(plain).forEach(([k, id]) => { const el = document.getElementById(id); const r = one(k); if (el && r) el.textContent = r.text; });
+    const mt = one('moved_title'); if (mt) document.getElementById('moved-title').textContent = mt.text;
+    const wk = document.getElementById('weak');
+    wk.replaceChildren(...rows.filter((r) => r.kind === 'weak').map((r) => { const li = document.createElement('li'); li.textContent = r.text; return li; }));
+  }
+  dash.onData(draw);
+})();
+
+} catch (e) { console.error("page script", e); }
+try {
+
+(() => {
+  const sel = document.getElementById('history-metric');
+  sel.addEventListener('change', () => draw());
+  function draw() {
+    const nc = dash.data('nowcast');
+    const take = document.getElementById('takeaway');
+    const cards = document.getElementById('kpis');
+    if (!tw.ready(nc)) { if (nc.status === 'error') { tw.fail(cards); take.classList.remove('dash-skeleton'); } return; }
+    take.classList.remove('dash-skeleton');
+    const by = Object.fromEntries(nc.data.map((r) => [r.metric, r]));
+    const rv = by['revenue.total'] || nc.data.slice().sort((a, b) => (a.order ?? 99) - (b.order ?? 99))[0];
+    const q = tw.qlabel(rv.quarter);
+    let s = `${q} nowcast: revenue ${tw.f(rv.unit, rv.p50)} (80% range ${tw.f(rv.unit, rv.p10)} to ${tw.f(rv.unit, rv.p90)}).`;
+    if (rv.guide_mid) s += ` Guidance is ${tw.f(rv.unit, rv.guide_low)} to ${tw.f(rv.unit, rv.guide_high)}; the twin sits ${d3.format('+.1%')(rv.p50 / rv.guide_mid - 1)} from the midpoint.`;
+    take.textContent = s;
+    document.getElementById('frozen-text').textContent = rv.frozen_at ? `Forecast frozen ${d3.utcFormat('%b %-d, %Y')(new Date(rv.frozen_at))} on graph ${rv.frozen_graph}` + (rv.next_print ? `; scored when ${q} is reported (${rv.next_print})` : '') : 'No forecast frozen yet';
+    cards.replaceChildren(...nc.data.slice().sort((a, b) => (a.order ?? 99) - (b.order ?? 99)).map((r) => {
+      const k = r.metric, u = r.unit;
+      const c = document.createElement('div'); c.className = 'tw-card'; c.id = 'kpi-' + k.replace(/\./g, '-');
+      const l = document.createElement('div'); l.className = 'tw-kpi-label'; l.textContent = r.label + ' · ' + q;
+      const v = document.createElement('div'); v.className = 'tw-kpi'; v.textContent = tw.f(u, r.p50);
+      v.dataset.source = 'nowcast'; v.dataset.field = 'p50'; v.dataset.where = 'metric=' + encodeURIComponent(k);
+      const rg = document.createElement('div'); rg.className = 'tw-range';
+      const lo = document.createElement('span'); lo.textContent = tw.f(u, r.p10); lo.dataset.source = 'nowcast'; lo.dataset.field = 'p10'; lo.dataset.where = 'metric=' + encodeURIComponent(k);
+      const hi = document.createElement('span'); hi.textContent = tw.f(u, r.p90); hi.dataset.source = 'nowcast'; hi.dataset.field = 'p90'; hi.dataset.where = 'metric=' + encodeURIComponent(k);
+      rg.append('80% range ', lo, ' – ', hi);
+      const dl = document.createElement('dl'); dl.className = 'tw-vs';
+      [['Frozen forecast', 'frozen_p50'], ['Last quarter', 'naive'], ['Last yoy carried', 'seasonal'], ['Guidance midpoint', 'guide_mid'], [rv.baseline_label || 'Earlier run', 'baseline_p50']].forEach(([lab, fld]) => {
+        if (r[fld] == null) return;
+        const dt = document.createElement('dt'); dt.textContent = lab;
+        const dd = document.createElement('dd'); dd.textContent = tw.f(u, r[fld]); dd.dataset.source = 'nowcast'; dd.dataset.field = fld; dd.dataset.where = 'metric=' + encodeURIComponent(k);
+        dl.append(dt, dd);
+      });
+      c.append(l, v, rg, dl);
+      if (r.caution) { const cp = document.createElement('p'); cp.className = 'tw-caution'; cp.textContent = r.caution; c.append(cp); }
+      return c;
+    }));
+    if (!sel.options.length) {
+      const tr = dash.data('tree');
+      if (tw.ready(tr)) tr.data.slice().sort((a, b) => a.rank - b.rank || a.label.localeCompare(b.label)).forEach((n) => sel.append(new Option(n.label, n.leaf)));
+      if (sel.options.length) sel.value = by['revenue.total'] ? 'revenue.total' : rv.metric;
+    }
+    const sr = dash.data('series'); const box = document.getElementById('history-chart');
+    if (sr.status === 'error') return tw.fail(box);
+    if (!tw.ready(sr) || window.twActive !== 'nowcast') return;
+    const k = sel.value || rv.metric;
+    const tr = dash.data('tree'); const node = tw.ready(tr) ? tr.data.find((n) => n.leaf === k) : null;
+    document.getElementById('history-title').textContent = (node ? node.label : k) + ': history and nowcast';
+    tw.fan(box, sr.data.filter((r) => r.leaf === k), node ? node.unit : (by[k] ? by[k].unit : ''), { height: 280 });
+  }
+  dash.onData(draw); window.addEventListener('tw-show', draw);
+})();
+
+} catch (e) { console.error("page script", e); }
+try {
+
+(() => {
+  let picked = 'revenue.total';
+  const legend = document.getElementById('tree-legend');
+  legend.replaceChildren(...Object.keys(tw.pinName).map((k) => { const s = document.createElement('span'); const w = document.createElement('i'); w.className = 'tw-sw'; w.style.background = tw.pinColor[k]; s.append(w, tw.pinName[k]); return s; }));
+  function detail() {
+    const tr = dash.data('tree'), sr = dash.data('series'), ev = dash.data('evidence');
+    if (!tw.ready(tr)) return;
+    const n = tr.data.find((r) => r.leaf === picked) || tr.data[0];
+    document.getElementById('detail-title').textContent = n.label;
+    document.getElementById('detail-desc').textContent = n.description || n.leaf;
+    const dl = document.getElementById('detail-stats'); dl.replaceChildren();
+    const add = (k, v, fld) => { const a = document.createElement('dt'); a.textContent = k; const b = document.createElement('dd'); b.textContent = v; if (fld) { b.dataset.source = 'tree'; b.dataset.field = fld; b.dataset.where = 'leaf=' + encodeURIComponent(n.leaf); } dl.append(a, b); };
+    add('Last reported quarter', tw.f(n.unit, n.p50_last), 'p50_last');
+    add('80% range', tw.f(n.unit, n.p10_last) + ' – ' + tw.f(n.unit, n.p90_last));
+    add('Source of the estimate', tw.pinName[n.pin]);
+    if (n.post_prior_sd != null) add('Uncertainty left vs prior', d3.format('.0%')(n.post_prior_sd), 'post_prior_sd');
+    const box = document.getElementById('detail-chart');
+    if (tw.ready(sr)) tw.fan(box, sr.data.filter((r) => r.leaf === n.leaf), n.unit, { height: 180 });
+    const ul = document.getElementById('detail-ev'); ul.replaceChildren();
+    if (tw.ready(ev)) {
+      const mine = ev.data.filter((r) => r.leaf === n.leaf).sort((a, b) => b.quarter.localeCompare(a.quarter));
+      if (!mine.length) { const li = document.createElement('li'); li.className = 'tw-empty'; li.textContent = 'No outside readings for this driver; it is set by reported figures and the structure.'; ul.append(li); }
+      mine.forEach((r) => {
+        const li = document.createElement('li');
+        const h = document.createElement('div'); h.textContent = r.period + ' · reading ' + tw.f(r.unit, r.evidence) + ' · model ' + tw.f(r.unit, r.model_p50);
+        h.className = Math.abs(r.z) > 1 ? 'warn' : ''; h.dataset.source = 'evidence'; h.dataset.field = 'model_p50'; h.dataset.where = 'id=' + encodeURIComponent(r.id);
+        const p = document.createElement('div'); p.className = 'tw-note'; p.textContent = r.notes;
+        li.append(h, p); ul.append(li);
+      });
+    }
+  }
+  function draw() {
+    const tr = dash.data('tree'), ed = dash.data('edges'); const box = document.getElementById('tree-chart');
+    if (tr.status === 'error' || ed.status === 'error') return tw.fail(box);
+    if (!tw.ready(tr) || !tw.ready(ed) || window.twActive !== 'tree') return;
+    box.replaceChildren();
+    const nodes = tr.data.map((d) => ({ ...d })); const byId = Object.fromEntries(nodes.map((d) => [d.leaf, d]));
+    const links = ed.data.filter((e) => byId[e.parent] && byId[e.child]);
+    const cols = d3.group(nodes, (d) => d.rank); const maxR = d3.max(nodes, (d) => d.rank);
+    const NW = 170, NH = 40, CG = 48, RG = 8;
+    const tallest = d3.max([...cols.values()], (c) => c.length);
+    const W = (maxR + 1) * NW + maxR * CG + 16, H = tallest * (NH + RG) + 16;
+    for (let r = 0; r <= maxR; r++) {
+      const col = cols.get(r) || [];
+      col.forEach((d) => { const ps = links.filter((e) => e.child === d.leaf && byId[e.parent].y != null).map((e) => byId[e.parent].y); d._k = ps.length ? d3.mean(ps) : 0; });
+      col.sort((a, b) => a._k - b._k || a.label.localeCompare(b.label));
+      const off = (tallest - col.length) * (NH + RG) / 2;
+      col.forEach((d, i) => { d.x = 8 + r * (NW + CG); d.y = 8 + off + i * (NH + RG); });
+    }
+    box.style.width = W + 'px'; box.style.minHeight = H + 'px';
+    const svg = d3.select(box).append('svg').attr('width', W).attr('height', H).attr('viewBox', `0 0 ${W} ${H}`);
+    const link = svg.append('g').attr('fill', 'none').selectAll('path').data(links).join('path')
+      .attr('d', (e) => { const a = byId[e.parent], b = byId[e.child]; const x1 = a.x + NW, y1 = a.y + NH / 2, x2 = b.x, y2 = b.y + NH / 2; return `M${x1},${y1}C${(x1 + x2) / 2},${y1} ${(x1 + x2) / 2},${y2} ${x2},${y2}`; })
+      .attr('stroke', 'var(--cds-chart-axis)').attr('stroke-opacity', .35).attr('stroke-dasharray', (e) => e.kind === 'estimated' ? '4 3' : null);
+    const g = svg.append('g').selectAll('g').data(nodes).join('g').attr('class', (d) => 'tw-node' + (d.leaf === picked ? ' is-sel' : ''))
+      .attr('transform', (d) => `translate(${d.x},${d.y})`).attr('tabindex', 0).attr('role', 'button').attr('aria-label', (d) => d.label);
+    g.append('rect').attr('width', NW).attr('height', NH).attr('rx', 6).attr('fill', 'var(--color-bg)').attr('stroke', (d) => tw.pinColor[d.pin]);
+    g.append('rect').attr('width', 5).attr('height', NH).attr('rx', 2).attr('fill', (d) => tw.pinColor[d.pin]);
+    g.append('text').attr('x', 12).attr('y', 16).attr('font-size', 11.5).attr('fill', 'var(--color-fg)').text((d) => d.label.length > 26 ? d.label.slice(0, 25) + '…' : d.label);
+    g.append('text').attr('x', 12).attr('y', 31).attr('font-size', 11).attr('fill', 'var(--color-fg-muted)').attr('font-variant-numeric', 'tabular-nums').text((d) => tw.f(d.unit, d.p50_last) + (d.evidence ? '  ·  ' + d.evidence + ' reading' + (d.evidence > 1 ? 's' : '') : ''));
+    const hi = (leaf) => link.attr('stroke-opacity', (e) => e.parent === leaf || e.child === leaf ? .9 : .2).attr('stroke', (e) => e.parent === leaf || e.child === leaf ? 'var(--color-fg)' : 'var(--cds-chart-axis)');
+    const pick = (d) => { picked = d.leaf; g.attr('class', (x) => 'tw-node' + (x.leaf === picked ? ' is-sel' : '')); hi(picked); detail(); };
+    g.on('click', (ev, d) => pick(d)).on('keydown', (ev, d) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); pick(d); } })
+      .on('mouseenter', (ev, d) => hi(d.leaf)).on('mouseleave', () => hi(picked));
+    hi(picked); detail();
+  }
+  dash.onData(draw); window.addEventListener('tw-show', draw);
+})();
+
+} catch (e) { console.error("page script", e); }
+try {
+
+(() => {
+  function draw() {
+    const mv = dash.data('moved'); const box = document.getElementById('moved-chart');
+    if (mv.status === 'error') return tw.fail(box);
+    if (!tw.ready(mv) || window.twActive !== 'moved') return;
+    box.replaceChildren();
+    const rows = mv.data.filter((r) => r.shift_sd != null && isFinite(r.shift_sd)).sort((a, b) => Math.abs(b.shift_sd) - Math.abs(a.shift_sd)).slice(0, 16);
+    /*twx-moved*/if (!rows.length) { const p = document.createElement('p'); p.className = 'tw-empty'; p.textContent = 'Nothing to compare yet: no earlier run covers the same quarters.'; box.append(p); return; }
+    const W = Math.max(320, box.clientWidth), RH = 26, H = rows.length * RH + 30;
+    const svg = d3.select(box).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`);
+    const probe = svg.append('text').attr('font-size', 12);
+    const lw = d3.max(rows, (r) => { probe.text(r.label); return probe.node().getComputedTextLength(); }) + 12;
+    const vw = d3.max(rows, (r) => { probe.text(tw.f(r.unit, r.before) + ' → ' + tw.f(r.unit, r.after)); return probe.node().getComputedTextLength(); }) + 12; probe.remove();
+    const m = d3.max(rows, (r) => Math.abs(r.shift_sd)) || 1;
+    const x = d3.scaleLinear([-m, m], [lw, Math.max(lw + 120, W - vw)]).nice();
+    const y = (i) => 20 + i * RH;
+    svg.append('line').attr('x1', x(0)).attr('x2', x(0)).attr('y1', 10).attr('y2', H - 4).attr('stroke', 'var(--cds-chart-reference)');
+    svg.append('g').selectAll('text').data(x.ticks(4)).join('text').attr('x', x).attr('y', 10).attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', 'var(--color-fg-muted)').text((v) => d3.format('+.1~f')(v) + ' sd');
+    const row = svg.append('g').selectAll('g').data(rows).join('g').attr('transform', (r, i) => `translate(0,${y(i)})`);
+    row.append('text').attr('x', lw - 8).attr('y', RH / 2).attr('dy', '0.32em').attr('text-anchor', 'end').attr('font-size', 12).attr('fill', 'var(--color-fg)').text((r) => r.label);
+    row.append('rect').attr('x', (r) => Math.min(x(0), x(r.shift_sd))).attr('y', 6).attr('height', Math.max(6, (RH - 12))).attr('rx', 4)
+      .attr('width', (r) => Math.abs(x(r.shift_sd) - x(0))).attr('fill', (r) => r.shift_sd >= 0 ? dash.colors[0] : dash.colors[1]).attr('fill-opacity', (r) => r.sd_ratio < 0.9 ? 1 : .55);
+    row.append('text').attr('x', W - 4).attr('y', RH / 2).attr('dy', '0.32em').attr('text-anchor', 'end').attr('font-size', 11).attr('fill', 'var(--color-fg-muted)').attr('font-variant-numeric', 'tabular-nums').text((r) => tw.f(r.unit, r.before) + ' → ' + tw.f(r.unit, r.after));
+  }
+  dash.onData(draw); window.addEventListener('tw-show', draw);
+})();
+
+} catch (e) { console.error("page script", e); }
+try {
+
+(() => {
+  let sortKey = 'quarter', asc = false;
+  document.querySelectorAll('#ev-table .tw-th').forEach((b) => b.addEventListener('click', () => { const k = b.dataset.sort; asc = sortKey === k ? !asc : k !== 'quarter'; sortKey = k; draw(); }));
+  document.getElementById('ev-search').addEventListener('input', () => draw());
+  function draw() {
+    if (window.twActive !== 'evidence') return;
+    const ev = dash.data('evidence'); const dis = document.getElementById('disagree'); const tb = document.querySelector('#ev-table tbody');
+    if (ev.status === 'error') { tw.fail(dis); return; }
+    if (!tw.ready(ev)) return;
+    const off = ev.data.filter((r) => Math.abs(r.z) > 1).sort((a, b) => Math.abs(b.z) - Math.abs(a.z));
+    dis.replaceChildren(...(off.length ? off : [null]).map((r) => {
+      const li = document.createElement('li');
+      if (!r) { li.className = 'tw-empty'; li.textContent = 'Every reading sits within one standard error of the model.'; return li; }
+      const h = document.createElement('div'); const b = document.createElement('b'); b.textContent = r.label; h.append(b, ' · ' + r.period + ' · reading ' + tw.f(r.unit, r.evidence) + ', model ');
+      const p = document.createElement('span'); p.className = 'warn'; p.textContent = tw.f(r.unit, r.model_p50); p.dataset.source = 'evidence'; p.dataset.field = 'model_p50'; p.dataset.where = 'id=' + encodeURIComponent(r.id); h.append(p, ' (' + d3.format('+.1f')(r.z) + ' standard errors)');
+      li.append(h); return li;
+    }));
+    const qy = document.getElementById('ev-search').value.trim().toLowerCase();
+    const rows = ev.data.filter((r) => !qy || (r.label + ' ' + r.period + ' ' + r.notes + ' ' + tw.host(r.source)).toLowerCase().includes(qy))
+      .sort((a, b) => { const x = a[sortKey], y = b[sortKey]; const c = typeof x === 'number' ? x - y : String(x).localeCompare(String(y)); return asc ? c : -c; });
+    document.querySelectorAll('#ev-table th').forEach((th) => { const b = th.querySelector('.tw-th'); th.setAttribute('aria-sort', b && b.dataset.sort === sortKey ? (asc ? 'ascending' : 'descending') : 'none'); });
+    tb.replaceChildren(...rows.map((r) => {
+      const tr = document.createElement('tr'); tr.dataset.key = r.id;
+      const td = (txt, cls) => { const c = document.createElement('td'); if (cls) c.className = cls; c.textContent = txt; tr.append(c); return c; };
+      td(r.period); td(r.label);
+      td(tw.f(r.unit, r.evidence) + (r.evidence_sd ? ' ± ' + tw.f(r.unit, r.evidence_sd) : ''), 'num');
+      td(tw.f(r.unit, r.model_p50) + ' (' + tw.f(r.unit, r.model_p10) + ' – ' + tw.f(r.unit, r.model_p90) + ')', 'num');
+      const c = document.createElement('td'); const bar = document.createElement('div'); bar.className = 'tw-zbar';
+      const mid = document.createElement('u'); const mk = document.createElement('i'); const zc = Math.max(-3, Math.min(3, r.z || 0));
+      mk.style.left = 'calc(' + ((zc + 3) / 6 * 100) + '% - 1.5px)'; if (Math.abs(r.z) > 1) mk.style.background = 'var(--color-warn)'; bar.append(mid, mk);
+      const lab = document.createElement('div'); lab.textContent = d3.format('+.1f')(r.z); c.append(lab, bar); tr.append(c);
+      const sc = document.createElement('td'); const u = tw.safeUrl(r.source);
+      if (u) { const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.className = 'tw-link'; a.textContent = tw.host(u); sc.append(a, ' · ' + d3.utcFormat('%b %-d, %Y')(new Date(r.known_at))); } else sc.textContent = 'n/a';
+      tr.append(sc); td(r.notes);
+      return tr;
+    }));
+  }
+  dash.onData(draw); window.addEventListener('tw-show', draw);
+})();
+
+} catch (e) { console.error("page script", e); }
+try {
+
+(() => {
+  const M = { twin: 'Twin', naive: 'Last quarter', seasonal: 'Last yoy carried', guide_mid: 'Guide midpoint', guide_cal: 'Guide x recent beat' };
+  const sel = document.getElementById('bt-metric'); sel.addEventListener('change', () => draw());
+  const tdn = (tr, t, c) => { const td = document.createElement('td'); td.textContent = t; if (c) td.className = c; tr.append(td); };
+  const pct = (v, d = 1) => (v == null ? '—' : (v >= 0 ? '+' : '') + v.toFixed(d) + '%');
+  function draw() {
+    const bt = dash.data('backtest'), sc = dash.data('score'), nt = dash.data('notes'); const box = document.getElementById('bt-chart');
+    if (bt.status === 'error' || sc.status === 'error') return tw.fail(box);
+    if (!tw.ready(bt) || !tw.ready(sc) || window.twActive !== 'backtest') return;
+    const lab = {}, uni = {};
+    bt.data.forEach((r) => { lab[r.leaf] = r.label || r.leaf; uni[r.leaf] = r.unit || 'usd_mm'; });
+    if (!sel.options.length) {
+      const leaves = [...new Set(bt.data.map((r) => r.leaf))];
+      const first = leaves.includes('revenue.total') ? ['revenue.total'] : [];
+      first.concat(leaves.filter((l) => !first.includes(l))).forEach((k) => sel.add(new Option(lab[k], k)));
+    }
+    const k = sel.value, u = uni[k];
+    const rows = bt.data.filter((r) => r.leaf === k && r.actual != null).sort((a, b) => a.quarter < b.quarter ? -1 : 1);
+    box.replaceChildren();
+    if (!rows.length) { const p = document.createElement('p'); p.className = 'tw-empty'; p.textContent = 'No scored releases for this driver.'; box.append(p); return; }
+    const W = Math.max(320, box.clientWidth), H = 280, m = {l: 52, r: 12, t: 12, b: 26};
+    const svg = d3.select(box).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`);
+    const xs = d3.scalePoint(rows.map((r) => r.quarter), [m.l, W - m.r]).padding(0.4);
+    const lo = d3.min(rows, (r) => Math.min(r.p10, r.actual)), hi = d3.max(rows, (r) => Math.max(r.p90, r.actual));
+    const y = d3.scaleLinear([lo - (hi - lo) * 0.05, hi + (hi - lo) * 0.05], [H - m.b, m.t]).nice();
+    svg.append('g').selectAll('text').data(y.ticks(5)).join('text').attr('x', m.l - 6).attr('y', y).attr('dy', '0.32em').attr('text-anchor', 'end').attr('font-size', 11).attr('fill', 'var(--color-fg-muted)').text((v) => tw.f(u, v));
+    svg.append('g').selectAll('line').data(y.ticks(5)).join('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y).attr('y2', y).attr('stroke', 'var(--color-border-line)');
+    svg.append('g').selectAll('text').data(rows).join('text').attr('x', (r) => xs(r.quarter)).attr('y', H - 8).attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', 'var(--color-fg-muted)').text((r) => tw.qlabel(r.quarter));
+    svg.append('path').datum(rows).attr('fill', dash.colors[0]).attr('fill-opacity', .18).attr('d', d3.area().x((r) => xs(r.quarter)).y0((r) => y(r.p10)).y1((r) => y(r.p90)));
+    svg.append('path').datum(rows).attr('fill', 'none').attr('stroke', dash.colors[0]).attr('stroke-width', 2).attr('d', d3.line().x((r) => xs(r.quarter)).y((r) => y(r.p50)));
+    const gc = rows.filter((r) => r.guide_cal != null);
+    if (gc.length) svg.append('g').selectAll('path').data(gc).join('path').attr('transform', (r) => `translate(${xs(r.quarter)},${y(r.guide_cal)})`).attr('d', d3.symbol(d3.symbolDiamond, 50)()).attr('fill', 'none').attr('stroke', 'var(--color-fg-muted)').attr('stroke-width', 1.5);
+    svg.append('g').selectAll('circle').data(rows).join('circle').attr('cx', (r) => xs(r.quarter)).attr('cy', (r) => y(r.actual)).attr('r', 4).attr('fill', 'var(--color-fg)');
+    const tb = document.querySelector('#bt-rows tbody'); tb.replaceChildren();
+    rows.slice().reverse().forEach((r) => { const tr = document.createElement('tr'); const e = (r.p50 / r.actual - 1) * 100;
+      tdn(tr, tw.qlabel(r.quarter)); tdn(tr, tw.f(u, r.actual), 'num'); tdn(tr, tw.f(u, r.p50), 'num'); tdn(tr, pct(e), 'num'); tdn(tr, r.actual >= r.p10 && r.actual <= r.p90 ? 'yes' : 'no'); tb.append(tr); });
+    const sb = document.querySelector('#bt-score tbody'); sb.replaceChildren();
+    const order = Object.keys(M);
+    sc.data.filter((r) => r.leaf === k).sort((a, b) => order.indexOf(a.model) - order.indexOf(b.model)).forEach((r) => { const tr = document.createElement('tr');
+      tdn(tr, lab[r.leaf] || r.leaf); tdn(tr, M[r.model] || r.model); tdn(tr, String(r.n), 'num'); tdn(tr, r.mape == null ? '—' : r.mape.toFixed(1) + '%', 'num'); tdn(tr, pct(r.bias), 'num'); tdn(tr, r.coverage80 == null ? '—' : Math.round(r.coverage80 * 100) + '%', 'num'); sb.append(tr); });
+    // The summary sentence is computed from the score rows shown, so it cannot drift from the table.
+    const tw1 = sc.data.find((r) => r.leaf === k && r.model === 'twin');
+    const bench = sc.data.filter((r) => r.leaf === k && r.model !== 'twin' && r.mape != null).sort((a, b) => a.mape - b.mape)[0];
+    let s = tw1 ? `${lab[k]}: the twin is off by ${tw1.mape.toFixed(1)}% on average one quarter ahead over ${tw1.n} releases` + (tw1.coverage80 != null ? `, with ${Math.round(tw1.coverage80 * 100)}% of actuals inside its 80% range` : '') + '.' : '';
+    if (tw1 && bench) s += ` The best simple benchmark (${M[bench.model] || bench.model}) is off by ${bench.mape.toFixed(1)}%.`;
+    const cav = nt.status === 'ok' ? nt.data.find((r) => r.kind === 'bt_caveat') : null;
+    document.getElementById('bt-note').textContent = s + (cav ? ' ' + cav.text : '');
+  }
+  dash.onData(draw); window.addEventListener('tw-show', draw);
+})();
+
+} catch (e) { console.error("page script", e); }
+try {
+
+(() => {
+  const pc = (v) => (v == null || !isFinite(v) ? 'n/m' : d3.format('+.1%')(v));
+  const ym = (d) => String(d).slice(0, 7);
+  const LABEL = { yoy: 'YoY', qoq: 'QoQ', stack2: '2-yr stack', stack3: '3-yr stack', value: 'Level' };
+  const els = { m: document.getElementById('gr-measure'), g: document.getElementById('gr-group'), s: document.getElementById('gr-span'), q: document.getElementById('gr-q') };
+  let picked = null;
+  const td = (txt, cls) => { const c = document.createElement('td'); c.textContent = txt; if (cls) c.className = cls; return c; };
+  const sign = (v) => (v == null || !isFinite(v) ? 'num twg-nm' : v < 0 ? 'num twg-neg' : 'num');
+
+  function drawNow() {
+    const gn = dash.data('growth_now'); const tb = document.querySelector('#gr-now-table tbody');
+    if (gn.status === 'error') { tw.fail(tb); return; }
+    if (!tw.ready(gn)) return;
+    const rows = gn.data;
+    document.getElementById('gr-now').hidden = !rows.length;
+    if (!rows.length) return;
+    const qs = [...new Set(rows.map((r) => r.quarter))];
+    document.getElementById('gr-now-qh').textContent = 'Nowcast' + (qs.length === 1 ? ' ' + tw.qlabel(qs[0]) : '');
+    tb.replaceChildren(...rows.map((r) => {
+      const tr = document.createElement('tr'); tr.dataset.key = r.metric;
+      tr.append(td(r.label + (qs.length > 1 ? ' · ' + tw.qlabel(r.quarter) : '')), td(tw.f(r.unit, r.value), 'num'), td(pc(r.qoq), sign(r.qoq)), td(pc(r.yoy), sign(r.yoy)), td(r.yoy_range, 'num twg-nm'), td(pc(r.stack2), sign(r.stack2)), td(pc(r.stack3), sign(r.stack3)), td(pc(r.last_yoy) + (r.last_quarter ? ' (' + tw.qlabel(r.last_quarter) + ')' : ''), sign(r.last_yoy)));
+      tr.addEventListener('click', () => { picked = 'Driver tree|' + String(r.metric).split('@')[0]; els.g.value = 'Driver tree'; document.getElementById('tab-growthrates').click(); });
+      return tr;
+    }));
+  }
+  document.getElementById('gr-now-more').addEventListener('click', () => document.getElementById('tab-growthrates').click());
+
+  function items(gl) {
+    const m = new Map();
+    gl.forEach((r) => { const k = r.group + '|' + r.key; if (!m.has(k)) m.set(k, { id: k, key: r.key, group: r.group, label: r.label, unit: r.unit, order: r.order, rows: [] }); m.get(k).rows.push(r); });
+    return [...m.values()].sort((a, b) => a.order - b.order || a.label.localeCompare(b.label));
+  }
+  function drawGrid() {
+    const gl = dash.data('growth_lines'); const box = document.getElementById('gr-grid');
+    if (gl.status === 'error') return tw.fail(box);
+    if (!tw.ready(gl) || window.twActive !== 'growthrates') return;
+    const all = items(gl.data);
+    const RANK = ['Reported history', 'Driver tree', 'Reported financials', 'Unit economics', 'Datapoints'];
+    const groups = [...new Set(all.map((i) => i.group))].sort((a, b) => RANK.indexOf(a) - RANK.indexOf(b));
+    if (els.g.options.length !== groups.length) {
+      const cur = els.g.value;
+      els.g.replaceChildren(...groups.map((g) => new Option(g + ' (' + all.filter((i) => i.group === g).length + ')', g)));
+      els.g.value = groups.includes(cur) ? cur : groups[0];
+    }
+    const meas = els.m.value, q = els.q.value.trim().toLowerCase();
+    const list = all.filter((i) => i.group === els.g.value && (!q || i.label.toLowerCase().includes(q) || i.key.toLowerCase().includes(q)));
+    const rows = list.flatMap((i) => i.rows);
+    const nc = dash.data('nowcast');
+    const anchor = tw.ready(nc) && nc.data.length ? nc.data.map((r) => ym(r.quarter)).sort().pop() : null;
+    let cols = [...new Set(rows.map((r) => ym(r.quarter)))].sort();
+    if (els.s.value !== 'all') { const upto = anchor && cols.includes(anchor) ? cols.indexOf(anchor) + 1 : cols.length; cols = cols.slice(Math.max(0, upto - +els.s.value), upto); }
+    const fut = new Set(rows.filter((r) => r.basis === 'nowcast' || r.basis === 'forecast').map((r) => ym(r.quarter)));
+    const tbl = document.createElement('table'); tbl.className = 'tw-table twg-tbl';
+    const hr = document.createElement('tr'); const h0 = document.createElement('th'); h0.textContent = 'Line item · ' + LABEL[meas]; hr.append(h0);
+    cols.forEach((c) => { const th = document.createElement('th'); th.className = 'num' + (fut.has(c) ? ' twg-f' : ''); th.textContent = tw.qlabel(c + '-28') + (fut.has(c) ? ' e' : ''); hr.append(th); });
+    const th = document.createElement('thead'); th.append(hr); tbl.append(th);
+    const tb = document.createElement('tbody');
+    if (!list.length) { const tr = document.createElement('tr'); tr.append(td('No line items match.')); tb.append(tr); }
+    list.forEach((i) => {
+      const by = new Map(i.rows.map((r) => [ym(r.quarter), r]));
+      const tr = document.createElement('tr'); if (i.id === picked) tr.className = 'is-sel';
+      const c0 = td(i.label); c0.title = i.key; tr.append(c0);
+      cols.forEach((c) => {
+        const r = by.get(c); const v = r ? r[meas] : null;
+        let cls = meas === 'value' ? 'num' : sign(v);
+        if (r && r.basis !== 'reported') cls += r.basis === 'twin' || r.basis === 'third-party' || r.basis === 'derived' ? ' twg-est' : '';
+        if (fut.has(c)) cls += ' twg-f';
+        tr.append(td(r == null ? '' : meas === 'value' ? tw.f(i.unit, v) : pc(v), cls));
+      });
+      tr.addEventListener('click', () => { picked = i.id; tb.querySelectorAll('tr.is-sel').forEach((x) => x.classList.remove('is-sel')); tr.classList.add('is-sel'); drawChart(); });
+      tb.append(tr);
+    });
+    tbl.append(tb); box.replaceChildren(tbl);
+    if (!picked || !all.some((i) => i.id === picked && i.group === els.g.value)) {
+      const hm = dash.data('history_items'); const revItem = tw.ready(hm) ? (hm.data.find((m) => (m.leaf || []).includes('revenue.total')) || {}).item : null;
+      const pick = list.find((i) => i.key === 'revenue.total') || (revItem && list.find((i) => i.key === 'h:' + revItem)) || list.find((i) => /^(total )?(net )?(revenues?|net sales)$/i.test(i.label)) || list[0];
+      picked = pick ? pick.id : null;
+    }
+    drawChart();
+  }
+  function drawChart() {
+    const gl = dash.data('growth_lines'); const box = document.getElementById('gr-chart');
+    if (gl.status === 'error') return tw.fail(box);
+    if (!tw.ready(gl) || window.twActive !== 'growthrates') return;
+    const it = items(gl.data).find((i) => i.id === picked);
+    const title = document.getElementById('gr-detail-title'); const lg = document.getElementById('gr-legend');
+    box.replaceChildren();
+    if (!it) { title.textContent = '—'; lg.replaceChildren(); return; }
+    title.textContent = it.label + ': growth over time';
+    const span = els.s.value === 'all' ? Infinity : +els.s.value + 4;
+    const data = it.rows.slice(-span).map((r) => ({ ...r, d: new Date(r.quarter) }));
+    const ser = [['yoy', 'YoY', dash.colors[0], null], ['stack2', '2-yr stack', dash.colors[1], null], ['stack3', '3-yr stack', dash.colors[2], null], ['qoq', 'QoQ', dash.colors[3], '4 3']];
+    lg.replaceChildren(...ser.map(([, n, c, dsh]) => { const s = document.createElement('span'); const w = document.createElement('i'); w.className = 'twg-sw'; w.style.background = c; if (dsh) w.style.opacity = '.7'; s.append(w, n); return s; }));
+    const vals = data.flatMap((r) => [r.yoy, r.stack2, r.stack3, r.qoq, r.yoy_lo, r.yoy_hi]).filter((v) => v != null && isFinite(v));
+    if (!vals.length) { const p = document.createElement('p'); p.className = 'tw-empty'; p.textContent = 'Not enough history for growth rates.'; box.append(p); return; }
+    const W = Math.max(280, box.clientWidth), H = 280;
+    const y = d3.scaleLinear([Math.min(0, d3.min(vals)), Math.max(0, d3.max(vals))], [H - 24, 10]).nice(5);
+    const svg = d3.select(box).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`);
+    const mL = 52, x = d3.scaleUtc(d3.extent(data, (r) => r.d), [mL, W - 14]);
+    const g = svg.append('g');
+    g.append('g').selectAll('line').data(y.ticks(5)).join('line').attr('x1', mL).attr('x2', W - 14).attr('y1', y).attr('y2', y).attr('stroke', (v) => (v === 0 ? 'var(--cds-chart-axis)' : 'var(--cds-chart-grid)'));
+    g.append('g').selectAll('text').data(y.ticks(5)).join('text').attr('x', mL - 6).attr('y', y).attr('dy', '0.32em').attr('text-anchor', 'end').attr('font-size', 11).attr('fill', 'var(--color-fg-muted)').text((v) => d3.format('.0%')(v));
+    const every = Math.max(1, Math.ceil(data.length / Math.max(2, Math.floor((W - mL) / 64))));
+    const xt = data.filter((r, i) => (data.length - 1 - i) % every === 0);
+    g.append('g').selectAll('text').data(xt).join('text').attr('x', (r) => x(r.d)).attr('y', H - 6).attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', 'var(--color-fg-muted)').text((r) => tw.qlabel(r.quarter));
+    const f0 = data.find((r) => r.basis === 'nowcast' || r.basis === 'forecast');
+    if (f0) g.append('rect').attr('x', x(f0.d) - 8).attr('y', 10).attr('width', W - 14 - x(f0.d) + 8).attr('height', H - 34).attr('fill', 'var(--cds-chart-grid)').attr('opacity', .6);
+    g.append('g').selectAll('line').data(data.filter((r) => r.yoy_lo != null && r.yoy_hi != null)).join('line').attr('x1', (r) => x(r.d)).attr('x2', (r) => x(r.d)).attr('y1', (r) => y(r.yoy_lo)).attr('y2', (r) => y(r.yoy_hi)).attr('stroke', dash.colors[0]).attr('stroke-width', 3).attr('stroke-linecap', 'round').attr('opacity', .45);
+    ser.forEach(([k, , c, dsh]) => {
+      const line = d3.line().defined((r) => r[k] != null && isFinite(r[k])).x((r) => x(r.d)).y((r) => y(r[k]));
+      g.append('path').datum(data).attr('fill', 'none').attr('stroke', c).attr('stroke-width', k === 'yoy' ? 2.4 : 1.6).attr('stroke-dasharray', dsh).attr('d', line);
+      g.append('g').selectAll('circle').data(data.filter((r) => r[k] != null && isFinite(r[k]))).join('circle').attr('cx', (r) => x(r.d)).attr('cy', (r) => y(r[k])).attr('r', k === 'yoy' ? 2.6 : 1.8).attr('fill', c);
+    });
+    const t = tw.tip(box); const hov = g.append('line').attr('y1', 10).attr('y2', H - 24).attr('stroke', 'var(--cds-chart-axis)').attr('opacity', 0);
+    svg.append('rect').attr('x', mL).attr('y', 0).attr('width', W - mL).attr('height', H).attr('fill', 'transparent')
+      .on('mousemove', (ev) => {
+        const [mx] = d3.pointer(ev); const r = data[d3.bisectCenter(data.map((z) => +z.d), +x.invert(mx))];
+        hov.attr('x1', x(r.d)).attr('x2', x(r.d)).attr('opacity', 1);
+        t.replaceChildren();
+        const k = document.createElement('div'); k.className = 'k'; k.textContent = tw.qlabel(r.quarter) + ' · ' + (r.basis === 'reported' ? 'reported' : r.basis === 'twin' ? 'twin estimate' : r.basis) + ' ' + tw.f(it.unit, r.value); t.append(k);
+        [['YoY', r.yoy], ['QoQ', r.qoq], ['2-yr stack', r.stack2], ['3-yr stack', r.stack3]].forEach(([n, v]) => { const a = document.createElement('div'); a.textContent = n + ' ' + pc(v); t.append(a); });
+        if (r.yoy_lo != null && r.yoy_hi != null) { const a = document.createElement('div'); a.textContent = 'YoY 80% range ' + pc(r.yoy_lo) + ' to ' + pc(r.yoy_hi); t.append(a); }
+        const rect = box.getBoundingClientRect(); tw.place(box, t, ev.clientX - rect.left, ev.clientY - rect.top);
+      })
+      .on('mouseleave', () => { t.hidden = true; hov.attr('opacity', 0); });
+  }
+  [els.m, els.g, els.s].forEach((e) => e.addEventListener('change', drawGrid));
+  els.q.addEventListener('input', drawGrid);
+  dash.onData(() => { drawNow(); drawGrid(); });
+  window.addEventListener('tw-show', () => { drawGrid(); });
+})();
+
+} catch (e) { console.error("page script", e); }
+try {
+
+(() => {
+  const PAGE = 36;
+  const st = { freq: 'Q', meas: 'level', item: null, sec: 'all', q: '', shown: PAGE };
+  const el = (id) => document.getElementById(id);
+  const fv = (u, v) => (v == null || !isFinite(v) ? '—' : u === 'mult' ? d3.format('.1f')(v) + 'x' : u === 'count' || u === 'number' ? d3.format(',.4~r')(v) : tw.f(u, v));
+  const pc = (v) => (v == null || !isFinite(v) ? 'n/m' : d3.format('+.1%')(v));
+  let cacheKey = null, idx = null;
+  function index(hs, its) {
+    if (cacheKey === hs.data) return idx;
+    const by = new Map();
+    hs.data.forEach((r) => { if (!by.has(r.item)) by.set(r.item, { Q: [], FY: [] }); by.get(r.item)[r.freq === 'FY' ? 'FY' : 'Q'].push(r); });
+    by.forEach((v) => { const k = (r) => r.fy * 10 + (r.q || 5); v.Q.sort((a, b) => k(a) - k(b)); v.FY.sort((a, b) => a.fy - b.fy); });
+    const meta = new Map(its.data.map((m) => [m.item, m]));
+    cacheKey = hs.data; idx = { by, meta, list: its.data.filter((m) => by.has(m.item)) };
+    return idx;
+  }
+  const yoyOf = (pts, freq) => {
+    const m = new Map(pts.map((r) => [freq === 'FY' ? r.fy : r.fy * 10 + r.q, r]));
+    return pts.map((r) => { const p = m.get(freq === 'FY' ? r.fy - 1 : (r.fy - 1) * 10 + r.q); return { ...r, yoy: p && p.value > 0 && r.value >= 0 ? r.value / p.value - 1 : null }; });
+  };
+  const ratioUnit = (u) => u === 'ratio';
+  function series(it, freq, meas) {
+    const v = idx.by.get(it.item); if (!v) return [];
+    const pts = freq === 'FY' ? v.FY : v.Q;
+    if (meas === 'level' || ratioUnit(it.unit)) return pts.map((r) => ({ ...r, y: r.value }));
+    return yoyOf(pts, freq).map((r) => ({ ...r, y: r.yoy }));
+  }
+  function bars(box, pts, unit, opts) {
+    box.replaceChildren();
+    const data = pts.filter((r) => r.y != null && isFinite(r.y));
+    if (!data.length) { const p = document.createElement('p'); p.className = 'tw-empty'; p.textContent = 'No figures for this view.'; box.append(p); return; }
+    const W = Math.max(280, box.clientWidth), H = opts.h, mini = !!opts.mini;
+    const lo = Math.min(0, d3.min(data, (r) => r.y)), hi = Math.max(0, d3.max(data, (r) => r.y));
+    const y = d3.scaleLinear([lo, hi], [H - (mini ? 2 : 22), mini ? 2 : 8]).nice(mini ? 2 : 5);
+    const svg = d3.select(box).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`).attr('preserveAspectRatio', mini ? 'none' : null);
+    let mL = 0;
+    if (!mini) { const pr = svg.append('text').attr('font-size', 11).text(opts.pct ? '-100%' : fv(unit, y.domain()[1])); mL = Math.ceil(pr.node().getComputedTextLength()) + 10; pr.remove(); }
+    const x = d3.scaleBand(data.map((r) => r.period), [mL, W - (mini ? 0 : 8)]).padding(data.length > 30 ? 0.15 : 0.25);
+    const g = svg.append('g');
+    if (!mini) {
+      g.append('g').selectAll('line').data(y.ticks(5)).join('line').attr('x1', mL).attr('x2', W - 8).attr('y1', y).attr('y2', y).attr('stroke', (v) => (v === 0 ? 'var(--cds-chart-axis)' : 'var(--cds-chart-grid)'));
+      g.append('g').selectAll('text').data(y.ticks(5)).join('text').attr('x', mL - 6).attr('y', y).attr('dy', '0.32em').attr('text-anchor', 'end').attr('font-size', 11).attr('fill', 'var(--color-fg-muted)').text((v) => (opts.pct ? d3.format('.0%')(v) : fv(unit, v)));
+      const every = Math.max(1, Math.ceil(data.length / Math.max(2, Math.floor((W - mL) / 56))));
+      g.append('g').selectAll('text').data(data.filter((r, i) => (data.length - 1 - i) % every === 0)).join('text').attr('x', (r) => x(r.period) + x.bandwidth() / 2).attr('y', H - 6).attr('text-anchor', (r, i, n) => (i === n.length - 1 && x(r.period) + x.bandwidth() / 2 > W - 30 ? 'end' : 'middle')).attr('font-size', 11).attr('fill', 'var(--color-fg-muted)').text((r) => r.period);
+    }
+    const col = (r) => (r.y < 0 ? dash.colors[1] : dash.colors[0]);
+    g.append('g').selectAll('rect').data(data).join('rect').attr('x', (r) => x(r.period)).attr('width', x.bandwidth()).attr('y', (r) => Math.min(y(0), y(r.y))).attr('height', (r) => Math.max(mini ? 0.5 : 1, Math.abs(y(r.y) - y(0)))).attr('rx', mini ? 0 : 1.5).attr('fill', col)
+      .attr('fill-opacity', (r) => (/^derived|^implied|^= FY|earlier basis/.test(r.source || '') ? 0.55 : 1));
+    if (mini) return;
+    const t = tw.tip(box);
+    svg.append('rect').attr('x', mL).attr('y', 0).attr('width', W - mL).attr('height', H).attr('fill', 'transparent')
+      .on('mousemove', (ev) => {
+        const [mx] = d3.pointer(ev); const i = Math.max(0, Math.min(data.length - 1, Math.floor((mx - mL) / x.step()))); const r = data[i];
+        t.replaceChildren();
+        const k = document.createElement('div'); k.className = 'k'; k.textContent = r.period + ' · ' + (r.source || ''); t.append(k);
+        const a = document.createElement('div'); a.textContent = opts.pct ? 'YoY ' + pc(r.y) + ' (' + fv(unit, r.value) + ')' : fv(unit, r.y); t.append(a);
+        const rect = box.getBoundingClientRect(); tw.place(box, t, ev.clientX - rect.left, ev.clientY - rect.top);
+      })
+      .on('mouseleave', () => { t.hidden = true; });
+  }
+  function drawDetail() {
+    const hs = dash.data('history'), its = dash.data('history_items'); const box = el('hist-chart');
+    if (hs.status === 'error' || its.status === 'error') return tw.fail(box);
+    if (!tw.ready(hs) || !tw.ready(its) || window.twActive !== 'history') return;
+    index(hs, its);
+    if (!st.item || !idx.meta.has(st.item)) {
+      const rev = idx.list.find((m) => (m.leaf || []).includes('revenue.total'))
+        || idx.list.find((m) => m.section === 'Income statement' && /^(total )?(net )?(revenues?|net sales|sales)$/i.test(m.label))
+        || idx.list.find((m) => m.section === 'Income statement' && /revenue|sales/i.test(m.label));
+      st.item = (rev || idx.list[0] || {}).item;
+    }
+    const it = idx.meta.get(st.item); if (!it) return;
+    el('hist-title').textContent = it.label;
+    const isPct = st.meas === 'yoy' && !ratioUnit(it.unit);
+    const span = [it.q_first ? 'quarters ' + it.q_first + ' to ' + it.q_last : 'no quarterly figures', it.fy_first ? 'fiscal years FY' + String(it.fy_first).slice(2) + ' to FY' + String(it.fy_last).slice(2) : 'no fiscal-year figures'].join(' · ');
+    el('hist-sub').textContent = it.section + ' · ' + span + (st.meas === 'yoy' && ratioUnit(it.unit) ? ' · YoY is not shown for ratios' : '') + ((it.leaf || []).length ? ' · twin driver' : '');
+    bars(box, series(it, st.freq, st.meas), it.unit, { h: 300, pct: isPct });
+    // fiscal year x quarter table
+    const v = idx.by.get(it.item); const qy = yoyOf(v.Q, 'Q'), fy = yoyOf(v.FY, 'FY');
+    const years = [...new Set([...v.Q.map((r) => r.fy), ...v.FY.map((r) => r.fy)])].sort((a, b) => b - a);
+    const tbl = document.createElement('table'); tbl.className = 'tw-table twh-tbl';
+    const hr = document.createElement('tr');
+    ['Fiscal year', 'Q1', 'Q2', 'Q3', 'Q4', 'FY'].forEach((h, i) => { const th = document.createElement('th'); th.textContent = h; th.className = i ? 'num' + (i === 5 ? ' fy' : '') : ''; hr.append(th); });
+    const th = document.createElement('thead'); th.append(hr); tbl.append(th);
+    const tb = document.createElement('tbody');
+    const cell = (r, isFy) => {
+      const td = document.createElement('td'); td.className = 'num' + (isFy ? ' fy' : '');
+      if (!r) return td;
+      const val = isPct ? r.yoy : r.value;
+      td.textContent = isPct ? pc(val) : fv(it.unit, val);
+      if (/^derived|^implied|^= FY|earlier basis|split-adj/.test(r.source || '')) td.classList.add('der');
+      if (val != null && val < 0) td.classList.add('neg');
+      td.title = r.source || '';
+      return td;
+    };
+    years.forEach((y) => {
+      const tr = document.createElement('tr'); const c0 = document.createElement('td'); c0.textContent = 'FY' + String(y).slice(2); tr.append(c0);
+      [1, 2, 3, 4].forEach((q) => tr.append(cell(qy.find((r) => r.fy === y && r.q === q), false)));
+      tr.append(cell(fy.find((r) => r.fy === y), true)); tb.append(tr);
+    });
+    tbl.append(tb); el('hist-table').replaceChildren(tbl);
+    el('hist-note').textContent = it.note ? 'Notes: ' + it.note + '.' : '';
+  }
+  function drawGrid() {
+    const hs = dash.data('history'), its = dash.data('history_items'); const grid = el('hist-grid');
+    if (hs.status === 'error' || its.status === 'error') return tw.fail(grid);
+    if (!tw.ready(hs) || !tw.ready(its) || window.twActive !== 'history') return;
+    index(hs, its);
+    const secs = [...new Set(idx.list.map((m) => m.section))];
+    const sel = el('hist-section');
+    if (sel.options.length !== secs.length + 1) {
+      sel.replaceChildren(new Option('All sections (' + idx.list.length + ')', 'all'), ...secs.map((s) => new Option(s + ' (' + idx.list.filter((m) => m.section === s).length + ')', s)));
+      sel.value = st.sec;
+    }
+    const q = st.q.toLowerCase();
+    const list = idx.list.filter((m) => (st.sec === 'all' || m.section === st.sec) && (!q || m.label.toLowerCase().includes(q)));
+    const show = list.slice(0, st.shown);
+    const nodes = []; let last = null;
+    show.forEach((m) => {
+      if (m.section !== last && st.sec === 'all') { const h = document.createElement('h3'); h.className = 'twh-sec'; h.textContent = m.section; nodes.push(h); last = m.section; }
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'twh-mini' + (m.item === st.item ? ' is-sel' : '');
+      let pts = series(m, st.freq, ratioUnit(m.unit) ? 'level' : st.meas), alt = '';
+      if (!pts.some((r) => r.y != null)) { const o = st.freq === 'FY' ? 'Q' : 'FY'; pts = series(m, o, ratioUnit(m.unit) ? 'level' : st.meas); alt = o === 'FY' ? ' · fiscal years only' : ' · quarters only'; }
+      const lastPt = [...pts].reverse().find((r) => r.y != null);
+      const l = document.createElement('span'); l.className = 'l'; l.textContent = m.label; l.title = m.label;
+      const v = document.createElement('span'); v.className = 'v'; v.textContent = lastPt ? (st.meas === 'yoy' && !ratioUnit(m.unit) ? pc(lastPt.y) : fv(m.unit, lastPt.y)) : '—';
+      const s = document.createElement('span'); s.className = 's'; s.textContent = (lastPt ? lastPt.period : '') + ' · since ' + m.first + alt;
+      const c = document.createElement('div'); c.className = 'twh-spark';
+      b.append(l, v, c, s);
+      b.addEventListener('click', () => { st.item = m.item; drawDetail(); grid.querySelectorAll('.is-sel').forEach((x) => x.classList.remove('is-sel')); b.classList.add('is-sel'); el('hist-detail-card').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+      nodes.push(b); b._pts = pts; b._u = m.unit;
+    });
+    if (!list.length) { const p = document.createElement('p'); p.className = 'tw-empty'; p.textContent = 'No line items match.'; nodes.push(p); }
+    grid.replaceChildren(...nodes);
+    grid.querySelectorAll('.twh-mini').forEach((b) => bars(b.querySelector('.twh-spark'), b._pts.slice(b._pts.length && b._pts[0].freq === 'FY' ? -11 : -44), b._u, { h: 44, mini: true }));
+    const more = el('hist-more'); more.hidden = list.length <= st.shown; more.textContent = 'Show more (' + (list.length - st.shown) + ' left)';
+  }
+  const all = () => { drawDetail(); drawGrid(); };
+  document.querySelectorAll('#history [data-freq]').forEach((b) => b.addEventListener('click', () => { st.freq = b.dataset.freq; document.querySelectorAll('#history [data-freq]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); all(); }));
+  document.querySelectorAll('#history [data-meas]').forEach((b) => b.addEventListener('click', () => { st.meas = b.dataset.meas; document.querySelectorAll('#history [data-meas]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); all(); }));
+  el('hist-section').addEventListener('change', (e) => { st.sec = e.target.value; st.shown = PAGE; drawGrid(); });
+  el('hist-q').addEventListener('input', (e) => { st.q = e.target.value.trim(); st.shown = PAGE; drawGrid(); });
+  el('hist-more').addEventListener('click', () => { st.shown += PAGE * 2; drawGrid(); });
+  dash.onData(all); window.addEventListener('tw-show', all);
+})();
+
+} catch (e) { console.error("page script", e); }
+try {
+
+(() => {
+  const FYE = window.TWX_FYE || 12;
+  if (window.tw && FYE !== 12) {  // fiscal quarter names for a non-December year-end (period-end date in)
+    tw.qlabel = (d) => { const x = new Date(d); const m = x.getUTCMonth() + 1; const q = Math.floor(((m - FYE - 1 + 12) % 12) / 3) + 1; const y = m > FYE ? x.getUTCFullYear() + 1 : x.getUTCFullYear(); return 'Q' + q + ' FY' + String(y).slice(2); };
+  }
+  window.twxFull = true;
+  let key = null, map = null;
+  window.twxHist = (leaf) => {
+    const hs = dash.data('history'), it = dash.data('history_items');
+    if (!hs || !it || hs.status !== 'ok' || it.status !== 'ok') return [];
+    if (key !== hs.data) {
+      key = hs.data; map = new Map(); const byItem = new Map();
+      hs.data.forEach((r) => { if (r.freq !== 'FY' && r.end && r.value != null) { if (!byItem.has(r.item)) byItem.set(r.item, []); byItem.get(r.item).push(r); } });
+      it.data.forEach((m) => ((v) => { if (Array.isArray(v)) return v; if (typeof v !== 'string' || !v.trim()) return []; const s = v.trim(); if (s.charAt(0) === '[') { try { const a = JSON.parse(s); return Array.isArray(a) ? a : [a]; } catch (e) { /* fall through */ } } return s.split(/[;|,]/).map((x) => x.trim().replace(/^["']|["']$/g, '')).filter(Boolean); })(m.leaf).forEach((l) => { if (!map.has(l) && byItem.has(m.item)) map.set(l, { item: m, rows: byItem.get(m.item).slice().sort((a, b) => (a.end < b.end ? -1 : 1)) }); }));
+    }
+    const h = map.get(leaf); return h ? h.rows : [];
+  };
+  const f = (u, v) => tw.f(u, v);
+  tw.fan = (box, rows, unit, opts = {}) => {
+    box.replaceChildren();
+    const leaf = rows.length ? rows[0].leaf : null;
+    let data = rows.map((r) => ({ ...r, d: new Date(r.quarter) }));
+    const hx = window.twxFull && leaf ? window.twxHist(leaf) : [];
+    const first = data.length ? Math.min(...data.map((r) => +r.d)) : Infinity;
+    const pre = hx.filter((h) => +new Date(h.end) < first - 20 * 864e5).map((h) => ({ quarter: h.end, d: new Date(h.end), p10: null, p50: null, p90: null, reported: h.value, hist: true, source: h.source }));
+    data = pre.concat(data).sort((a, b) => a.d - b.d);
+    const note = document.getElementById('twx-note'); if (note && box.id === 'history-chart') note.hidden = !pre.length;
+    if (!data.length) { const p = document.createElement('p'); p.className = 'tw-empty'; p.textContent = 'No estimate for this driver.'; box.append(p); return; }
+    const W = Math.max(280, box.clientWidth), H = opts.height || 260;
+    const ys = data.flatMap((r) => [r.p10, r.p90, r.reported].filter((v) => v != null && isFinite(v)));
+    const y = d3.scaleLinear([d3.min(ys), d3.max(ys)], [H - 24, 8]).nice(5);
+    const svg = d3.select(box).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`);
+    const probe = svg.append('text').attr('font-size', 11).text(f(unit, y.domain()[1]));
+    const mL = Math.ceil(probe.node().getComputedTextLength()) + 10; probe.remove();
+    const x = d3.scaleUtc(d3.extent(data, (r) => r.d), [mL, W - 12]);
+    const g = svg.append('g');
+    g.append('g').selectAll('line').data(y.ticks(5)).join('line').attr('x1', mL).attr('x2', W - 12).attr('y1', y).attr('y2', y).attr('stroke', 'var(--cds-chart-grid)');
+    g.append('g').selectAll('text').data(y.ticks(5)).join('text').attr('x', mL - 6).attr('y', y).attr('dy', '0.32em').attr('text-anchor', 'end').attr('font-size', 11).attr('fill', 'var(--color-fg-muted)').text((v) => f(unit, v));
+    const xt = x.ticks(Math.max(2, Math.floor((W - mL) / 70)));
+    g.append('g').selectAll('text').data(xt).join('text').attr('x', x).attr('y', H - 6).attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', 'var(--color-fg-muted)').text((d) => d3.utcFormat('%Y')(d));
+    const nowStart = data.find((r) => r.nowcast);
+    if (nowStart) g.append('rect').attr('x', x(nowStart.d) - 8).attr('y', 8).attr('width', Math.max(0, W - 12 - x(nowStart.d) + 8)).attr('height', H - 32).attr('fill', 'var(--cds-chart-grid)').attr('opacity', .6);
+    const tw0 = data.find((r) => !r.hist);
+    if (pre.length && tw0) {
+      g.append('line').attr('x1', x(tw0.d)).attr('x2', x(tw0.d)).attr('y1', 8).attr('y2', H - 24).attr('stroke', 'var(--cds-chart-axis)').attr('stroke-dasharray', '3 3');
+      g.append('text').attr('x', x(tw0.d) + 4).attr('y', 16).attr('font-size', 10).attr('fill', 'var(--color-fg-muted)').text('twin from ' + tw.qlabel(tw0.quarter));
+    }
+    const est = data.filter((r) => !r.hist);
+    g.append('path').datum(est).attr('fill', dash.colors[0]).attr('fill-opacity', .18).attr('d', d3.area().defined((r) => r.p10 != null && r.p90 != null).x((r) => x(r.d)).y0((r) => y(r.p10)).y1((r) => y(r.p90)));
+    g.append('path').datum(est).attr('fill', 'none').attr('stroke', dash.colors[0]).attr('stroke-width', 2).attr('stroke-linecap', 'round').attr('stroke-linejoin', 'round').attr('d', d3.line().defined((r) => r.p50 != null).x((r) => x(r.d)).y((r) => y(r.p50)));
+    if (pre.length) {
+      const join = pre.concat(est.filter((r) => r.reported != null).slice(0, 1));
+      g.append('path').datum(join).attr('fill', 'none').attr('stroke', 'var(--color-fg-muted)').attr('stroke-width', 1.4).attr('d', d3.line().x((r) => x(r.d)).y((r) => y(r.reported)));
+      g.append('g').selectAll('circle').data(pre).join('circle').attr('cx', (r) => x(r.d)).attr('cy', (r) => y(r.reported)).attr('r', 2.6).attr('fill', 'var(--color-panel)').attr('stroke', 'var(--color-fg)').attr('stroke-width', 1.2);
+    }
+    g.append('g').selectAll('circle').data(est.filter((r) => r.reported != null)).join('circle').attr('cx', (r) => x(r.d)).attr('cy', (r) => y(r.reported)).attr('r', 3).attr('fill', 'var(--color-fg)');
+    const last = est[est.length - 1];
+    if (last && last.p50 != null) g.append('circle').attr('cx', x(last.d)).attr('cy', y(last.p50)).attr('r', 4.5).attr('fill', dash.colors[0]).attr('stroke', 'var(--color-panel)').attr('stroke-width', 2);
+    const t = tw.tip(box); const hov = g.append('line').attr('y1', 8).attr('y2', H - 24).attr('stroke', 'var(--cds-chart-axis)').attr('opacity', 0);
+    svg.append('rect').attr('x', mL).attr('y', 0).attr('width', W - mL).attr('height', H).attr('fill', 'transparent')
+      .on('mousemove', (ev) => {
+        const [mx] = d3.pointer(ev); const i = d3.bisectCenter(data.map((r) => +r.d), +x.invert(mx)); const r = data[i];
+        hov.attr('x1', x(r.d)).attr('x2', x(r.d)).attr('opacity', 1);
+        t.replaceChildren();
+        const k = document.createElement('div'); k.className = 'k'; k.textContent = tw.qlabel(r.quarter) + (r.nowcast ? ' · nowcast' : r.hist ? ' · reported' : ''); t.append(k);
+        if (r.hist) { const a = document.createElement('div'); a.textContent = f(unit, r.reported) + '  (' + (r.source || 'filing') + ')'; t.append(a); }
+        else {
+          const a = document.createElement('div'); a.textContent = 'Twin ' + f(unit, r.p50) + '  (' + f(unit, r.p10) + ' – ' + f(unit, r.p90) + ')'; t.append(a);
+          if (r.reported != null) { const b = document.createElement('div'); b.textContent = 'Reported ' + f(unit, r.reported); t.append(b); }
+        }
+        const rect = box.getBoundingClientRect(); tw.place(box, t, ev.clientX - rect.left, ev.clientY - rect.top);
+      })
+      .on('mouseleave', () => { t.hidden = true; hov.attr('opacity', 0); });
+  };
+  document.querySelectorAll('[data-twx-range]').forEach((b) => b.addEventListener('click', () => {
+    window.twxFull = b.dataset.twxRange === 'full';
+    document.querySelectorAll('[data-twx-range]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    window.dispatchEvent(new Event('tw-show'));
+  }));
+  let hsSeen = null;  // redraw once when the history arrives so the charts extend
+  dash.onData(() => { const hs = dash.data('history'), it = dash.data('history_items'); if (hs && it && hs.status === 'ok' && it.status === 'ok' && hsSeen !== hs.data) { hsSeen = hs.data; window.dispatchEvent(new Event('tw-show')); } });
+})();
+
+} catch (e) { console.error("page script", e); }

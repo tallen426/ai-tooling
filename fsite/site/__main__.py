@@ -18,6 +18,9 @@ def main(argv):
     if not (SITE / "node_modules").exists():
         subprocess.run(["npm", "ci", "--no-audit", "--no-fund"], cwd=SITE, check=True)
     subprocess.run(["npx", "observable", "build"], cwd=SITE, check=True)
+    from . import twins
+    man = twins.build()
+    print(f"hosted {len(man['dashboards'])} twin dashboards and {len(man['workbooks'])} workbooks")
     rc = check.main()
     if rc:
         sys.exit(rc)

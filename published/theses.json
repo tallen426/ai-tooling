@@ -1,0 +1,689 @@
+{
+ "META": {
+  "view": "Under-appreciated continued growth in the underlying ads business from quantifiable (CTR / conversion rate) uplifts in key ad metrics from GEM and other generative ad models, which are seeing LLM-like scaling laws. Additional upside from ads attached to Muse, and from high-quality, high-commercial-intent data from Muse that keeps improving ad targeting, ranking and retrieval.",
+  "pillars": [
+   {
+    "key": "engine",
+    "title": "Ranking quality is the growth engine",
+    "claim": "In the twin's base case, click-through and conversion gains are 47% of ad-revenue growth from Q4 26 to Q4 30. If gains keep compounding at the pace Meta has disclosed, FY28 ad revenue is $384.8bn against $365.1bn in the base case ($19.8bn more), and FY28 EPS is $31.85 against $28.03 (+14%).",
+    "figures": [
+     {
+      "label": "Clicks + conversions, share of base-case ad growth Q4 26 to Q4 30",
+      "value": "47%",
+      "basis": "T",
+      "src": "digital-twin data/dashboard_meta/ads_engine.json"
+     },
+     {
+      "label": "FY28 ad revenue, base / AI compounding",
+      "value": "$365.1bn / $384.8bn",
+      "basis": "T",
+      "src": "digital-twin data/dashboard_meta/ads_engine.json"
+     },
+     {
+      "label": "FY28 EPS, base / AI compounding",
+      "value": "$28.03 / $31.85",
+      "basis": "T",
+      "src": "digital-twin data/dashboard_meta/ads_engine.json"
+     },
+     {
+      "label": "Disclosed: Facebook conversions (Q2 26 call)",
+      "value": "+15.7%",
+      "basis": "D",
+      "src": ""
+     },
+     {
+      "label": "Disclosed: GEM conversion lifts per release (Meta Engineering)",
+      "value": "+3% to +5%",
+      "basis": "D",
+      "src": ""
+     },
+     {
+      "label": "Long-run conversion gain, base prior / thesis world",
+      "value": "2.5% / 5% a year",
+      "basis": "A",
+      "src": "thesis world = the twin's own AI compounding world"
+     }
+    ],
+    "assumption": "The thesis case is the twin's own 'AI compounding' world: long-run conversion gains of 5% a year and click gains of 4% a year (base: 2.5% and 2.0%), a step change a year and faster pass-through. Chosen because the disclosed cadence (GEM +5% and +3% conversions in one quarter; +15.7% Facebook conversions in Q2 26) runs well above the base prior.",
+    "signpost": "Reported price per ad: in the thesis world its growth pulls away from the base case by Q2 27 and reaches 9.8% in Q4 27 against 5.9%. Ad revenue growth: 21.7% against 17.6%.",
+    "link": [
+     "ads",
+     "Ads engine: eight worlds, the driver bridge and what to watch"
+    ]
+   },
+   {
+    "key": "price",
+    "title": "Every point of price is worth $2.4bn a year",
+    "claim": "On a $237bn annualised ad base, each 1% of price is $2.37bn a year. Price per ad rose 12\u201314% a year through 2026 while impressions grew 10\u201314%: the ranking gains are already in the reported numbers, not only in management commentary.",
+    "figures": [
+     {
+      "label": "Annual value of 1% ad price",
+      "value": "$2.37bn",
+      "basis": "T",
+      "src": "digital-twin data/dashboard_meta/ai_recsys.json"
+     },
+     {
+      "label": "Disclosed: impressions / price per ad growth, Q3 26",
+      "value": "+10% / +14%",
+      "basis": "D",
+      "src": ""
+     },
+     {
+      "label": "Disclosed: impressions / price per ad growth, Q2 26",
+      "value": "+14% / +12%",
+      "basis": "D",
+      "src": ""
+     }
+    ],
+    "assumption": "",
+    "signpost": "Price per ad growth holding above 10% through 1H 27 while impressions grow 10% or more.",
+    "link": [
+     "aispend",
+     "AI spend: conversion \u00d7 pass-through grid and the claims ledger"
+    ]
+   },
+   {
+    "key": "muse",
+    "title": "Muse: intent data first, ads second",
+    "claim": "Ads inside Muse are small for years: $158mm in FY30 in the twin's Steady world, $1.03bn if Muse breaks out. The larger effect is Muse's commercial-intent data feeding ranking. If it lifts conversion 3% on the 30% of impressions with shopping intent and half reaches price, FY28 ad revenue rises $1.6bn (about $0.32 of EPS); at 6% and 75% pass-through, $4.9bn.",
+    "figures": [
+     {
+      "label": "Muse in-agent ads FY30, Steady / Breakout",
+      "value": "$158mm / $1.03bn",
+      "basis": "T",
+      "src": "digital-twin data/dashboard_meta/muse.json"
+     },
+     {
+      "label": "Shopping-intent share of impressions",
+      "value": "30%",
+      "basis": "A",
+      "src": ""
+     },
+     {
+      "label": "Conversion lift on those impressions by FY28 (bull)",
+      "value": "3% (6%)",
+      "basis": "A",
+      "src": ""
+     },
+     {
+      "label": "FY28 ad revenue from intent data (bull)",
+      "value": "$1.6bn ($4.9bn)",
+      "basis": "C",
+      "src": "share \u00d7 lift \u00d7 pass-through \u00d7 base FY28 ad revenue; EPS at the twin's own ratio of EPS to ad revenue between worlds"
+     },
+     {
+      "label": "Disclosed: Muse set-ups in about six weeks / daily use",
+      "value": "10m+ / about 25%",
+      "basis": "D",
+      "src": ""
+     }
+    ],
+    "assumption": "Share of Feed and Reels impressions with shopping intent that Muse conversations can inform (draft). Conversion lift on those impressions by FY28 from Muse intent signals in ranking and retrieval (draft; one GEM-sized release). Share of the conversion gain advertisers pass into price, as in the twin's recsys grid. The twin does not yet model this channel; the Muse module itself is marked not approved.",
+    "signpost": "Management attributing conversion gains to Muse signals; Muse daily use above 25% of set-ups; a shopping or ads surface inside Muse.",
+    "link": [
+     "muse",
+     "Muse: three behaviour worlds \u00d7 five business models"
+    ]
+   },
+   {
+    "key": "capex",
+    "title": "Ranking gains alone nearly pay for the AI build",
+    "claim": "In 2028 the twin's AI revenue from ranking (price and engagement) is $67.2bn in the base case, against $76.9bn of revenue needed to earn the cost of capital on the AI capex: 87% of the hurdle before Muse, business messaging or agents.",
+    "figures": [
+     {
+      "label": "2028 ranking-driven AI revenue, base case",
+      "value": "$67.2bn",
+      "basis": "T",
+      "src": "digital-twin data/dashboard_meta/ai_bridge.json"
+     },
+     {
+      "label": "2028 revenue required by the AI capex (mid)",
+      "value": "$76.9bn",
+      "basis": "T",
+      "src": "digital-twin data/dashboard_meta/ai_bridge.json"
+     },
+     {
+      "label": "Share of the hurdle covered by ranking alone",
+      "value": "87%",
+      "basis": "C",
+      "src": ""
+     }
+    ],
+    "assumption": "",
+    "signpost": "Capex guidance against reported price-per-ad growth: the hurdle tightens if capex rises while price growth fades.",
+    "link": [
+     "aispend",
+     "AI spend: hurdle, revenue stack and ledger"
+    ]
+   }
+  ],
+  "bridge": [
+   {
+    "world": "Base",
+    "part": "Users",
+    "value": 0.1125356073038164
+   },
+   {
+    "world": "Base",
+    "part": "Time spent",
+    "value": 0.16980449604280623
+   },
+   {
+    "world": "Base",
+    "part": "Ad load",
+    "value": 0.06486835899282509
+   },
+   {
+    "world": "Base",
+    "part": "Click-through",
+    "value": 0.23132404291924086
+   },
+   {
+    "world": "Base",
+    "part": "Conversion",
+    "value": 0.08874062301231309
+   },
+   {
+    "world": "Base",
+    "part": "Value per conversion",
+    "value": 0.05687364897550813
+   },
+   {
+    "world": "Base",
+    "part": "Advertiser ROAS",
+    "value": -0.043564239069063634
+   },
+   {
+    "world": "AI compounding",
+    "part": "Users",
+    "value": 0.1125356073038164
+   },
+   {
+    "world": "AI compounding",
+    "part": "Time spent",
+    "value": 0.17233834809929854
+   },
+   {
+    "world": "AI compounding",
+    "part": "Ad load",
+    "value": 0.07386767466802553
+   },
+   {
+    "world": "AI compounding",
+    "part": "Click-through",
+    "value": 0.2745274794122331
+   },
+   {
+    "world": "AI compounding",
+    "part": "Conversion",
+    "value": 0.11343239161795546
+   },
+   {
+    "world": "AI compounding",
+    "part": "Value per conversion",
+    "value": 0.03779271623969033
+   },
+   {
+    "world": "AI compounding",
+    "part": "Advertiser ROAS",
+    "value": -0.019240660716387813
+   }
+  ],
+  "headline": [
+   {
+    "label": "FY28 ad revenue, thesis vs base",
+    "value": "$19.8bn",
+    "basis": "T",
+    "src": ""
+   },
+   {
+    "label": "FY28 EPS, thesis vs base",
+    "value": "+14%",
+    "basis": "T",
+    "src": ""
+   },
+   {
+    "label": "First tell",
+    "value": "Price per ad, Q2 27",
+    "basis": "T",
+    "src": ""
+   }
+  ],
+  "caveats": [
+   "The ads engine's hindcast could not narrow the conversion and click settings (it kept their full prior width), so the thesis world rests on the disclosed cadence of GEM releases rather than on the fit.",
+   "Muse figures come from a module marked not approved; every input there is a judgment."
+  ]
+ },
+ "GOOGL": {
+  "view": "Search deceleration is not permanent impairment of the business: it needs better targeting in AI Overviews, but Overviews allow several ads across a multi-turn conversation. Tough 1H 27 Search comps are partly priced in, and the downside case is de-risked after 1Q 27. Weak Search comps in 2H 27 allow a meaningful re-acceleration from ad optimisation in Overviews and Gemini. Core GCP growth stays strong, with upside from external TPU sales.",
+  "pillars": [
+   {
+    "key": "comps",
+    "title": "The comps do the work in 2H 27",
+    "claim": "1H 27 laps Search growth of 19.1% and 16.8%; 2H 27 laps 12.0% and about 7.8%. Holding the two-year growth stack near today's level gives 7.4% in Q1 27 (the trough) rising to 16.9% by Q4 27. The twin's Search engine does not look at comps: it has 9.9% and 10.0%.",
+    "figures": [
+     {
+      "label": "Search & other growth Q1 / Q2 / Q3 26",
+      "value": "19.1% / 16.8% / 12.0%",
+      "basis": "D",
+      "src": "data/warehouse/actuals.parquet (first-reported 10-Q/10-K)"
+     },
+     {
+      "label": "Q4 26 growth (twin p50)",
+      "value": "7.8%",
+      "basis": "T",
+      "src": "digital-twin forecast, run of 29 Oct"
+     },
+     {
+      "label": "Two-year stack held, 1H / 2H 27",
+      "value": "1.28x / 1.26x",
+      "basis": "A",
+      "src": ""
+     },
+     {
+      "label": "FY27 Search & other, thesis / twin engine",
+      "value": "$285.0bn / $279.8bn",
+      "basis": "C",
+      "src": "thesis = 2026 quarterly levels \u00d7 (1 + growth implied by the held stack)"
+     }
+    ],
+    "comp_table": [
+     {
+      "q": "Q1 27",
+      "lap": 0.1912547828488027,
+      "stack26": 1.3085839327498048,
+      "engine": 0.09854800130371344,
+      "thesis": 0.07449725988840883
+     },
+     {
+      "q": "Q2 27",
+      "lap": 0.16757704373500637,
+      "stack26": 1.3043146632583644,
+      "engine": 0.08683854083276388,
+      "thesis": 0.0962873986502506
+     },
+     {
+      "q": "Q3 27",
+      "lap": 0.11991090211607469,
+      "stack26": 1.2827781715095676,
+      "engine": 0.10122637720705852,
+      "thesis": 0.12508950276243103
+     },
+     {
+      "q": "Q4 27",
+      "lap": 0.07800000000000007,
+      "stack26": 1.2583316800532998,
+      "engine": 0.10020700960855633,
+      "thesis": 0.16883116883116878
+     }
+    ],
+    "history": [
+     {
+      "q": "Q1 25",
+      "yoy": 0.09849207037004937
+     },
+     {
+      "q": "Q2 25",
+      "yoy": 0.11711228844132027
+     },
+     {
+      "q": "Q3 25",
+      "yoy": 0.14542877391920617
+     },
+     {
+      "q": "Q4 25",
+      "yoy": 0.1672835622015767
+     },
+     {
+      "q": "Q1 26",
+      "yoy": 0.1912547828488027
+     },
+     {
+      "q": "Q2 26",
+      "yoy": 0.16757704373500637
+     },
+     {
+      "q": "Q3 26",
+      "yoy": 0.11991090211607469
+     },
+     {
+      "q": "Q4 26",
+      "yoy": 0.07800000000000007
+     }
+    ],
+    "assumption": "Two-year Search growth stack held at the Q3 26 level (1.28x) through 1H 27 (draft). Two-year stack eases slightly in 2H 27 (draft): re-acceleration comes from easy comps, not from a better stack.",
+    "signpost": "Q1 27 Search growth at or above 7% is the de-risking print: the twin's bear world also shows its slowdown after Q1 27, not in it.",
+    "link": [
+     "tree",
+     "Driver tree"
+    ]
+   },
+   {
+    "key": "surfaces",
+    "title": "AI surfaces monetise more ads per conversation",
+    "claim": "By Q4 27 the twin has AI Overviews on 30% of commercial queries and AI Mode on 4.6%, with AI Mode showing 0.33x the ads of classic search. If follow-up turns add 0.10x of ad load in Overviews and lift AI Mode to 0.60x, Search revenue is 4.3% higher at the same prices: about $13.7bn a year at the Q4 27 run-rate.",
+    "figures": [
+     {
+      "label": "AI Overviews / AI Mode share of commercial queries, Q4 27",
+      "value": "30% / 4.6%",
+      "basis": "T",
+      "src": "digital-twin search_surface.json"
+     },
+     {
+      "label": "AI Mode ad load vs classic, Q4 27: twin / thesis",
+      "value": "0.33x / 0.60x",
+      "basis": "T/A",
+      "src": ""
+     },
+     {
+      "label": "Extra Overviews ad load from follow-up turns",
+      "value": "+0.10x",
+      "basis": "A",
+      "src": ""
+     },
+     {
+      "label": "Search revenue uplift, % and $ a year",
+      "value": "4.3% / $13.7bn",
+      "basis": "C",
+      "src": "share \u00d7 extra ad load, at classic CPC"
+     },
+     {
+      "label": "Disclosed: AI Overviews monetise at about parity; AI Mode below classic",
+      "value": "Q3 24\u2013Q3 26 calls",
+      "basis": "D",
+      "src": ""
+     }
+    ],
+    "assumption": "Extra ad load in AI Overviews from follow-up turns, relative to classic search, by Q4 27 (draft: 0.95x to 1.05x). AI Mode ad load vs classic by Q4 27 with multi-turn ad slots (draft; twin base 0.33x, twin long-run prior 0.9x).",
+    "signpost": "Paid clicks growth recovering from +8% (Q3 26) while CPC growth holds; ad coverage in AI Mode above 50% by mid-2027 (the twin's bull trigger).",
+    "link": [
+     "nowcast",
+     "Nowcast"
+    ]
+   },
+   {
+    "key": "cloud",
+    "title": "Cloud is funded by backlog; TPUs are the upside",
+    "claim": "Cloud grew 103% in Q3 26 and ended the quarter with $560.8bn of backlog. The model's base case books $139.6bn of FY27 Cloud revenue before TPUs; with external TPU sales of $20bn FY27 Cloud is $159.6bn. Backlog alone covers 3.5 years of that revenue.",
+    "figures": [
+     {
+      "label": "Cloud revenue growth, Q3 26",
+      "value": "103%",
+      "basis": "D",
+      "src": "data/warehouse/actuals.parquet (first-reported 10-Q/10-K)"
+     },
+     {
+      "label": "Cloud backlog, 30 Sep 2026",
+      "value": "$560.8bn",
+      "basis": "D",
+      "src": ""
+     },
+     {
+      "label": "FY27 Cloud before TPUs (model base)",
+      "value": "$139.6bn",
+      "basis": "M",
+      "src": ""
+     },
+     {
+      "label": "External TPU revenue FY27: model placeholder / thesis",
+      "value": "$18bn / $20bn",
+      "basis": "M/A",
+      "src": ""
+     }
+    ],
+    "assumption": "External TPU revenue in FY27, $bn (draft; model placeholder $18bn). Anchored on the disclosed multi-gigawatt Anthropic TPU commitment starting 2027.",
+    "signpost": "TPU revenue disclosed separately, or Cloud growth holding above 50% through 2027 as new capacity lands.",
+    "link": [
+     "financials",
+     "Financials"
+    ]
+   }
+  ],
+  "headline": [
+   {
+    "label": "Q1 27 Search growth (trough)",
+    "value": "7.4%",
+    "basis": "C",
+    "src": ""
+   },
+   {
+    "label": "Q4 27 Search growth",
+    "value": "16.9%",
+    "basis": "C",
+    "src": ""
+   },
+   {
+    "label": "AI-surface ad uplift",
+    "value": "$13.7bn a year",
+    "basis": "C",
+    "src": ""
+   }
+  ],
+  "caveats": [
+   "The Search engine under-forecast its own hindcast by 2% on average: it is used here for structure (surfaces, ad loads), not as the point forecast.",
+   "FY27 Cloud comes from the model's base case rebuilt by hand; the workbook holds formulas without cached values."
+  ]
+ },
+ "DASH": {
+  "view": "The agentic-disintermediation narrative underrates how defensible DoorDash's three-sided marketplace is (penetration with both consumers and restaurants). Margins bottom in 1H 27 after Deliveroo promotions and discounts end. Ad revenue has upside as ad load rises toward Uber and Instacart levels. New verticals (grocery and others) keep lifting GOV. The Instacart deal brings large synergies: bigger carts, more ad inventory.",
+  "pillars": [
+   {
+    "key": "margin",
+    "title": "Margins trough in 1H 27, then step up",
+    "claim": "With 25 bps of GOV of extra promotion in 1H 27 while Deliveroo is repositioned, Adjusted EBITDA falls to 2.41% of GOV in Q1 27, level with the Q1 26 low of 2.39%. When the promotions end, margins step up to 3.46% in Q3 27. The model's base case has no 1H 27 dip (2.66% in Q1 27): the thesis is a deeper, shorter trough, not a lower path.",
+    "figures": [
+     {
+      "label": "Adjusted EBITDA / GOV, Q1 26 (reported low)",
+      "value": "2.39%",
+      "basis": "D",
+      "src": ""
+     },
+     {
+      "label": "Q1 27: model base / thesis",
+      "value": "2.66% / 2.41%",
+      "basis": "M/C",
+      "src": ""
+     },
+     {
+      "label": "Q3 27: model base / thesis",
+      "value": "3.46% / 3.46%",
+      "basis": "M/C",
+      "src": ""
+     },
+     {
+      "label": "1H 27 promotion spend",
+      "value": "25 bps of GOV ($192mm)",
+      "basis": "A",
+      "src": ""
+     }
+    ],
+    "margin_path": [
+     {
+      "q": "Q4 26",
+      "base": 0.027932960893854747,
+      "thesis": 0.027932960893854747
+     },
+     {
+      "q": "Q1 27",
+      "base": 0.02657754010695187,
+      "thesis": 0.024077540106951872
+     },
+     {
+      "q": "Q2 27",
+      "base": 0.03104591836734694,
+      "thesis": 0.028545918367346938
+     },
+     {
+      "q": "Q3 27",
+      "base": 0.0345771144278607,
+      "thesis": 0.0345771144278607
+     },
+     {
+      "q": "Q4 27",
+      "base": 0.03094562647754137,
+      "thesis": 0.03094562647754137
+     }
+    ],
+    "assumption": "Extra promotion and affordability spend in 1H 27, in bps of group GOV, as Deliveroo is repositioned (draft); none in 2H 27, when it ends. Deliveroo's take rate fell 90 bps from promotions in FY24.",
+    "signpost": "Guidance for Q1 27 Adjusted EBITDA below the seasonal pattern, then a 2H 27 guide that steps up as Deliveroo promotions end.",
+    "link": [
+     "unit",
+     "Unit economics: per-order waterfall and AOV tree"
+    ]
+   },
+   {
+    "key": "ads",
+    "title": "Ad load has room to rise toward Uber and Instacart",
+    "claim": "The twin puts DoorDash's FY27 ad load at 1.69% of GOV against 2.24% at Uber Delivery and 3.17% at Instacart. At 2.0% in FY27 ads add $494mm of revenue and $371mm of Adjusted EBITDA; Uber's load would add $879mm of revenue and Instacart's $2,353mm.",
+    "figures": [
+     {
+      "label": "FY27 ad load: DoorDash / Uber Delivery / Instacart",
+      "value": "1.69% / 2.24% / 3.17%",
+      "basis": "T",
+      "src": "digital-twin data/forecasts/DASH_ads_2026-11-06.json"
+     },
+     {
+      "label": "Disclosed: Instacart ads / GTV (Q3 26); Uber Delivery ads passed 2% of bookings",
+      "value": "3.1%; 2%+",
+      "basis": "D",
+      "src": ""
+     },
+     {
+      "label": "Thesis FY27 ad load",
+      "value": "2.0%",
+      "basis": "A",
+      "src": ""
+     },
+     {
+      "label": "Added FY27 revenue / Adjusted EBITDA",
+      "value": "$494mm / $371mm",
+      "basis": "C",
+      "src": "(load \u2212 twin load) \u00d7 FY27 GOV; \u00d7 75% margin"
+     }
+    ],
+    "assumption": "DoorDash ad revenue / GOV in FY27 (draft; twin 1.69%, Uber Delivery 2.24%, Instacart 3.17%).",
+    "signpost": "DoorDash disclosing an ad figure again; sponsored listings and retail-media formats in new verticals.",
+    "link": [
+     "ads",
+     "Advertising: ad simulator and peer ad loads"
+    ]
+   },
+   {
+    "key": "moat",
+    "title": "The marketplace is harder to disintermediate than it looks",
+    "claim": "DoorDash holds about 64% of US delivery, members place about 79% of orders and delivery is 13.1% of US restaurant sales. An agent that orders food still needs the merchant network, the Dasher network and the membership economics behind them. New verticals are about 12% of US GOV with bigger baskets; at 35% growth they add about 4.1 points to US GOV growth in 2027.",
+    "figures": [
+     {
+      "label": "US delivery share (card panel, Jan 26)",
+      "value": "64%",
+      "basis": "T",
+      "src": ""
+     },
+     {
+      "label": "Members' share of orders",
+      "value": "79%",
+      "basis": "T",
+      "src": ""
+     },
+     {
+      "label": "New verticals, share of US GOV (Q4 26)",
+      "value": "11.8%",
+      "basis": "T",
+      "src": ""
+     },
+     {
+      "label": "New-vertical growth FY27 / points added to US GOV growth",
+      "value": "35% / 4.1",
+      "basis": "A/C",
+      "src": ""
+     }
+    ],
+    "assumption": "New-vertical GOV growth in FY27 (draft; grocery grew about 100% in 2023-24 per the company, 'well over 80%' in 2022). The twin has no metric for exposure to ordering agents yet.",
+    "signpost": "Share holding or rising as agent ordering launches; merchant and Dasher counts disclosed as time series.",
+    "link": [
+     "peers",
+     "Peers: DoorDash vs Uber Delivery vs Instacart"
+    ]
+   },
+   {
+    "key": "deal",
+    "title": "Instacart: accretive even without the headline synergies",
+    "claim": "The deal simulator gives a 68% chance of closing and net run-rate synergies of $323mm at the median; the chance of reaching the company's $500mm is only 8%. Adding $150mm for bigger combined baskets and the ads on them gives about $473mm. Even at the median the deal is about 9% accretive to FY29 per-share earnings if it closes (99% of closed paths are accretive).",
+    "figures": [
+     {
+      "label": "Chance of closing (matched to the arbitrage spread)",
+      "value": "68%",
+      "basis": "T",
+      "src": "digital-twin data/dashboard/deal_sim_summary.json (200k paths)"
+     },
+     {
+      "label": "Net run-rate synergies, median / chance of $500mm+",
+      "value": "$323mm / 8%",
+      "basis": "T",
+      "src": "digital-twin data/dashboard/deal_sim_summary.json (200k paths)"
+     },
+     {
+      "label": "Company target, net synergies",
+      "value": "$500mm+",
+      "basis": "D",
+      "src": ""
+     },
+     {
+      "label": "Basket and ads synergy not in the simulator",
+      "value": "$150mm",
+      "basis": "A",
+      "src": ""
+     },
+     {
+      "label": "FY29 accretion after stock comp, median if closed",
+      "value": "9%",
+      "basis": "T",
+      "src": "digital-twin data/dashboard/deal_sim_summary.json (200k paths)"
+     }
+    ],
+    "assumption": "Extra run-rate synergy from bigger combined baskets and ads on them, $mm (draft; not in the deal simulator).",
+    "signpost": "Regulatory path (second request or consent terms) and Uber's Carrot Ads contract: the simulator's two largest swing factors.",
+    "link": [
+     "deal",
+     "Instacart deal: closing, synergies, accretion"
+    ]
+   }
+  ],
+  "headline": [
+   {
+    "label": "Q1 27 margin trough",
+    "value": "2.41% of GOV",
+    "basis": "C",
+    "src": ""
+   },
+   {
+    "label": "FY27 Adjusted EBITDA, thesis",
+    "value": "$5,090mm",
+    "basis": "C",
+    "src": ""
+   },
+   {
+    "label": "Deal synergies, median + baskets",
+    "value": "$473mm",
+    "basis": "T/A",
+    "src": ""
+   }
+  ],
+  "caveats": [
+   "The 2027 path comes from the model's base case rebuilt by hand; the twin itself nowcasts only Q4 26.",
+   "The 1H 27 trough is a draft assumption: nothing in the twin or the model yet encodes Deliveroo's promotions or their end."
+  ]
+ },
+ "_sources": {
+  "data/dashboard_meta/ads_engine.json": "015b408a374add345062acaf6eaae7f5458bf9d5a1cfcb66b414448a56ef7acd",
+  "data/dashboard_meta/ai_recsys.json": "112b4a63b36cc92553d0bd4fb2ea5062f41e319b4aefb1800c5d964129df082c",
+  "data/dashboard_meta/ai_bridge.json": "4ce7e795aa31d65edd6e996db034e7cb1f7ab7578fde88fb0e7423e602d0d085",
+  "data/dashboard_meta/muse.json": "42d02757e33a29a9f210f1f46e54822c373d526ede8d57a232c099daa55da464",
+  "data/dashboard_googl_search/search_fan.json": "97de6d9c4c9418950a5758311f17a7e31d010175f1576636abc73c8ae031e362",
+  "data/dashboard_googl_search/search_grid.json": "3febed55d21192bee702486dc412deb20bbb0cc00c90807f3512a909aa8e6c68",
+  "data/dashboard_googl_search/search_surface.json": "2c5ce4a3ee04fb845adde88b0e0bf67f2df51b3dcf8d87ea49b141b89606f4cf",
+  "data/dashboard_googl_search/search_hindcast.json": "d4dc0498a1cf4377bbf34ab94bd380f8b1522311a9d3ab44562c2ec8297d30db",
+  "data/forecasts/DASH_ads_2026-11-06.json": "59db7a40810d5d9f8fdb131021bd04329e0dbdf10caa3fe591db7e5a372bb732",
+  "data/dashboard/deal_sim_summary.json": "e8c16bdbdc5a536e3ae7f8bfc482423f5737064b60518eb6993060873584c1d8"
+ }
+}

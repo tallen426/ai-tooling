@@ -201,8 +201,11 @@ class Site:
     def page_index(self):
         R, s = self.R, SUM
         hl = ("headline", "all")
-        out = frontmatter("Forecast record", toc=False)
-        out += '<div class="hero">\n\n' + content("intro.md", "*[Introduction: to be written by Thomas.]*") + "\n\n</div>\n\n"
+        out = frontmatter("Appendix: forecast record", toc=False)
+        out += ('<div class="hero">\n\nThe twins freeze a nowcast before every print, and the frozen files are scored against the first-reported figures. '
+                'This appendix is that record: live scores, walk-forward backtests, pre-registered forecasts with Bitcoin timestamps, and the method. '
+                'Unlike the rest of the site, every number on these pages is re-derived from a committed file at each build, and the build fails '
+                'if any number cannot be traced.\n\n</div>\n\n')
         btr = ("backtest_all", "revenue")
         out += '<div class="grid grid-cols-3">\n'
         out += (f'<div class="card"><h3>Live record, headline</h3><p class="big">{self.sj(s, *hl, "n_forecasts", f="int")}'
@@ -240,7 +243,7 @@ class Site:
         out += "## Flagships\n\n<div class=\"grid grid-cols-3\">\n"
         for e in FLAGS:
             k = f"backtest_{e}"
-            out += (f'<a class="card link" href="./{e.lower()}"><h3>{e} <span class="u">{esc(NAMES[e])}</span></h3>'
+            out += (f'<a class="card link" href="./record-{e.lower()}"><h3>{e} <span class="u">{esc(NAMES[e])}</span></h3>'
                     f'<p>Backtest revenue error {self.sj(SUMBT, k, "revenue", "point", "ets", "mape_mine", f="pct1")}; KPI '
                     f'{R.const("80%")} coverage {self.sj(SUMBT, k, "kpi", "distribution", "coverage80", f="pct0")}.</p>'
                     f'<p class="stance"><b>Stance:</b> {self.stance(e)}</p></a>\n')
@@ -345,7 +348,7 @@ class Site:
                 k = (f"backtest_{e}", fam)
                 d = json.loads((ROOT / SUMBT).read_text())[k[0]][fam]
                 ets = d["point"]["ets"]
-                rows.append([f'<a href="./{e.lower()}">{e}</a>', FAMILY[fam], self.sj(SUMBT, *k, "n_forecasts", f="int"),
+                rows.append([f'<a href="./record-{e.lower()}">{e}</a>', FAMILY[fam], self.sj(SUMBT, *k, "n_forecasts", f="int"),
                              self.sj(SUMBT, *k, "point", "ets", "mape_mine", f="pct1"),
                              self.sj(SUMBT, *k, "point", "ets", "mape_baseline", f="pct1"),
                              f'{self.sj(SUMBT, *k, "point", "ets", "beats", f="int")}–{self.sj(SUMBT, *k, "point", "ets", "loses", f="int")}',
@@ -414,9 +417,8 @@ class Site:
 
     def tearsheet(self, e):
         R = self.R
-        out = frontmatter(f"{e}: {NAMES[e]}")
-        out += f'<div class="stancebox"><p class="stance"><b>Stance.</b> {self.stance(e)}</p>\n\n'
-        out += content(f"{e}.md", "*[Thesis: to be written by Thomas.]*") + "\n\n</div>\n\n"
+        out = frontmatter(f"{e}: forecast record")
+        out += f'<div class="stancebox"><p>The scored record of the {e} twin\'s frozen forecasts. The current view is on the <a href="./{e.lower()}">{e} featured page</a>.</p></div>\n\n'
         # next print
         out += '<h2 id="next">Pre-registered forecast for the next print</h2>\n\n'
         q4 = self.pending(e)
@@ -538,7 +540,7 @@ class Site:
 
     def page_coverage(self):
         R = self.R
-        out = frontmatter("Coverage")
+        out = frontmatter("Scored coverage")
         out += ("Every other company the twin covers, in lighter form: the official scored forecast for the last reported quarter "
                 "(if any) and the pre-registered revenue forecast for the next one. Flagships have full tearsheets.\n\n")
         ents = sorted({x[2]["entity"] for x in self.prereg if x[2]["track"] == "twin"} | set(self.live["entity"]))
@@ -618,7 +620,7 @@ class Site:
                 band = (f"{R.json(rel, ['targets', key, 'p10'], 'mm')} – <b>{R.json(rel, ['targets', key, 'p50'], 'mm')}</b> – "
                         f"{R.json(rel, ['targets', key, 'p90'], 'mm')}") if key and sec else '<span class="na">not scorable</span>' if not sec else "–"
                 cap = self.capture(e)
-                rows.append([f"<b>{esc(e)}</b>" + (f' <a href="./{e.lower()}">tearsheet</a>' if e in FLAGS else ""),
+                rows.append([f"<b>{esc(e)}</b>" + (f' <a href="./record-{e.lower()}">tearsheet</a>' if e in FLAGS else ""),
                              R.json(rel, ["quarter"], "q"), R.json(mrel, ["files", idx, "frozen_at_self"], "date"),
                              f"<span class='mono'>{R.json(mrel, ['files', idx, 'sha256'], 'hex12')}</span>", band, cap,
                              f"<a href='./data/frozen/{name}' download>file</a>"])
@@ -743,10 +745,15 @@ class Site:
 
     # --- write everything --------------------------------------------------------------------------
     def write(self):
-        pages = {"index.md": self.page_index(), "track-record.md": self.page_track(), "backtests.md": self.page_backtests(),
-                 "coverage.md": self.page_coverage(), "methodology.md": self.page_method(), "preregistered.md": self.page_prereg()}
+        pages = {"record.md": self.page_index(), "track-record.md": self.page_track(), "backtests.md": self.page_backtests(),
+                 "record-coverage.md": self.page_coverage(), "methodology.md": self.page_method(), "preregistered.md": self.page_prereg()}
         for e in FLAGS:
-            pages[f"{e.lower()}.md"] = self.tearsheet(e)
+            pages[f"record-{e.lower()}.md"] = self.tearsheet(e)
+        from .showcase import Showcase
+        pages.update(Showcase().pages())
+        for old in SRC.glob("*.md"):
+            if old.name not in pages:
+                old.unlink()
         data = SRC / "data"
         if data.exists():
             shutil.rmtree(data)
@@ -767,6 +774,10 @@ class Site:
         (data / "frozen").mkdir()
         for fp in (ROOT / "prereg/frozen").glob("*.json"):
             shutil.copy(fp, data / "frozen" / fp.name)
+        models = SRC / "models"
+        if models.exists():
+            shutil.rmtree(models)
+        shutil.copytree(ROOT / "published" / "models", models)
         self.R.dump(data / "provenance.json")
         return pages
 

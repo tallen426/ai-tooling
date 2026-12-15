@@ -13,3 +13,4 @@ site/src/data/
 *.ots.bak
 data/postprint_run.log
 data/spn_q4_run.log
+site/src/models/

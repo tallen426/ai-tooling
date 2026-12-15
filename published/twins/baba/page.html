@@ -1,0 +1,544 @@
+<style>
+/* Layout: header + takeaway, tab bar, one page at a time. Cards on the panel color; big numbers in serif. */
+#dash-root { --dash-gutter: var(--cds-pad-lg); }
+.tw { display: flex; flex-direction: column; gap: var(--cds-gap-lg); font-family: var(--font-anthropic-sans); max-width: 1320px; margin-inline: auto; }
+.tw-head { display: flex; flex-direction: column; gap: var(--cds-gap-xs); }
+.tw-head h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; text-wrap: balance; }
+.tw-take { color: var(--color-fg-muted); font-size: var(--cds-font-size-body); max-width: 72ch; margin: 0; }
+.tw-tabs { display: flex; flex-wrap: wrap; gap: var(--cds-gap-xs); border-bottom: 1px solid var(--color-border-line); }
+.tw-tab { appearance: none; background: none; border: 0; border-bottom: 2px solid transparent; padding: var(--cds-pad-sm) var(--cds-pad-md); font: inherit; font-size: var(--cds-font-size-body); color: var(--color-fg-muted); cursor: pointer; }
+.tw-tab[aria-selected="true"] { color: var(--color-fg); border-bottom-color: var(--color-fg); }
+.tw-tab:focus-visible, .tw-node:focus-visible, .tw-sel:focus-visible, .tw-th:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
+.tw-page { display: flex; flex-direction: column; gap: var(--cds-gap-lg); }
+.tw-page[hidden] { display: none; }
+.tw-grid { display: grid; gap: var(--cds-gap-md); grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }
+.tw-cards { display: grid; gap: var(--cds-gap-md); grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
+.tw-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: flex; flex-direction: column; gap: var(--cds-gap-sm); min-width: 0; }
+.tw-card h2, .tw-card h3 { margin: 0; font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); }
+.tw-note { margin: 0; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); max-width: 80ch; }
+.tw-kpi-label { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); letter-spacing: .02em; }
+.tw-kpi { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; line-height: 1.1; }
+.tw-range { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
+.tw-vs { display: grid; grid-template-columns: auto 1fr; gap: 2px var(--cds-gap-sm); font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+.tw-vs dt { color: var(--color-fg-muted); }
+.tw-vs dd { margin: 0; text-align: right; }
+.tw-chip { display: inline-flex; align-items: center; gap: var(--cds-gap-xs); font-size: var(--cds-font-size-caption); padding: 2px var(--cds-pad-sm); border: 1px solid var(--color-border-line); border-radius: 999px; color: var(--color-fg-muted); width: fit-content; }
+.tw-dot { width: .5rem; height: .5rem; border-radius: 50%; display: inline-block; }
+.tw-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cds-gap-sm); justify-content: space-between; }
+.tw-sel { font: inherit; font-size: var(--cds-font-size-caption); padding: 2px var(--cds-pad-sm); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); background: var(--color-bg); color: var(--color-fg); }
+.tw-chart { position: relative; width: 100%; min-height: 260px; }
+.tw-chart.tall { min-height: 420px; }
+.tw-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); border-radius: var(--cds-radius); box-shadow: var(--cds-shadow-popover); padding: var(--cds-pad-xs) var(--cds-pad-sm); font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; white-space: nowrap; z-index: 2; }
+.tw-tip .k { color: var(--cds-text-secondary); }
+.tw-scroll { overflow-x: auto; }
+.tw-tree-wrap { display: grid; gap: var(--cds-gap-md); grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1100px) { .tw-tree-wrap { grid-template-columns: minmax(0, 1fr) 24rem; } }
+.tw-node { cursor: pointer; }
+.tw-node rect { stroke-width: 1px; }
+.tw-node.is-sel rect { stroke-width: 2.5px; }
+.tw-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.tw-legend span { display: inline-flex; align-items: center; gap: var(--cds-gap-xs); }
+.tw-sw { width: .8rem; height: .8rem; border-radius: 3px; display: inline-block; border: 1px solid var(--color-border-line); }
+.tw-table-box { max-height: 30rem; overflow: auto; }
+.tw-table { width: 100%; border-collapse: collapse; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+.tw-table th { position: sticky; top: 0; background: var(--color-panel); text-align: left; font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); }
+.tw-table td { padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); vertical-align: top; }
+.tw-table td.num, .tw-table th.num { text-align: right; }
+.tw-th { appearance: none; background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; }
+.tw-bar { height: .45rem; border-radius: 4px; background: var(--color-border-line); position: relative; min-width: 4rem; }
+.tw-bar i { position: absolute; inset: 0 auto 0 0; border-radius: 4px; }
+.tw-search { font: inherit; font-size: var(--cds-font-size-caption); padding: var(--cds-pad-xs) var(--cds-pad-sm); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); background: var(--color-bg); color: var(--color-fg); min-width: 0; flex: 1 1 14rem; max-width: 22rem; }
+.tw-detail-list { display: flex; flex-direction: column; gap: var(--cds-gap-sm); margin: 0; padding: 0; list-style: none; font-size: var(--cds-font-size-caption); }
+.tw-detail-list li { border-top: 1px solid var(--color-border-line); padding-top: var(--cds-gap-xs); }
+.tw-empty { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: 0; }
+.tw-fail { display: flex; align-items: center; justify-content: center; gap: var(--cds-gap-xs); color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); min-height: inherit; }
+.tw-fail::before { content: ""; width: .375rem; height: .375rem; border-radius: 50%; background: var(--color-bad); }
+[data-dash-source-state=empty] { color: transparent; }
+[data-dash-source-state=refreshing] { opacity: .5; transition: opacity var(--cds-dur-slow); }
+.tw .good { color: var(--color-ok); }
+.tw .bad { color: var(--color-bad); }
+.tw .warn { color: var(--color-warn); }
+.tw b { font-weight: var(--cds-font-weight-medium); }
+</style>
+<style>
+.tw-banner { border: 1px solid var(--color-border-line); border-left: 3px solid var(--color-warn); border-radius: var(--cds-radius); padding: var(--cds-pad-sm) var(--cds-pad-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); max-width: 90ch; }
+.tw-banner b { color: var(--color-fg); }
+.tw-caution { font-size: var(--cds-font-size-caption); color: var(--color-warn); margin: 0; }
+.tw-list { margin: 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: var(--cds-gap-xs); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); max-width: 90ch; }
+.tw-link { color: var(--color-fg); text-decoration: underline; text-underline-offset: 2px; }
+.tw-zbar { position: relative; height: .6rem; min-width: 7rem; background: var(--color-border-line); border-radius: 4px; }
+.tw-zbar i { position: absolute; top: -2px; bottom: -2px; width: 3px; border-radius: 2px; background: var(--color-fg); }
+.tw-zbar u { position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; background: var(--cds-chart-reference); text-decoration: none; }
+</style>
+<div class="tw">
+  <header class="tw-head">
+    <h1 id="top">BABA Twin</h1>
+    <p class="tw-take dash-skeleton" id="takeaway" data-source="nowcast">—</p>
+  </header>
+  <div class="tw-banner" id="banner-main" data-source="notes" hidden></div>
+
+  <nav class="tw-tabs" role="tablist" aria-label="Views">
+    <button class="tw-tab" role="tab" id="tab-nowcast" data-page="nowcast" aria-selected="true">Nowcast</button>
+    <button class="tw-tab" role="tab" id="tab-tree" data-page="tree" aria-selected="false">Driver tree</button>
+    <button class="tw-tab" role="tab" id="tab-moved" data-page="moved" aria-selected="false">What moved</button>
+                <button class="tw-tab" role="tab" id="tab-backtest" data-page="backtest" aria-selected="false">Backtest</button>
+    <button class="tw-tab" role="tab" id="tab-evidence" data-page="evidence" aria-selected="false">Evidence</button>
+  </nav>
+
+  <section class="tw-page" id="nowcast" role="tabpanel" aria-labelledby="tab-nowcast">
+    <div class="tw-row">
+      <span class="tw-chip" data-source="nowcast"><span class="tw-dot" style="background: var(--color-warn)"></span><span id="frozen-text">—</span></span>
+      <span class="tw-note">Median and 80% range from the twin. Benchmarks: last quarter, last year-on-year growth carried forward, and management guidance where it gives any.</span>
+    </div>
+    <div class="tw-cards" id="kpis" data-source="nowcast"></div>
+    <div class="tw-card" id="history-card">
+      <div class="tw-row">
+        <h2 id="history-title">History and nowcast</h2>
+        <select class="tw-sel" id="history-metric" aria-label="Metric"></select>
+      </div>
+      <p class="tw-note">Dots are reported figures. The band is the twin's 80% range; the line is its median. The shaded last quarter is the nowcast.</p>
+      <div class="tw-chart" id="history-chart" data-source="series"></div>
+    </div>
+  </section>
+
+  <section class="tw-page" id="tree" role="tabpanel" aria-labelledby="tab-tree" hidden>
+    <div class="tw-card">
+      <div class="tw-row">
+        <h2>Revenue</h2>
+        <div class="tw-legend" id="tree-legend"></div>
+      </div>
+      <p class="tw-note">Each box is a driver at the last reported quarter. Lines run from a total to the drivers it is built from; dashed lines are estimated relationships. Shading says how much of the estimate comes from data rather than assumption. Click a box for its history and the outside evidence behind it.</p>
+      <div class="tw-tree-wrap">
+        <div class="tw-scroll"><div class="tw-chart tall" id="tree-chart" data-source="tree edges"></div></div>
+        <aside class="tw-card" id="tree-detail" aria-live="polite">
+          <h3 id="detail-title">—</h3>
+          <p class="tw-note" id="detail-desc"></p>
+          <dl class="tw-vs" id="detail-stats"></dl>
+          <div class="tw-chart" id="detail-chart" data-source="series" style="min-height: 180px"></div>
+          <h3>Outside evidence</h3>
+          <ul class="tw-detail-list" id="detail-ev" data-source="evidence"></ul>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="tw-page" id="moved" role="tabpanel" aria-labelledby="tab-moved" hidden>
+    <div class="tw-card">
+      <h2 id="moved-title">What changed between runs</h2>
+      <p class="tw-note" id="moved-note" data-source="notes">—</p>
+      <div class="tw-chart tall" id="moved-chart" data-source="moved"></div>
+    </div>
+  </section>
+
+
+  
+  
+  
+  <section class="tw-page" id="backtest" role="tabpanel" aria-labelledby="tab-backtest" hidden>
+    <div class="tw-card">
+      <div class="tw-row"><h2>Scored against reported figures, one quarter ahead</h2><select class="tw-sel" id="bt-metric" aria-label="Metric"></select></div>
+      <p class="tw-note" id="bt-intro" data-source="notes">—</p>
+      <div class="tw-chart" id="bt-chart" data-source="backtest"></div>
+    </div>
+    <div class="tw-grid">
+      <div class="tw-card"><h2>Error and calibration</h2><p class="tw-note" id="bt-note">—</p>
+        <div class="tw-table-box"><table class="tw-table" id="bt-score" data-source="score"><thead><tr><th>Metric</th><th>Method</th><th class="num">Cuts</th><th class="num">Error</th><th class="num">Bias</th><th class="num">In 80% range</th></tr></thead><tbody></tbody></table></div></div>
+      <div class="tw-card"><h2>Release by release</h2><p class="tw-note">Error is nowcast minus reported, as a share of reported.</p>
+        <div class="tw-table-box"><table class="tw-table" id="bt-rows" data-source="backtest"><thead><tr><th>Quarter</th><th class="num">Reported</th><th class="num">Twin</th><th class="num">Error</th><th>In range</th></tr></thead><tbody></tbody></table></div></div>
+    </div>
+  </section>
+
+  <section class="tw-page" id="evidence" role="tabpanel" aria-labelledby="tab-evidence" hidden>
+    <div class="tw-grid">
+      <div class="tw-card">
+        <h2>Where the model disagrees with the evidence</h2>
+        <p class="tw-note">Outside readings (company commentary, third parties) set against what the fitted twin says for the same period. A gap of more than one standard error of the reading is listed here.</p>
+        <ul class="tw-detail-list" id="disagree" data-source="evidence"></ul>
+      </div>
+      <div class="tw-card">
+        <h2>Weak spots</h2>
+        <ul class="tw-list" id="weak" data-source="notes"></ul>
+      </div>
+    </div>
+    <div class="tw-card">
+      <div class="tw-row">
+        <h2>Every evidence reading</h2>
+        <input class="tw-search" id="ev-search" type="search" placeholder="Search evidence" aria-label="Search evidence">
+      </div>
+      <p class="tw-note">Reading is the figure from the source; error is the standard error I gave it. Model is the twin's median and 80% range for the same quantity. The bar shows the gap in standard errors, from -3 to +3.</p>
+      <div class="tw-table-box">
+        <table class="tw-table" id="ev-table" data-source="evidence" data-row-key="id">
+          <thead><tr>
+            <th data-field="period"><button class="tw-th" data-sort="quarter">Period</button></th>
+            <th data-field="label"><button class="tw-th" data-sort="label">Driver</button></th>
+            <th data-field="evidence" class="num"><button class="tw-th" data-sort="evidence">Reading</button></th>
+            <th data-field="model_p50" class="num"><button class="tw-th" data-sort="model_p50">Model</button></th>
+            <th data-field="z"><button class="tw-th" data-sort="z">Gap</button></th>
+            <th data-field="source">Source</th>
+            <th data-field="notes">How the reading was derived</th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  const CCY = '\u00a5';   // reporting currency glyph (RMB); the engine's usd_* units carry RMB for this twin
+  const fmt = {
+    usd: (v) => CCY + d3.format(',.2f')(v),
+    usd_mm: (v) => Math.abs(v) >= 1000 ? CCY + d3.format(',.1f')(v / 1000) + 'bn' : CCY + d3.format(',.0f')(v) + 'mm',
+    people_mm: (v) => d3.format(',.0f')(v) + 'mm',
+    count_mm: (v) => d3.format(',.1f')(v) + 'mm',
+    ratio: (v) => d3.format('.1%')(v),
+    pct: (v) => d3.format('.0%')(v),
+    usd_per_mille: (v) => CCY + d3.format('.2f')(v),
+    index: (v) => d3.format('.2f')(v),
+    usd_per_share: (v) => CCY + d3.format('.2f')(v),
+    shares_mm: (v) => d3.format(',.0f')(v) + 'mm',
+  };
+  const f = (unit, v) => {
+    if (v == null || !isFinite(v)) return '—';
+    if (fmt[unit]) return fmt[unit](v);
+    if (/^usd_mm/.test(unit)) return fmt.usd_mm(v);
+    return d3.format(',.2~f')(v);
+  };
+  const qlabel = (d) => { const x = new Date(d); return 'Q' + (Math.floor(x.getUTCMonth() / 3) + 1) + ' ' + String(x.getUTCFullYear()).slice(2); };
+  const pinColor = { reported: 'var(--cds-chart-status-critical)', anchored: dash.colors[0], partly: dash.colors[2], assumed: 'var(--cds-chart-muted)' };
+  const pinName = { reported: 'Reported directly', anchored: 'Pinned by data', partly: 'Partly informed', assumed: 'Mostly assumption' };
+  const fail = (el) => { el.replaceChildren(); const p = document.createElement('div'); p.className = 'tw-fail'; p.textContent = 'Failed to load'; el.append(p); };
+  const tip = (box) => { let t = box.querySelector(':scope > .tw-tip'); if (!t) { t = document.createElement('div'); t.className = 'tw-tip'; t.hidden = true; box.append(t); } return t; };
+  const place = (box, t, x, y) => { const w = box.clientWidth; t.hidden = false; const tw = t.offsetWidth; t.style.left = Math.max(0, Math.min(w - tw, x + 12)) + 'px'; t.style.top = Math.max(0, y - 10) + 'px'; };
+  const fan = (box, rows, unit, opts = {}) => {
+    box.replaceChildren();
+    if (!rows.length) { const p = document.createElement('p'); p.className = 'tw-empty'; p.textContent = 'No estimate for this driver.'; box.append(p); return; }
+    const W = Math.max(280, box.clientWidth), H = opts.height || 260;
+    const data = rows.map((r) => ({ ...r, d: new Date(r.quarter) }));
+    const ys = data.flatMap((r) => [r.p10, r.p90, r.reported].filter((v) => v != null));
+    const y = d3.scaleLinear([d3.min(ys), d3.max(ys)], [H - 24, 8]).nice(5);
+    const svg = d3.select(box).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`);
+    const probe = svg.append('text').attr('font-size', 11).text(f(unit, y.domain()[1]));
+    const mL = Math.ceil(probe.node().getComputedTextLength()) + 10; probe.remove();
+    const x = d3.scaleUtc(d3.extent(data, (r) => r.d), [mL, W - 12]);
+    const g = svg.append('g');
+    g.append('g').selectAll('line').data(y.ticks(5)).join('line').attr('x1', mL).attr('x2', W - 12).attr('y1', y).attr('y2', y).attr('stroke', 'var(--cds-chart-grid)');
+    g.append('g').selectAll('text').data(y.ticks(5)).join('text').attr('x', mL - 6).attr('y', y).attr('dy', '0.32em').attr('text-anchor', 'end').attr('font-size', 11).attr('fill', 'var(--color-fg-muted)').text((v) => f(unit, v));
+    const xt = x.ticks(Math.max(2, Math.floor((W - mL) / 90)));
+    g.append('g').selectAll('text').data(xt).join('text').attr('x', x).attr('y', H - 6).attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', 'var(--color-fg-muted)').text((d) => d3.utcFormat('%Y')(d));
+    const nowStart = data.find((r) => r.nowcast);
+    if (nowStart) g.append('rect').attr('x', x(nowStart.d) - 8).attr('y', 8).attr('width', W - 12 - x(nowStart.d) + 8).attr('height', H - 32).attr('fill', 'var(--cds-chart-grid)').attr('opacity', .6);
+    g.append('path').datum(data).attr('fill', dash.colors[0]).attr('fill-opacity', .18).attr('d', d3.area().x((r) => x(r.d)).y0((r) => y(r.p10)).y1((r) => y(r.p90)));
+    g.append('path').datum(data).attr('fill', 'none').attr('stroke', dash.colors[0]).attr('stroke-width', 2).attr('stroke-linecap', 'round').attr('stroke-linejoin', 'round').attr('d', d3.line().x((r) => x(r.d)).y((r) => y(r.p50)));
+    g.append('g').selectAll('circle').data(data.filter((r) => r.reported != null)).join('circle').attr('cx', (r) => x(r.d)).attr('cy', (r) => y(r.reported)).attr('r', 3).attr('fill', 'var(--color-fg)');
+    const last = data[data.length - 1];
+    g.append('circle').attr('cx', x(last.d)).attr('cy', y(last.p50)).attr('r', 4.5).attr('fill', dash.colors[0]).attr('stroke', 'var(--color-panel)').attr('stroke-width', 2);
+    const t = tip(box); const hov = g.append('line').attr('y1', 8).attr('y2', H - 24).attr('stroke', 'var(--cds-chart-axis)').attr('opacity', 0);
+    svg.append('rect').attr('x', mL).attr('y', 0).attr('width', W - mL).attr('height', H).attr('fill', 'transparent')
+      .on('mousemove', (ev) => {
+        const [mx] = d3.pointer(ev); const i = d3.bisectCenter(data.map((r) => +r.d), +x.invert(mx)); const r = data[i];
+        hov.attr('x1', x(r.d)).attr('x2', x(r.d)).attr('opacity', 1);
+        t.replaceChildren();
+        const k = document.createElement('div'); k.className = 'k'; k.textContent = qlabel(r.quarter) + (r.nowcast ? ' · nowcast' : ''); t.append(k);
+        const a = document.createElement('div'); a.textContent = 'Twin ' + f(unit, r.p50) + '  (' + f(unit, r.p10) + ' – ' + f(unit, r.p90) + ')'; t.append(a);
+        if (r.reported != null) { const b = document.createElement('div'); b.textContent = 'Reported ' + f(unit, r.reported); t.append(b); }
+        const rect = box.getBoundingClientRect(); place(box, t, ev.clientX - rect.left, ev.clientY - rect.top);
+      })
+      .on('mouseleave', () => { t.hidden = true; hov.attr('opacity', 0); });
+  };
+  const safeUrl = (u) => /^https:\/\//.test(u || '') ? u : null;
+  const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return 'source'; } };
+  window.tw = { f, fmt, qlabel, pinColor, pinName, fail, tip, place, fan, safeUrl, host, ready: (s) => s.status === 'ok' };
+})();
+</script>
+
+<script>
+(() => {
+  const tabs = [...document.querySelectorAll('.tw-tab')];
+  const show = (id) => {
+    tabs.forEach((t) => t.setAttribute('aria-selected', String(t.dataset.page === id)));
+    document.querySelectorAll('.tw-page').forEach((p) => { p.hidden = p.id !== id; });
+    dash.setLink(id); window.twActive = id; window.dispatchEvent(new Event('tw-show'));
+  };
+  tabs.forEach((t) => t.addEventListener('click', () => show(t.dataset.page)));
+  const named = location.hash.slice(1);
+  window.twActive = 'nowcast';
+  if (tabs.some((t) => t.dataset.page === named)) show(named);
+})();
+</script>
+
+<script>
+(() => {
+  // Narrative text lives in the `notes` dataset ({kind, title?, text, order?}); no figures are typed into the page.
+  const kinds = {
+    banner_main: 'banner-main', banner_sens: 'banner-sens', banner_market: 'banner-market', banner_scen: 'banner-scen',
+  };
+  const plain = { moved_note: 'moved-note', bt_intro: 'bt-intro', mk_grid_note: 'mk-grid-note', mk_rev_note: 'mk-rev-note' };
+  function draw() {
+    const n = dash.data('notes');
+    if (n.status !== 'ok') return;
+    const rows = n.data.slice().sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+    const one = (k) => rows.find((r) => r.kind === k);
+    Object.entries(kinds).forEach(([k, id]) => {
+      const el = document.getElementById(id); const r = one(k); if (!el) return;
+      el.replaceChildren(); el.hidden = !r; if (!r) return;
+      if (r.title) { const b = document.createElement('b'); b.textContent = r.title + ' '; el.append(b); }
+      el.append(r.text);
+    });
+    Object.entries(plain).forEach(([k, id]) => { const el = document.getElementById(id); const r = one(k); if (el && r) el.textContent = r.text; });
+    const mt = one('moved_title'); if (mt) document.getElementById('moved-title').textContent = mt.text;
+    const wk = document.getElementById('weak');
+    wk.replaceChildren(...rows.filter((r) => r.kind === 'weak').map((r) => { const li = document.createElement('li'); li.textContent = r.text; return li; }));
+  }
+  dash.onData(draw);
+})();
+</script>
+<script>
+(() => {
+  const sel = document.getElementById('history-metric');
+  sel.addEventListener('change', () => draw());
+  function draw() {
+    const nc = dash.data('nowcast');
+    const take = document.getElementById('takeaway');
+    const cards = document.getElementById('kpis');
+    if (!tw.ready(nc)) { if (nc.status === 'error') { tw.fail(cards); take.classList.remove('dash-skeleton'); } return; }
+    take.classList.remove('dash-skeleton');
+    const by = Object.fromEntries(nc.data.map((r) => [r.metric, r]));
+    const rv = by['revenue.total'] || nc.data.slice().sort((a, b) => (a.order ?? 99) - (b.order ?? 99))[0];
+    const q = tw.qlabel(rv.quarter);
+    let s = `${q} nowcast: revenue ${tw.f(rv.unit, rv.p50)} (80% range ${tw.f(rv.unit, rv.p10)} to ${tw.f(rv.unit, rv.p90)}).`;
+    if (rv.guide_mid) s += ` Guidance is ${tw.f(rv.unit, rv.guide_low)} to ${tw.f(rv.unit, rv.guide_high)}; the twin sits ${d3.format('+.1%')(rv.p50 / rv.guide_mid - 1)} from the midpoint.`;
+    take.textContent = s;
+    document.getElementById('frozen-text').textContent = rv.frozen_at ? `Forecast frozen ${d3.utcFormat('%b %-d, %Y')(new Date(rv.frozen_at))} on graph ${rv.frozen_graph}` + (rv.next_print ? `; scored when ${q} is reported (${rv.next_print})` : '') : 'No forecast frozen yet';
+    cards.replaceChildren(...nc.data.slice().sort((a, b) => (a.order ?? 99) - (b.order ?? 99)).map((r) => {
+      const k = r.metric, u = r.unit;
+      const c = document.createElement('div'); c.className = 'tw-card'; c.id = 'kpi-' + k.replace(/\./g, '-');
+      const l = document.createElement('div'); l.className = 'tw-kpi-label'; l.textContent = r.label + ' · ' + q;
+      const v = document.createElement('div'); v.className = 'tw-kpi'; v.textContent = tw.f(u, r.p50);
+      v.dataset.source = 'nowcast'; v.dataset.field = 'p50'; v.dataset.where = 'metric=' + encodeURIComponent(k);
+      const rg = document.createElement('div'); rg.className = 'tw-range';
+      const lo = document.createElement('span'); lo.textContent = tw.f(u, r.p10); lo.dataset.source = 'nowcast'; lo.dataset.field = 'p10'; lo.dataset.where = 'metric=' + encodeURIComponent(k);
+      const hi = document.createElement('span'); hi.textContent = tw.f(u, r.p90); hi.dataset.source = 'nowcast'; hi.dataset.field = 'p90'; hi.dataset.where = 'metric=' + encodeURIComponent(k);
+      rg.append('80% range ', lo, ' – ', hi);
+      const dl = document.createElement('dl'); dl.className = 'tw-vs';
+      [['Frozen forecast', 'frozen_p50'], ['Last quarter', 'naive'], ['Last yoy carried', 'seasonal'], ['Guidance midpoint', 'guide_mid'], [rv.baseline_label || 'Earlier run', 'baseline_p50']].forEach(([lab, fld]) => {
+        if (r[fld] == null) return;
+        const dt = document.createElement('dt'); dt.textContent = lab;
+        const dd = document.createElement('dd'); dd.textContent = tw.f(u, r[fld]); dd.dataset.source = 'nowcast'; dd.dataset.field = fld; dd.dataset.where = 'metric=' + encodeURIComponent(k);
+        dl.append(dt, dd);
+      });
+      c.append(l, v, rg, dl);
+      if (r.caution) { const cp = document.createElement('p'); cp.className = 'tw-caution'; cp.textContent = r.caution; c.append(cp); }
+      return c;
+    }));
+    if (!sel.options.length) {
+      const tr = dash.data('tree');
+      if (tw.ready(tr)) tr.data.slice().sort((a, b) => a.rank - b.rank || a.label.localeCompare(b.label)).forEach((n) => sel.append(new Option(n.label, n.leaf)));
+      if (sel.options.length) sel.value = by['revenue.total'] ? 'revenue.total' : rv.metric;
+    }
+    const sr = dash.data('series'); const box = document.getElementById('history-chart');
+    if (sr.status === 'error') return tw.fail(box);
+    if (!tw.ready(sr) || window.twActive !== 'nowcast') return;
+    const k = sel.value || rv.metric;
+    const tr = dash.data('tree'); const node = tw.ready(tr) ? tr.data.find((n) => n.leaf === k) : null;
+    document.getElementById('history-title').textContent = (node ? node.label : k) + ': history and nowcast';
+    tw.fan(box, sr.data.filter((r) => r.leaf === k), node ? node.unit : (by[k] ? by[k].unit : ''), { height: 280 });
+  }
+  dash.onData(draw); window.addEventListener('tw-show', draw);
+})();
+</script>
+
+<script>
+(() => {
+  let picked = 'revenue.total';
+  const legend = document.getElementById('tree-legend');
+  legend.replaceChildren(...Object.keys(tw.pinName).map((k) => { const s = document.createElement('span'); const w = document.createElement('i'); w.className = 'tw-sw'; w.style.background = tw.pinColor[k]; s.append(w, tw.pinName[k]); return s; }));
+  function detail() {
+    const tr = dash.data('tree'), sr = dash.data('series'), ev = dash.data('evidence');
+    if (!tw.ready(tr)) return;
+    const n = tr.data.find((r) => r.leaf === picked) || tr.data[0];
+    document.getElementById('detail-title').textContent = n.label;
+    document.getElementById('detail-desc').textContent = n.description || n.leaf;
+    const dl = document.getElementById('detail-stats'); dl.replaceChildren();
+    const add = (k, v, fld) => { const a = document.createElement('dt'); a.textContent = k; const b = document.createElement('dd'); b.textContent = v; if (fld) { b.dataset.source = 'tree'; b.dataset.field = fld; b.dataset.where = 'leaf=' + encodeURIComponent(n.leaf); } dl.append(a, b); };
+    add('Last reported quarter', tw.f(n.unit, n.p50_last), 'p50_last');
+    add('80% range', tw.f(n.unit, n.p10_last) + ' – ' + tw.f(n.unit, n.p90_last));
+    add('Source of the estimate', tw.pinName[n.pin]);
+    if (n.post_prior_sd != null) add('Uncertainty left vs prior', d3.format('.0%')(n.post_prior_sd), 'post_prior_sd');
+    const box = document.getElementById('detail-chart');
+    if (tw.ready(sr)) tw.fan(box, sr.data.filter((r) => r.leaf === n.leaf), n.unit, { height: 180 });
+    const ul = document.getElementById('detail-ev'); ul.replaceChildren();
+    if (tw.ready(ev)) {
+      const mine = ev.data.filter((r) => r.leaf === n.leaf).sort((a, b) => b.quarter.localeCompare(a.quarter));
+      if (!mine.length) { const li = document.createElement('li'); li.className = 'tw-empty'; li.textContent = 'No outside readings for this driver; it is set by reported figures and the structure.'; ul.append(li); }
+      mine.forEach((r) => {
+        const li = document.createElement('li');
+        const h = document.createElement('div'); h.textContent = r.period + ' · reading ' + tw.f(r.unit, r.evidence) + ' · model ' + tw.f(r.unit, r.model_p50);
+        h.className = Math.abs(r.z) > 1 ? 'warn' : ''; h.dataset.source = 'evidence'; h.dataset.field = 'model_p50'; h.dataset.where = 'id=' + encodeURIComponent(r.id);
+        const p = document.createElement('div'); p.className = 'tw-note'; p.textContent = r.notes;
+        li.append(h, p); ul.append(li);
+      });
+    }
+  }
+  function draw() {
+    const tr = dash.data('tree'), ed = dash.data('edges'); const box = document.getElementById('tree-chart');
+    if (tr.status === 'error' || ed.status === 'error') return tw.fail(box);
+    if (!tw.ready(tr) || !tw.ready(ed) || window.twActive !== 'tree') return;
+    box.replaceChildren();
+    const nodes = tr.data.map((d) => ({ ...d })); const byId = Object.fromEntries(nodes.map((d) => [d.leaf, d]));
+    const links = ed.data.filter((e) => byId[e.parent] && byId[e.child]);
+    const cols = d3.group(nodes, (d) => d.rank); const maxR = d3.max(nodes, (d) => d.rank);
+    const NW = 170, NH = 40, CG = 48, RG = 8;
+    const tallest = d3.max([...cols.values()], (c) => c.length);
+    const W = (maxR + 1) * NW + maxR * CG + 16, H = tallest * (NH + RG) + 16;
+    for (let r = 0; r <= maxR; r++) {
+      const col = cols.get(r) || [];
+      col.forEach((d) => { const ps = links.filter((e) => e.child === d.leaf && byId[e.parent].y != null).map((e) => byId[e.parent].y); d._k = ps.length ? d3.mean(ps) : 0; });
+      col.sort((a, b) => a._k - b._k || a.label.localeCompare(b.label));
+      const off = (tallest - col.length) * (NH + RG) / 2;
+      col.forEach((d, i) => { d.x = 8 + r * (NW + CG); d.y = 8 + off + i * (NH + RG); });
+    }
+    box.style.width = W + 'px'; box.style.minHeight = H + 'px';
+    const svg = d3.select(box).append('svg').attr('width', W).attr('height', H).attr('viewBox', `0 0 ${W} ${H}`);
+    const link = svg.append('g').attr('fill', 'none').selectAll('path').data(links).join('path')
+      .attr('d', (e) => { const a = byId[e.parent], b = byId[e.child]; const x1 = a.x + NW, y1 = a.y + NH / 2, x2 = b.x, y2 = b.y + NH / 2; return `M${x1},${y1}C${(x1 + x2) / 2},${y1} ${(x1 + x2) / 2},${y2} ${x2},${y2}`; })
+      .attr('stroke', 'var(--cds-chart-axis)').attr('stroke-opacity', .35).attr('stroke-dasharray', (e) => e.kind === 'estimated' ? '4 3' : null);
+    const g = svg.append('g').selectAll('g').data(nodes).join('g').attr('class', (d) => 'tw-node' + (d.leaf === picked ? ' is-sel' : ''))
+      .attr('transform', (d) => `translate(${d.x},${d.y})`).attr('tabindex', 0).attr('role', 'button').attr('aria-label', (d) => d.label);
+    g.append('rect').attr('width', NW).attr('height', NH).attr('rx', 6).attr('fill', 'var(--color-bg)').attr('stroke', (d) => tw.pinColor[d.pin]);
+    g.append('rect').attr('width', 5).attr('height', NH).attr('rx', 2).attr('fill', (d) => tw.pinColor[d.pin]);
+    g.append('text').attr('x', 12).attr('y', 16).attr('font-size', 11.5).attr('fill', 'var(--color-fg)').text((d) => d.label.length > 26 ? d.label.slice(0, 25) + '…' : d.label);
+    g.append('text').attr('x', 12).attr('y', 31).attr('font-size', 11).attr('fill', 'var(--color-fg-muted)').attr('font-variant-numeric', 'tabular-nums').text((d) => tw.f(d.unit, d.p50_last) + (d.evidence ? '  ·  ' + d.evidence + ' reading' + (d.evidence > 1 ? 's' : '') : ''));
+    const hi = (leaf) => link.attr('stroke-opacity', (e) => e.parent === leaf || e.child === leaf ? .9 : .2).attr('stroke', (e) => e.parent === leaf || e.child === leaf ? 'var(--color-fg)' : 'var(--cds-chart-axis)');
+    const pick = (d) => { picked = d.leaf; g.attr('class', (x) => 'tw-node' + (x.leaf === picked ? ' is-sel' : '')); hi(picked); detail(); };
+    g.on('click', (ev, d) => pick(d)).on('keydown', (ev, d) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); pick(d); } })
+      .on('mouseenter', (ev, d) => hi(d.leaf)).on('mouseleave', () => hi(picked));
+    hi(picked); detail();
+  }
+  dash.onData(draw); window.addEventListener('tw-show', draw);
+})();
+</script>
+
+<script>
+(() => {
+  function draw() {
+    const mv = dash.data('moved'); const box = document.getElementById('moved-chart');
+    if (mv.status === 'error') return tw.fail(box);
+    if (!tw.ready(mv) || window.twActive !== 'moved') return;
+    box.replaceChildren();
+    const rows = mv.data.filter((r) => r.shift_sd != null && isFinite(r.shift_sd)).sort((a, b) => Math.abs(b.shift_sd) - Math.abs(a.shift_sd)).slice(0, 16);
+    const W = Math.max(320, box.clientWidth), RH = 26, H = rows.length * RH + 30;
+    const svg = d3.select(box).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`);
+    const probe = svg.append('text').attr('font-size', 12);
+    const lw = d3.max(rows, (r) => { probe.text(r.label); return probe.node().getComputedTextLength(); }) + 12;
+    const vw = d3.max(rows, (r) => { probe.text(tw.f(r.unit, r.before) + ' → ' + tw.f(r.unit, r.after)); return probe.node().getComputedTextLength(); }) + 12; probe.remove();
+    const m = d3.max(rows, (r) => Math.abs(r.shift_sd)) || 1;
+    const x = d3.scaleLinear([-m, m], [lw, Math.max(lw + 120, W - vw)]).nice();
+    const y = (i) => 20 + i * RH;
+    svg.append('line').attr('x1', x(0)).attr('x2', x(0)).attr('y1', 10).attr('y2', H - 4).attr('stroke', 'var(--cds-chart-reference)');
+    svg.append('g').selectAll('text').data(x.ticks(4)).join('text').attr('x', x).attr('y', 10).attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', 'var(--color-fg-muted)').text((v) => d3.format('+.1~f')(v) + ' sd');
+    const row = svg.append('g').selectAll('g').data(rows).join('g').attr('transform', (r, i) => `translate(0,${y(i)})`);
+    row.append('text').attr('x', lw - 8).attr('y', RH / 2).attr('dy', '0.32em').attr('text-anchor', 'end').attr('font-size', 12).attr('fill', 'var(--color-fg)').text((r) => r.label);
+    row.append('rect').attr('x', (r) => Math.min(x(0), x(r.shift_sd))).attr('y', 6).attr('height', Math.max(6, (RH - 12))).attr('rx', 4)
+      .attr('width', (r) => Math.abs(x(r.shift_sd) - x(0))).attr('fill', (r) => r.shift_sd >= 0 ? dash.colors[0] : dash.colors[1]).attr('fill-opacity', (r) => r.sd_ratio < 0.9 ? 1 : .55);
+    row.append('text').attr('x', W - 4).attr('y', RH / 2).attr('dy', '0.32em').attr('text-anchor', 'end').attr('font-size', 11).attr('fill', 'var(--color-fg-muted)').attr('font-variant-numeric', 'tabular-nums').text((r) => tw.f(r.unit, r.before) + ' → ' + tw.f(r.unit, r.after));
+  }
+  dash.onData(draw); window.addEventListener('tw-show', draw);
+})();
+</script>
+
+<script>
+(() => {
+  let sortKey = 'quarter', asc = false;
+  document.querySelectorAll('#ev-table .tw-th').forEach((b) => b.addEventListener('click', () => { const k = b.dataset.sort; asc = sortKey === k ? !asc : k !== 'quarter'; sortKey = k; draw(); }));
+  document.getElementById('ev-search').addEventListener('input', () => draw());
+  function draw() {
+    if (window.twActive !== 'evidence') return;
+    const ev = dash.data('evidence'); const dis = document.getElementById('disagree'); const tb = document.querySelector('#ev-table tbody');
+    if (ev.status === 'error') { tw.fail(dis); return; }
+    if (!tw.ready(ev)) return;
+    const off = ev.data.filter((r) => Math.abs(r.z) > 1).sort((a, b) => Math.abs(b.z) - Math.abs(a.z));
+    dis.replaceChildren(...(off.length ? off : [null]).map((r) => {
+      const li = document.createElement('li');
+      if (!r) { li.className = 'tw-empty'; li.textContent = 'Every reading sits within one standard error of the model.'; return li; }
+      const h = document.createElement('div'); const b = document.createElement('b'); b.textContent = r.label; h.append(b, ' · ' + r.period + ' · reading ' + tw.f(r.unit, r.evidence) + ', model ');
+      const p = document.createElement('span'); p.className = 'warn'; p.textContent = tw.f(r.unit, r.model_p50); p.dataset.source = 'evidence'; p.dataset.field = 'model_p50'; p.dataset.where = 'id=' + encodeURIComponent(r.id); h.append(p, ' (' + d3.format('+.1f')(r.z) + ' standard errors)');
+      li.append(h); return li;
+    }));
+    const qy = document.getElementById('ev-search').value.trim().toLowerCase();
+    const rows = ev.data.filter((r) => !qy || (r.label + ' ' + r.period + ' ' + r.notes + ' ' + tw.host(r.source)).toLowerCase().includes(qy))
+      .sort((a, b) => { const x = a[sortKey], y = b[sortKey]; const c = typeof x === 'number' ? x - y : String(x).localeCompare(String(y)); return asc ? c : -c; });
+    document.querySelectorAll('#ev-table th').forEach((th) => { const b = th.querySelector('.tw-th'); th.setAttribute('aria-sort', b && b.dataset.sort === sortKey ? (asc ? 'ascending' : 'descending') : 'none'); });
+    tb.replaceChildren(...rows.map((r) => {
+      const tr = document.createElement('tr'); tr.dataset.key = r.id;
+      const td = (txt, cls) => { const c = document.createElement('td'); if (cls) c.className = cls; c.textContent = txt; tr.append(c); return c; };
+      td(r.period); td(r.label);
+      td(tw.f(r.unit, r.evidence) + (r.evidence_sd ? ' ± ' + tw.f(r.unit, r.evidence_sd) : ''), 'num');
+      td(tw.f(r.unit, r.model_p50) + ' (' + tw.f(r.unit, r.model_p10) + ' – ' + tw.f(r.unit, r.model_p90) + ')', 'num');
+      const c = document.createElement('td'); const bar = document.createElement('div'); bar.className = 'tw-zbar';
+      const mid = document.createElement('u'); const mk = document.createElement('i'); const zc = Math.max(-3, Math.min(3, r.z || 0));
+      mk.style.left = 'calc(' + ((zc + 3) / 6 * 100) + '% - 1.5px)'; if (Math.abs(r.z) > 1) mk.style.background = 'var(--color-warn)'; bar.append(mid, mk);
+      const lab = document.createElement('div'); lab.textContent = d3.format('+.1f')(r.z); c.append(lab, bar); tr.append(c);
+      const sc = document.createElement('td'); const u = tw.safeUrl(r.source);
+      if (u) { const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.className = 'tw-link'; a.textContent = tw.host(u); sc.append(a, ' · ' + d3.utcFormat('%b %-d, %Y')(new Date(r.known_at))); } else sc.textContent = 'n/a';
+      tr.append(sc); td(r.notes);
+      return tr;
+    }));
+  }
+  dash.onData(draw); window.addEventListener('tw-show', draw);
+})();
+</script>
+
+<script>
+(() => {
+  const M = { twin: 'Twin', naive: 'Last quarter', seasonal: 'Last yoy carried', guide_mid: 'Guide midpoint', guide_cal: 'Guide x recent beat' };
+  const sel = document.getElementById('bt-metric'); sel.addEventListener('change', () => draw());
+  const tdn = (tr, t, c) => { const td = document.createElement('td'); td.textContent = t; if (c) td.className = c; tr.append(td); };
+  const pct = (v, d = 1) => (v == null ? '—' : (v >= 0 ? '+' : '') + v.toFixed(d) + '%');
+  function draw() {
+    const bt = dash.data('backtest'), sc = dash.data('score'), nt = dash.data('notes'); const box = document.getElementById('bt-chart');
+    if (bt.status === 'error' || sc.status === 'error') return tw.fail(box);
+    if (!tw.ready(bt) || !tw.ready(sc) || window.twActive !== 'backtest') return;
+    const lab = {}, uni = {};
+    bt.data.forEach((r) => { lab[r.leaf] = r.label || r.leaf; uni[r.leaf] = r.unit || 'usd_mm'; });
+    if (!sel.options.length) {
+      const leaves = [...new Set(bt.data.map((r) => r.leaf))];
+      const first = leaves.includes('revenue.total') ? ['revenue.total'] : [];
+      first.concat(leaves.filter((l) => !first.includes(l))).forEach((k) => sel.add(new Option(lab[k], k)));
+    }
+    const k = sel.value, u = uni[k];
+    const rows = bt.data.filter((r) => r.leaf === k && r.actual != null).sort((a, b) => a.quarter < b.quarter ? -1 : 1);
+    box.replaceChildren();
+    if (!rows.length) { const p = document.createElement('p'); p.className = 'tw-empty'; p.textContent = 'No scored releases for this driver.'; box.append(p); return; }
+    const W = Math.max(320, box.clientWidth), H = 280, m = {l: 52, r: 12, t: 12, b: 26};
+    const svg = d3.select(box).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`);
+    const xs = d3.scalePoint(rows.map((r) => r.quarter), [m.l, W - m.r]).padding(0.4);
+    const lo = d3.min(rows, (r) => Math.min(r.p10, r.actual)), hi = d3.max(rows, (r) => Math.max(r.p90, r.actual));
+    const y = d3.scaleLinear([lo - (hi - lo) * 0.05, hi + (hi - lo) * 0.05], [H - m.b, m.t]).nice();
+    svg.append('g').selectAll('text').data(y.ticks(5)).join('text').attr('x', m.l - 6).attr('y', y).attr('dy', '0.32em').attr('text-anchor', 'end').attr('font-size', 11).attr('fill', 'var(--color-fg-muted)').text((v) => tw.f(u, v));
+    svg.append('g').selectAll('line').data(y.ticks(5)).join('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y).attr('y2', y).attr('stroke', 'var(--color-border-line)');
+    svg.append('g').selectAll('text').data(rows).join('text').attr('x', (r) => xs(r.quarter)).attr('y', H - 8).attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', 'var(--color-fg-muted)').text((r) => tw.qlabel(r.quarter));
+    svg.append('path').datum(rows).attr('fill', dash.colors[0]).attr('fill-opacity', .18).attr('d', d3.area().x((r) => xs(r.quarter)).y0((r) => y(r.p10)).y1((r) => y(r.p90)));
+    svg.append('path').datum(rows).attr('fill', 'none').attr('stroke', dash.colors[0]).attr('stroke-width', 2).attr('d', d3.line().x((r) => xs(r.quarter)).y((r) => y(r.p50)));
+    const gc = rows.filter((r) => r.guide_cal != null);
+    if (gc.length) svg.append('g').selectAll('path').data(gc).join('path').attr('transform', (r) => `translate(${xs(r.quarter)},${y(r.guide_cal)})`).attr('d', d3.symbol(d3.symbolDiamond, 50)()).attr('fill', 'none').attr('stroke', 'var(--color-fg-muted)').attr('stroke-width', 1.5);
+    svg.append('g').selectAll('circle').data(rows).join('circle').attr('cx', (r) => xs(r.quarter)).attr('cy', (r) => y(r.actual)).attr('r', 4).attr('fill', 'var(--color-fg)');
+    const tb = document.querySelector('#bt-rows tbody'); tb.replaceChildren();
+    rows.slice().reverse().forEach((r) => { const tr = document.createElement('tr'); const e = (r.p50 / r.actual - 1) * 100;
+      tdn(tr, tw.qlabel(r.quarter)); tdn(tr, tw.f(u, r.actual), 'num'); tdn(tr, tw.f(u, r.p50), 'num'); tdn(tr, pct(e), 'num'); tdn(tr, r.actual >= r.p10 && r.actual <= r.p90 ? 'yes' : 'no'); tb.append(tr); });
+    const sb = document.querySelector('#bt-score tbody'); sb.replaceChildren();
+    const order = Object.keys(M);
+    sc.data.filter((r) => r.leaf === k).sort((a, b) => order.indexOf(a.model) - order.indexOf(b.model)).forEach((r) => { const tr = document.createElement('tr');
+      tdn(tr, lab[r.leaf] || r.leaf); tdn(tr, M[r.model] || r.model); tdn(tr, String(r.n), 'num'); tdn(tr, r.mape == null ? '—' : r.mape.toFixed(1) + '%', 'num'); tdn(tr, pct(r.bias), 'num'); tdn(tr, r.coverage80 == null ? '—' : Math.round(r.coverage80 * 100) + '%', 'num'); sb.append(tr); });
+    // The summary sentence is computed from the score rows shown, so it cannot drift from the table.
+    const tw1 = sc.data.find((r) => r.leaf === k && r.model === 'twin');
+    const bench = sc.data.filter((r) => r.leaf === k && r.model !== 'twin' && r.mape != null).sort((a, b) => a.mape - b.mape)[0];
+    let s = tw1 ? `${lab[k]}: the twin is off by ${tw1.mape.toFixed(1)}% on average one quarter ahead over ${tw1.n} releases` + (tw1.coverage80 != null ? `, with ${Math.round(tw1.coverage80 * 100)}% of actuals inside its 80% range` : '') + '.' : '';
+    if (tw1 && bench) s += ` The best simple benchmark (${M[bench.model] || bench.model}) is off by ${bench.mape.toFixed(1)}%.`;
+    const cav = nt.status === 'ok' ? nt.data.find((r) => r.kind === 'bt_caveat') : null;
+    document.getElementById('bt-note').textContent = s + (cav ? ' ' + cav.text : '');
+  }
+  dash.onData(draw); window.addEventListener('tw-show', draw);
+})();
+</script>

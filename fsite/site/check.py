@@ -23,7 +23,10 @@ from .prov import ROOT, check_item, sha256
 DIST = ROOT / "site" / "dist"
 PROV = ROOT / "site" / "src" / "data" / "provenance.json"
 LABEL = re.compile(r"^(p10|p50|p90|p10–p90|p10–p50–p90|R[1-9][0-9]?a?|v[1-3]|SHA-256|[0-9]{1,2}-[KQ]|10-Q/10-K)$")
-SKIP = {"script", "style", "template", "head", "svg", "code", "pre"}
+SKIP = {"script", "style", "template", "head", "svg", "code", "pre", "footer"}
+# The strict "every digit is traced" rule applies to the forecast-record appendix only (Thomas, 15 Dec 2026). Traced spans
+# are verified on every page; showcase pages state their sources per figure instead (published/theses.json).
+APPENDIX = {"record", "track-record", "backtests", "preregistered", "record-coverage", "record-meta", "record-googl", "record-dash", "methodology"}
 
 
 class Page(HTMLParser):
@@ -111,7 +114,7 @@ def main() -> int:
         if sha256(f) != h:
             errors.append(f"{f}: changed since the pages were generated")
     for page in sorted(DIST.rglob("*.html")):
-        if "_observablehq" in page.parts or "_npm" in page.parts:
+        if "_observablehq" in page.parts or "_npm" in page.parts or "twins" in page.parts:
             continue
         pages += 1
         p = Page()
@@ -125,10 +128,13 @@ def main() -> int:
             n_checked += 1
             if e:
                 errors.append(f"{rel}: {e}")
-        for tok in p.bare:
-            errors.append(f"{rel}: untraced number {tok!r}")
+        if page.stem in APPENDIX:
+            for tok in p.bare:
+                errors.append(f"{rel}: untraced number {tok!r}")
     errors += vendor_violations(items)
     errors += charts()
+    missing = APPENDIX - {p.stem for p in DIST.glob("*.html")}
+    errors += [f"appendix page {m}.html missing from the build" for m in sorted(missing)]
     print(f"provenance check: {pages} pages, {n_checked} numbers re-derived from {len(reg['files'])} files, {len(errors)} failures")
     for e in errors[:60]:
         print("  FAIL", e)

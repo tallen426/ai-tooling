@@ -1,0 +1,1648 @@
+<style>
+/* Layout: header + takeaway, tab bar, one page at a time. Cards on the panel color; big numbers in serif. */
+#dash-root { --dash-gutter: var(--cds-pad-lg); }
+.tw { display: flex; flex-direction: column; gap: var(--cds-gap-lg); font-family: var(--font-anthropic-sans); max-width: 1320px; margin-inline: auto; }
+.tw-head { display: flex; flex-direction: column; gap: var(--cds-gap-xs); }
+.tw-head h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; text-wrap: balance; }
+.tw-take { color: var(--color-fg-muted); font-size: var(--cds-font-size-body); max-width: 72ch; margin: 0; }
+.tw-tabs { display: flex; flex-wrap: wrap; gap: var(--cds-gap-xs); border-bottom: 1px solid var(--color-border-line); }
+.tw-tab { appearance: none; background: none; border: 0; border-bottom: 2px solid transparent; padding: var(--cds-pad-sm) var(--cds-pad-md); font: inherit; font-size: var(--cds-font-size-body); color: var(--color-fg-muted); cursor: pointer; }
+.tw-tab[aria-selected="true"] { color: var(--color-fg); border-bottom-color: var(--color-fg); }
+.tw-tab:focus-visible, .tw-node:focus-visible, .tw-sel:focus-visible, .tw-th:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
+.tw-page { display: flex; flex-direction: column; gap: var(--cds-gap-lg); }
+.tw-page[hidden] { display: none; }
+.tw-grid { display: grid; gap: var(--cds-gap-md); grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }
+.tw-cards { display: grid; gap: var(--cds-gap-md); grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
+.tw-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: flex; flex-direction: column; gap: var(--cds-gap-sm); min-width: 0; }
+.tw-card h2, .tw-card h3 { margin: 0; font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); }
+.tw-note { margin: 0; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); max-width: 80ch; }
+.tw-kpi-label { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); letter-spacing: .02em; }
+.tw-kpi { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; line-height: 1.1; }
+.tw-range { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
+.tw-vs { display: grid; grid-template-columns: auto 1fr; gap: 2px var(--cds-gap-sm); font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+.tw-vs dt { color: var(--color-fg-muted); }
+.tw-vs dd { margin: 0; text-align: right; }
+.tw-chip { display: inline-flex; align-items: center; gap: var(--cds-gap-xs); font-size: var(--cds-font-size-caption); padding: 2px var(--cds-pad-sm); border: 1px solid var(--color-border-line); border-radius: 999px; color: var(--color-fg-muted); width: fit-content; }
+.tw-dot { width: .5rem; height: .5rem; border-radius: 50%; display: inline-block; }
+.tw-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cds-gap-sm); justify-content: space-between; }
+.tw-sel { font: inherit; font-size: var(--cds-font-size-caption); padding: 2px var(--cds-pad-sm); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); background: var(--color-bg); color: var(--color-fg); }
+.tw-chart { position: relative; width: 100%; min-height: 260px; }
+.tw-chart.tall { min-height: 420px; }
+.tw-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); border-radius: var(--cds-radius); box-shadow: var(--cds-shadow-popover); padding: var(--cds-pad-xs) var(--cds-pad-sm); font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; white-space: nowrap; z-index: 2; }
+.tw-tip .k { color: var(--cds-text-secondary); }
+.tw-scroll { overflow-x: auto; }
+.tw-tree-wrap { display: grid; gap: var(--cds-gap-md); grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1100px) { .tw-tree-wrap { grid-template-columns: minmax(0, 1fr) 24rem; } }
+.tw-node { cursor: pointer; }
+.tw-node rect { stroke-width: 1px; }
+.tw-node.is-sel rect { stroke-width: 2.5px; }
+.tw-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.tw-legend span { display: inline-flex; align-items: center; gap: var(--cds-gap-xs); }
+.tw-sw { width: .8rem; height: .8rem; border-radius: 3px; display: inline-block; border: 1px solid var(--color-border-line); }
+.tw-table-box { max-height: 30rem; overflow: auto; }
+.tw-table { width: 100%; border-collapse: collapse; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+.tw-table th { position: sticky; top: 0; background: var(--color-panel); text-align: left; font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); }
+.tw-table td { padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); vertical-align: top; }
+.tw-table td.num, .tw-table th.num { text-align: right; }
+.tw-th { appearance: none; background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; }
+.tw-bar { height: .45rem; border-radius: 4px; background: var(--color-border-line); position: relative; min-width: 4rem; }
+.tw-bar i { position: absolute; inset: 0 auto 0 0; border-radius: 4px; }
+.tw-search { font: inherit; font-size: var(--cds-font-size-caption); padding: var(--cds-pad-xs) var(--cds-pad-sm); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); background: var(--color-bg); color: var(--color-fg); min-width: 0; flex: 1 1 14rem; max-width: 22rem; }
+.tw-detail-list { display: flex; flex-direction: column; gap: var(--cds-gap-sm); margin: 0; padding: 0; list-style: none; font-size: var(--cds-font-size-caption); }
+.tw-detail-list li { border-top: 1px solid var(--color-border-line); padding-top: var(--cds-gap-xs); }
+.tw-empty { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: 0; }
+.tw-fail { display: flex; align-items: center; justify-content: center; gap: var(--cds-gap-xs); color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); min-height: inherit; }
+.tw-fail::before { content: ""; width: .375rem; height: .375rem; border-radius: 50%; background: var(--color-bad); }
+[data-dash-source-state=empty]:not(:has(*)) { color: transparent; }   /* only a bare placeholder; a container a tab fills later keeps its text */
+[data-dash-source-state=refreshing] { opacity: .5; transition: opacity var(--cds-dur-slow); }
+.tw .good { color: var(--color-ok); }
+.tw .bad { color: var(--color-bad); }
+.tw .warn { color: var(--color-warn); }
+.tw b { font-weight: var(--cds-font-weight-medium); }
+</style>
+<style>
+.tw-banner { border: 1px solid var(--color-border-line); border-left: 3px solid var(--color-warn); border-radius: var(--cds-radius); padding: var(--cds-pad-sm) var(--cds-pad-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); max-width: 90ch; }
+.tw-banner b { color: var(--color-fg); }
+.tw-caution { font-size: var(--cds-font-size-caption); color: var(--color-warn); margin: 0; }
+.tw-list { margin: 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: var(--cds-gap-xs); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); max-width: 90ch; }
+.tw-link { color: var(--color-fg); text-decoration: underline; text-underline-offset: 2px; }
+.tw-zbar { position: relative; height: .6rem; min-width: 7rem; background: var(--color-border-line); border-radius: 4px; }
+.tw-zbar i { position: absolute; top: -2px; bottom: -2px; width: 3px; border-radius: 2px; background: var(--color-fg); }
+.tw-zbar u { position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; background: var(--cds-chart-reference); text-decoration: none; }
+</style>
+<div class="tw">
+  <header class="tw-head">
+    <h1 id="top">META Twin</h1>
+    <p class="tw-take dash-skeleton" id="takeaway" data-source="nowcast">—</p>
+  </header>
+  <div class="tw-banner"><b>Approved structure (M001 to M012 and M014a–c, 28 Oct 2026).</b> The nowcast, driver tree, histories and evidence run on the full approved chain. New on 28 Oct: the ads history layer (M014a: Reels and Feed shares, ad load by surface, time per user, click-through and conversion indices) and the ads engine (M014b–c), which now forecasts impressions and price in place of the trend fades and the AI-capacity overlay. Earlier changes still in force: M011 (Meta's separately disclosed legal charges in their own node; no charge assumed from Q4), M009 (dollar-basket translation of APAC and Rest-of-world prices) and M012 (Meta's revenue guide as one beat-adjusted soft reading). Sampling is NUTS with a neural-transport preconditioner, one chain (the memory limit of the run), 0 divergences. Every reported series fits within its precision; the capex cash/finance-lease split and buybacks did not converge, so read those lines as unidentified. The Q4 forecast frozen on 22 Oct stays as the scored record. Observation noise is floored at 1% of each level.</div>
+
+  <nav class="tw-tabs" role="tablist" aria-label="Views">
+    <button class="tw-tab" role="tab" id="tab-nowcast" data-page="nowcast" aria-selected="true">Nowcast</button>
+    <button class="tw-tab" role="tab" id="tab-print" data-page="print" aria-selected="false">Q3 print</button>
+    <button class="tw-tab" role="tab" id="tab-outlook" data-page="outlook" aria-selected="false">Outlook</button>
+    <button class="tw-tab" role="tab" id="tab-ads" data-page="ads" aria-selected="false">Ads engine</button>
+    <button class="tw-tab" role="tab" id="tab-muse" data-page="muse" aria-selected="false">Muse</button>
+    <button class="tw-tab" role="tab" id="tab-market" data-page="market" aria-selected="false">Market</button>
+    <button class="tw-tab" role="tab" id="tab-reaction" data-page="reaction" aria-selected="false">Earnings reaction</button>
+    <button class="tw-tab" role="tab" id="tab-guide" data-page="guide" aria-selected="false">Guidance &amp; ad price</button>
+    <button class="tw-tab" role="tab" id="tab-tree" data-page="tree" aria-selected="false">Driver tree</button>
+    <button class="tw-tab" role="tab" id="tab-moved" data-page="moved" aria-selected="false">What moved</button>
+    <button class="tw-tab" role="tab" id="tab-aispend" data-page="aispend" aria-selected="false">AI spend</button>
+    <button class="tw-tab" role="tab" id="tab-backtest" data-page="backtest" aria-selected="false">Backtest</button>
+    <button class="tw-tab" role="tab" id="tab-evidence" data-page="evidence" aria-selected="false">Evidence</button>
+  </nav>
+
+  <section class="tw-page" id="nowcast" role="tabpanel" aria-labelledby="tab-nowcast">
+    <div class="tw-row">
+      <span class="tw-chip" data-source="nowcast"><span class="tw-dot" style="background: var(--color-warn)"></span><span id="frozen-text">—</span></span>
+      <span class="tw-note">Median and 80% range from the twin. Benchmarks: last quarter, last year-on-year growth carried forward, and Meta's own guide.</span>
+    </div>
+    <div class="tw-cards" id="kpis" data-source="nowcast"></div>
+    <div class="tw-card" id="history-card">
+      <div class="tw-row">
+        <h2 id="history-title">History and nowcast</h2>
+        <select class="tw-sel" id="history-metric" aria-label="Metric"></select>
+      </div>
+      <p class="tw-note">Dots are reported figures. The band is the twin's 80% range; the line is its median. The shaded last quarter is the nowcast.</p>
+      <div class="tw-chart" id="history-chart" data-source="series"></div>
+    </div>
+  </section>
+
+  <section class="tw-page" id="print" role="tabpanel" aria-labelledby="tab-print" hidden>
+    <div class="tw-banner"><b>Q3 26 print (21 Oct 2026): evidence, not structure.</b> Reported figures are grade A (release, 10-Q, prepared remarks, follow-up call transcript). Main-call figures come from a third-party transcript (grade B). Consensus is as reported by the named outlet before the print. The scorecard grades the forecast frozen on 14 Oct, a week before the print. The Q4 26 nowcast on the first tab was frozen on 22 Oct and will be scored after the Q4 release.</div>
+    <div class="tw-card">
+      <h2>How the frozen nowcast did</h2>
+      <p class="tw-note" id="pr-score-note">—</p>
+      <div class="tw-table-box"><table class="tw-table" id="pr-score" data-source="print_q3"><thead><tr><th>Metric</th><th class="num">Reported</th><th class="num">Twin p10</th><th class="num">Twin median</th><th class="num">Twin p90</th><th class="num">Twin error</th><th>In 80% range</th><th class="num">Consensus error</th><th class="num">Guide-mid error</th><th class="num">Last-yoy error</th></tr></thead><tbody></tbody></table></div>
+    </div>
+    <div class="tw-grid">
+      <div class="tw-card"><h2>Print vs consensus</h2>
+        <div class="tw-table-box"><table class="tw-table" id="pr-beat" data-source="print_q3"><thead><tr><th>Line</th><th class="num">Actual</th><th class="num">Consensus</th><th class="num">Gap</th><th>Consensus source</th><th>Note</th></tr></thead><tbody></tbody></table></div></div>
+      <div class="tw-card"><h2>Guidance changes</h2>
+        <div class="tw-table-box"><table class="tw-table" id="pr-guide" data-source="print_q3"><thead><tr><th>Item</th><th>Before</th><th>Now</th><th>Note</th></tr></thead><tbody></tbody></table></div></div>
+    </div>
+    <div class="tw-card">
+      <div class="tw-row"><h2>What Meta disclosed, by driver</h2><select class="tw-sel" id="pr-drv" aria-label="Driver"></select></div>
+      <div class="tw-table-box"><table class="tw-table" id="pr-kpi" data-source="print_q3"><thead><tr><th>Driver</th><th>Metric</th><th>Value</th><th>Grade</th><th>Source</th></tr></thead><tbody></tbody></table></div>
+    </div>
+    <div class="tw-grid">
+      <div class="tw-card"><h2>Street price targets after the print</h2><p class="tw-note" id="pr-street-note">—</p>
+        <div class="tw-table-box"><table class="tw-table" id="pr-street" data-source="print_q3"><thead><tr><th>Firm</th><th>Rating</th><th class="num">Old</th><th class="num">New</th><th class="num">Change</th></tr></thead><tbody></tbody></table></div></div>
+      <div class="tw-card"><h2>Tape</h2>
+        <div class="tw-table-box"><table class="tw-table" id="pr-tape" data-source="print_q3"><thead><tr><th>When</th><th class="num">Price</th><th class="num">vs prior close</th></tr></thead><tbody></tbody></table></div>
+        <p class="tw-note">Options priced a move of about ±7% before the print. Prices from StockAnalysis, Forbes and Reuters (grade B).</p></div>
+    </div>
+  </section>
+
+  <section class="tw-page" id="outlook" role="tabpanel" aria-labelledby="tab-outlook" hidden>
+    <div class="tw-banner"><b>Approved structure (M001 to M012, M014a–c); rule parameters are judgments.</b> This tab runs the 14 behaviour rules on the post-print estimate. Impressions and price come from the ads engine (users × time per user × ad load; advertiser budgets that respond to return on ad spend; click and conversion gains that grow with AI compute), whose pass-through speed and ad-load headroom are calibrated on the 2024–26 hindcast. The other rules are not fitted: capex follows revenue and cash flow, costs follow revenue, debt and buybacks respond to cash, and the users and other-revenue drifts fade. Capex follows the M010 re-anchored intensity target (median 0.66 of trailing revenue). The tab compares them with the same model without rules. Meta gave no 2027 capex or expense figures; the 2027 range is the rules' view, not guidance.</div>
+    <div class="tw-card">
+      <div class="tw-row"><h2>Where each line goes</h2>
+        <span class="tw-row"><select class="tw-sel" id="ol-series" aria-label="Series"></select>
+        <label class="tw-note"><input type="checkbox" id="ol-base"> Show model without rules</label></span></div>
+      <p class="tw-note" id="ol-note">—</p>
+      <div class="tw-chart tall" id="ol-chart" data-source="outlook"></div>
+      <p class="tw-note">Dots are reported. Line: median with rules; band: 80% range. Dashed: median and range of the same model without behaviour rules (cut at the chart edge when it explodes). Shaded: the nowcast quarters. Cash-flow lines are raw simulations; shares are not linked to buybacks yet, so EPS is rough beyond a few quarters.</p>
+    </div>
+    <div class="tw-card">
+      <h2>Fiscal years</h2>
+      <div class="tw-table-box"><table class="tw-table" id="ol-fy" data-source="outlook_fy"><thead><tr><th>Year</th><th class="num">Low (p10)</th><th class="num">Median</th><th class="num">High (p90)</th><th class="num">Median without rules</th></tr></thead><tbody></tbody></table></div>
+    </div>
+    <div class="tw-card">
+      <div class="tw-row"><h2>What if AI ranking pays off more or less?</h2><select class="tw-sel" id="ol-s-series" aria-label="Series"></select></div>
+      <div class="tw-grid">
+        <label class="tw-note">AI ranking payoff — <b id="ol-roi-v">Prior median (2.5% CVR)</b><br><input type="range" id="ol-roi" min="0" max="4" step="1" value="2" style="width:100%"></label>
+        <label class="tw-note">Capex target: share of trailing revenue — <b id="ol-iota-v">58%</b><br><input type="range" id="ol-iota" min="0" max="4" step="1" value="2" style="width:100%"></label>
+      </div>
+      <p class="tw-note" id="ol-s-note">—</p>
+      <div class="tw-chart" id="ol-s-chart" data-source="outlook_grid"></div>
+      <p class="tw-note">Each position pins the two parameters for every simulated path (their own uncertainty is removed); everything else keeps its prior. Dashed line: the default (prior median, 58%). The payoff ladder sets the ads engine's long-run conversion and click gains and how slowly today's fitted gains fade: Stalls = 0.5%/0.5% a year, half-life 1 year (the scaling-plateau world); Weak = 1.2%/1.0%, 2 years; Prior median = 2.5%/2.0%, 4 years; Strong = 4%/3%, 7 years; Compounding = 5%/4%, 10 years (the AI-compounding world without its step changes). It replaced the old payoff-per-dollar rule (M014c). The hindcast could not narrow these settings, so they rest on priors: Meta reported +2–5% conversion gains from individual ranking-model launches in 2024–26. In conversation the same scenarios run on any values, not just these five steps.</p>
+    </div>
+    <div class="tw-card">
+      <h2>How the rules did in the hindcast</h2>
+      <p class="tw-note">This scorecard is for the rule set of 19 Oct, before the ads engine replaced the impression and price rules; the engine's own hindcast is on the Ads engine tab. Four refits as of Q4 23, Q2 24, Q4 24 and Q2 25, each projected forward and scored against what Meta reported. Bias is the median's signed error (negative = too low); in-range is the share of actuals inside the 80% range; width is that range as a share of the median. The rules sharpen capex, operating income and cash flow by 30–50% without losing coverage; revenue is about the same, slightly better. Four cutoffs in one boom, and the structure was tuned with sight of them.</p>
+      <div class="tw-table-box"><table class="tw-table" id="ol-score" data-source="outlook_score"><thead><tr><th>Series</th><th>Version</th><th>Horizon</th><th class="num">Bias</th><th class="num">Avg abs error</th><th class="num">In 80% range</th><th class="num">Range width</th></tr></thead><tbody></tbody></table></div>
+    </div>
+    <div class="tw-card">
+      <h2>The rules</h2>
+      <div class="tw-table-box"><table class="tw-table" id="ol-rules" data-source="outlook_rules"><thead><tr><th>Rule</th><th>Applies to</th><th>What it does</th><th>Priors (judgment)</th></tr></thead><tbody></tbody></table></div>
+    </div>
+  </section>
+
+  <section class="tw-page" id="tree" role="tabpanel" aria-labelledby="tab-tree" hidden>
+    <div class="tw-card">
+      <div class="tw-row">
+        <h2>How Meta's revenue is built</h2>
+        <div class="tw-legend" id="tree-legend"></div>
+      </div>
+      <p class="tw-note">Each box is a driver at the last reported quarter. Lines run from a total to the drivers it is built from; dashed lines are estimated relationships (euro price to EUR/USD). Shading says how much of the estimate comes from data rather than assumption. Click a box for its history and the outside evidence behind it.</p>
+      <div class="tw-tree-wrap">
+        <div class="tw-scroll"><div class="tw-chart tall" id="tree-chart" data-source="tree edges"></div></div>
+        <aside class="tw-card" id="tree-detail" aria-live="polite">
+          <h3 id="detail-title">—</h3>
+          <p class="tw-note" id="detail-desc"></p>
+          <dl class="tw-vs" id="detail-stats"></dl>
+          <div class="tw-chart" id="detail-chart" data-source="series" style="min-height: 180px"></div>
+          <h3>Outside evidence</h3>
+          <ul class="tw-detail-list" id="detail-ev" data-source="evidence"></ul>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="tw-page" id="moved" role="tabpanel" aria-labelledby="tab-moved" hidden>
+    <div class="tw-card">
+      <h2>What the Q3 26 print moved</h2>
+      <p class="tw-note">Each driver's median at the last reported quarter (Q3 26) in the post-print run against the pre-print run (15 Oct). Shift is in units of the pre-print run's uncertainty; a fully coloured bar means the new run also tightened the estimate. The biggest moves are the legal charge in G&amp;A and everything below it (operating income, tax, EPS), which the pre-print run did not know about.</p>
+      <div class="tw-chart tall" id="moved-chart" data-source="moved"></div>
+    </div>
+  </section>
+
+  <section class="tw-page" id="aispend" role="tabpanel" aria-labelledby="tab-aispend" hidden>
+    <div class="tw-banner"><b>Two layers.</b> The first chart is an offline vintage model fitted to Meta's reported D&amp;A. The second card shows the same capex-to-depreciation link running inside the estimator (change packets M004 and M005, approved). The revenue scenarios further down are my assumptions, not forecasts.</div>
+    <div class="tw-card">
+      <div class="tw-row"><h2>Capex now, depreciation later</h2><select class="tw-sel" id="ai-scn" aria-label="Capex scenario"><option value="low">Capex low</option><option value="mid" selected>Capex mid</option><option value="high">Capex high</option></select></div>
+      <p class="tw-note" id="ai-scn-note">—</p>
+      <div class="tw-chart" id="ai-dep-chart" data-source="ai_spend"></div>
+      <p class="tw-note">Top: capex including finance-lease principal. Bottom: D&amp;A. Dots are reported; the line is the fitted model; the band spans three assumptions for how long construction in progress takes to enter service (4, 6 or 8 quarters). Fit error is within 3% for the last six quarters.</p>
+    </div>
+    <div class="tw-card">
+      <div class="tw-row"><h2>The same link inside the estimator</h2><select class="tw-sel" id="ai-mdl-node" aria-label="Series"><option value="dep_amort" selected>D&amp;A</option><option value="op_income">Operating income</option><option value="opex_total">Total costs and expenses</option><option value="capex_total">Capex</option><option value="revenue_total">Revenue</option></select></div>
+      <p class="tw-note" id="ai-mdl-note">—</p>
+      <div class="tw-chart" id="ai-mdl-chart" data-source="ai_model"></div>
+      <p class="tw-note">Dots are reported. The line is the estimator's median and the band its 80% range (approved structure M004 and M005: capex builds asset stocks that depreciate into D&amp;A, and D&amp;A flows into the four cost lines). The dashed line is the offline model above (mid capex). Ranges come from NUTS sampling that passed convergence checks; observation noise is floored at 1% of each reported level, so fits to reported values are loose by construction.</p>
+    </div>
+    <div class="tw-card">
+      <div class="tw-row"><h2>The revenue the spend has to earn</h2>
+        <select class="tw-sel" id="ai-rate" aria-label="Required return"><option value="0.08">Return 8%</option><option value="0.1" selected>Return 10%</option><option value="0.12">Return 12%</option></select>
+        <select class="tw-sel" id="ai-margin" aria-label="Contribution margin"><option value="0.6">Margin 60%</option><option value="0.75" selected>Margin 75%</option><option value="0.9">Margin 90%</option></select></div>
+      <p class="tw-note">Growth capex is capex above the 2024 run rate ($39bn a year). Required revenue each year = (extra D&amp;A + return x extra net book value) / contribution margin on that revenue after other costs.</p>
+      <div class="tw-cards" id="ai-hurdle-cards" data-source="ai_hurdle"></div>
+      <div class="tw-table-box"><table class="tw-table" id="ai-need" data-source="ai_hurdle"><thead><tr><th>Total revenue growth 2027–28</th><th>Trend growth</th><th>Year</th><th class="num">Revenue</th><th class="num">Above trend</th><th class="num">Required</th><th class="num">Share of above-trend needed</th></tr></thead><tbody></tbody></table></div>
+      <p class="tw-note">Trend is 2025 revenue grown at 10% or 15% a year. A share near or above 100% means the extra spend would have to explain all growth beyond trend. Mid capex scenario.</p>
+    </div>
+    <div class="tw-card">
+      <h2>2028 AI revenue cases against the hurdle</h2>
+      <p class="tw-note" id="ai-bridge-note">—</p>
+      <div class="tw-chart" id="ai-bridge-chart" data-source="ai_bridge"></div>
+      <div class="tw-table-box"><table class="tw-table" id="ai-mon" data-source="ai_bridge"><thead><tr><th>Line</th><th class="num">Low</th><th class="num">Base</th><th class="num">High</th><th>Basis</th></tr></thead><tbody></tbody></table></div>
+    </div>
+    <div class="tw-grid">
+      <div class="tw-card"><h2>Recommendation systems: conversion lift to price</h2>
+        <p class="tw-note">Annual ad revenue effect at today's base ($237bn annualized) if ranking lifts conversions by the row amount and advertisers pass the stated share through in price.</p>
+        <div class="tw-table-box"><table class="tw-table" id="ai-grid" data-source="ai_recsys"><thead><tr><th>Conversion lift</th><th class="num">25% passed through</th><th class="num">50%</th><th class="num">75%</th></tr></thead><tbody></tbody></table></div>
+        <p class="tw-note" id="ai-eng-note">—</p></div>
+      <div class="tw-card"><h2>What the evidence supports</h2>
+        <ul class="tw-list">
+          <li>Direction is solid: Meta's papers and posts show quality rising log-linearly with compute, and conversion lifts of 3–6% per release (Facebook +15.7% in Q2 26 per the call).</li>
+          <li>Size is the gap: lifts are online tests for targeted users, not additive, and a conversion lift reaches revenue only through bids, demand and ad load.</li>
+          <li>Persistence is the swing factor: about 70% of the base 2028 case is recommendation gains compounding for three more years.</li>
+          <li>Only the ads line has measured evidence. Messaging has a run rate ($2bn paid WhatsApp), the Muse API a list price, and the rest is assumption.</li>
+        </ul></div>
+    </div>
+    <div class="tw-card">
+      <div class="tw-row"><h2>Claims ledger</h2><select class="tw-sel" id="ai-area" aria-label="Area"><option value="">All areas</option></select></div>
+      <div class="tw-table-box"><table class="tw-table" id="ai-ledger" data-source="ai_ledger"><thead><tr><th>Source</th><th>Claim</th><th>Basis</th><th>Caveat</th></tr></thead><tbody></tbody></table></div>
+    </div>
+  </section>
+
+  <section class="tw-page" id="backtest" role="tabpanel" aria-labelledby="tab-backtest" hidden>
+    <div class="tw-card">
+      <div class="tw-row"><h2>Scored against first-reported figures</h2><select class="tw-sel" id="bt-metric" aria-label="Metric"></select></div>
+      <p class="tw-note">Ten releases, Q1 24 to Q2 26. Each point re-fits the twin on data known the day before the release, then compares its nowcast with the number Meta first reported. Only the data is point-in-time: the structure and priors were designed in Oct 2026, so this flatters the twin somewhat. Dots are reported figures, the band is the 80% range, the line is the median, diamonds are Meta's guide scaled by its recent beat (total revenue only).</p>
+      <div class="tw-chart" id="bt-chart" data-source="backtest"></div>
+    </div>
+    <div class="tw-grid">
+      <div class="tw-card"><h2>Mean absolute error by method</h2><p class="tw-note" id="bt-note">—</p>
+        <div class="tw-table-box"><table class="tw-table" id="bt-score" data-source="score"><thead><tr><th>Metric</th><th>Method</th><th class="num">Releases</th><th class="num">Error</th><th class="num">Bias</th><th class="num">In 80% range</th></tr></thead><tbody></tbody></table></div></div>
+      <div class="tw-card"><h2>Release by release</h2><p class="tw-note">Error is nowcast minus reported, as a share of reported.</p>
+        <div class="tw-table-box"><table class="tw-table" id="bt-rows" data-source="backtest"><thead><tr><th>Quarter</th><th class="num">Reported</th><th class="num">Twin</th><th class="num">Error</th><th>In range</th></tr></thead><tbody></tbody></table></div></div>
+    </div>
+  </section>
+
+  <section class="tw-page" id="ads" role="tabpanel" aria-labelledby="tab-ads" hidden>
+    <div class="tw-banner" id="ad-banner"><b>Ads engine (M014b–c, approved 28 Oct 2026; now drives the forecast's impressions and price).</b> Impressions = daily users × time per user × ad load by surface; price = advertiser budgets that respond to return on ad spend, over impressions; click and conversion quality improve with installed AI compute. It starts from the fitted history layer (M014a, approved) and its structural parameters are calibrated on the 2024–26 hindcast. Not investment advice.</div>
+    <div class="tw-card">
+      <div class="tw-row"><h2>Pick a world</h2><select class="tw-sel" id="ad-world" aria-label="World"></select></div>
+      <p class="tw-note" id="ad-world-note">—</p>
+    </div>
+    <div class="tw-cards" id="ad-kpis" data-source="ads_engine"></div>
+    <div class="tw-card">
+      <h2>Every world: ad revenue and EPS</h2>
+      <p class="tw-note">Medians across simulated paths. The first row is the previous forecast (trend fades on impressions and price, retired with M014c), kept for comparison. Click a row to select the world.</p>
+      <div class="tw-table-box"><table class="tw-table" id="ad-worlds" data-source="ads_engine"><thead><tr><th>World</th><th class="num">FY2027 ad revenue</th><th class="num">FY2028</th><th class="num">FY2030</th><th class="num">FY2030 EPS</th><th class="num">vs previous FY2030</th></tr></thead><tbody></tbody></table></div>
+    </div>
+    <div class="tw-grid">
+      <div class="tw-card"><h2>What drives growth, Q4 26 to Q4 30</h2>
+        <div class="tw-chart" id="ad-bridge" data-source="ads_engine"></div>
+        <p class="tw-note">Run-rate ad revenue growth (seasonally adjusted, log points) split exactly into its drivers. Higher return on ad spend for advertisers is value Meta does not capture, so it subtracts.</p></div>
+      <div class="tw-card"><h2>Ad revenue: engine vs previous forecast</h2>
+        <div class="tw-chart" id="ad-fan" data-source="ads_engine"></div>
+        <div class="tw-legend" id="ad-fan-leg"></div>
+        <p class="tw-note">Quarterly ad revenue; band = 80% range of the engine's base world.</p></div>
+    </div>
+    <div class="tw-grid">
+      <div class="tw-card"><h2>Impressions and price, % yoy</h2>
+        <div class="tw-chart" id="ad-ip" data-source="ads_engine"></div>
+        <div class="tw-legend" id="ad-ip-leg"></div>
+        <p class="tw-note">Fitted history to Q3 26, then the engine's base world (solid) and the retired trend fades (dashed).</p></div>
+      <div class="tw-card"><h2>Surfaces: Reels and new surfaces</h2>
+        <div class="tw-chart" id="ad-surf" data-source="ads_engine"></div>
+        <div class="tw-legend" id="ad-surf-leg"></div>
+        <p class="tw-note">Reels share of ad-eligible time, of impressions and of ad revenue; Threads, WhatsApp Status and messaging share of time (from Q1 27). Base world.</p></div>
+    </div>
+    <div class="tw-grid">
+      <div class="tw-card"><h2>Hindcast: does the engine track 2024–26?</h2>
+        <div class="tw-row"><select class="tw-sel" id="ad-hc-series" aria-label="Series"></select></div>
+        <div class="tw-chart" id="ad-hc" data-source="ads_engine"></div>
+        <div class="tw-legend" id="ad-hc-leg"></div>
+        <p class="tw-note" id="ad-hc-note">—</p></div>
+      <div class="tw-card"><h2>Pass-through and conversion gains (FY2030)</h2>
+        <div class="tw-table-box"><table class="tw-table" id="ad-grid" data-source="ads_engine"><thead></thead><tbody></tbody></table></div>
+        <p class="tw-note">Rows: share of a value gain advertisers price in within the quarter (the rest follows at the calibrated speed). Columns: long-run annual conversion-rate gain from ranking. Cell: FY2030 ad revenue and EPS, base world otherwise.</p></div>
+    </div>
+    <div class="tw-card">
+      <h2>What to watch: when each world shows up in the data</h2>
+      <p class="tw-note">For each world, the first quarter in which its year-on-year reading differs from the base world's on the same simulated path by at least 2 points for figures Meta reports (impressions, price, revenue) or 4 points for outside panels (time per user, click-through rate), in the same direction on at least 80% of paths. The thresholds are judgments about what a quarter's data can distinguish. Cells also show the median gap in Q4 27. Worlds that only diverge after 2028 cannot be told apart from the base for at least two years.</p>
+      <div class="tw-table-box"><table class="tw-table" id="ad-watch" data-source="ads_engine"><thead></thead><tbody></tbody></table></div>
+    </div>
+    <div class="tw-card">
+      <h2>Fitted history: what moved impressions and price</h2>
+      <p class="tw-note">Year-on-year log change by driver, from the history layer (M014a). Impressions = users + time + ad load; price = CTR + CVR + value per conversion − ROAS.</p>
+      <div class="tw-table-box"><table class="tw-table" id="ad-hist" data-source="ads_engine"><thead><tr><th>Quarter</th><th class="num">Users</th><th class="num">Time</th><th class="num">Ad load</th><th class="num">Impressions</th><th class="num">CTR</th><th class="num">CVR</th><th class="num">Value per conv.</th><th class="num">ROAS</th><th class="num">Price</th></tr></thead><tbody></tbody></table></div>
+    </div>
+    <div class="tw-card">
+      <h2>Assumptions: prior and calibrated</h2>
+      <p class="tw-note">Engine parameters, their prior median and the median after the hindcast calibration (80% range). "Width kept" near 100% means the hindcast could not narrow it: the result rests on the prior.</p>
+      <div class="tw-table-box"><table class="tw-table" id="ad-params" data-source="ads_engine"><thead><tr><th>Parameter</th><th class="num">Prior median</th><th class="num">Calibrated median</th><th class="num">80% range</th><th class="num">Width kept</th></tr></thead><tbody></tbody></table></div>
+    </div>
+  </section>
+  <section class="tw-page" id="muse" role="tabpanel" aria-labelledby="tab-muse" hidden>
+    <div class="tw-banner"><b>Proposed structure (M013, 22 Oct 2026), not approved; every input is a judgment.</b> Muse is six weeks old, so nothing here is fitted. The Muse programme turns users, shopping, ads, subscriptions, the models API and cost to serve into revenue and cost lines that flow through the approved twin to EPS and the market layer. Priors come from four research lanes (users, agentic commerce, in-agent ads, subscriptions/API/cost); a "world" pins the consumer behaviour and the business model, everything else keeps its prior spread. Deltas compare the same simulated draws with and without Muse. The models business (API, Muse Code) is the same in every world and shown separately. Not investment advice.</div>
+    <div class="tw-card">
+      <div class="tw-row"><h2>Pick a world</h2>
+        <div class="tw-row"><select class="tw-sel" id="mu-beh" aria-label="Consumer behaviour"></select><select class="tw-sel" id="mu-model" aria-label="Business model"></select></div></div>
+      <p class="tw-note" id="mu-world-note">—</p>
+      <p class="tw-caution" id="mu-status" hidden></p>
+    </div>
+    <div class="tw-cards" id="mu-kpis" data-source="muse"></div>
+    <div class="tw-card">
+      <h2>Every world in 2030: consumer Muse revenue and its effect on EPS</h2>
+      <p class="tw-note">Cell: FY2030 consumer Muse revenue (subscriptions, commerce, ads; excludes the models business), median, then the change in FY2030 EPS from the consumer agent alone (after its cost to serve, tax and the twin's other rules). Click a cell to select it.</p>
+      <div class="tw-table-box"><table class="tw-table" id="mu-grid" data-source="muse"><thead></thead><tbody></tbody></table></div>
+    </div>
+    <div class="tw-grid">
+      <div class="tw-card"><h2>Revenue by stream and cost to serve</h2>
+        <div class="tw-chart" id="mu-stack" data-source="muse"></div>
+        <div class="tw-legend" id="mu-stack-leg"></div>
+        <p class="tw-note" id="mu-stack-note">—</p></div>
+      <div class="tw-card"><h2>Users</h2>
+        <div class="tw-chart" id="mu-users" data-source="muse"></div>
+        <p class="tw-note">Medians, monthly and daily users (mm). Meta reported more than 10M people set up Muse in about six weeks and about 25% use it on a given day (Q3 26 call); third-party estimates of daily users range from about 1.3M to 2.7M.</p></div>
+    </div>
+    <div class="tw-card">
+      <h2>Commerce fee or ads, with the same users</h2>
+      <p class="tw-note" id="mu-seuf-note">—</p>
+      <div class="tw-table-box"><table class="tw-table" id="mu-seuf" data-source="muse"><thead><tr><th>Behaviour</th><th>Year</th><th class="num">2% fee</th><th class="num">2.5% paid placement</th><th class="num">In-agent ads</th><th class="num">Fee that would match ads</th><th class="num">Ad revenue per daily user</th><th class="num">Ads beat the fee (share of draws)</th></tr></thead><tbody></tbody></table></div>
+    </div>
+    <div class="tw-grid">
+      <div class="tw-card"><h2>Commerce lever (Steady world, FY2030)</h2>
+        <div class="tw-row"><label class="tw-range" for="mu-take">Fee per transaction <b id="mu-take-v"></b></label><input type="range" id="mu-take" min="0" max="5" step="1" value="3"></div>
+        <div class="tw-row"><label class="tw-range" for="mu-shop">Share of users who shop</label><select class="tw-sel" id="mu-shop"></select></div>
+        <dl class="tw-vs" id="mu-take-out"></dl>
+        <p class="tw-note">A fee drives merchants out (Shopify keeps catalogues default-on only for AI platforms that charge nothing), so GMV in reach falls once any fee is charged.</p></div>
+      <div class="tw-card"><h2>Ads lever (Steady world, FY2030)</h2>
+        <div class="tw-row"><label class="tw-range" for="mu-arp">Ad revenue per US &amp; Canada daily user at maturity <b id="mu-arp-v"></b></label><input type="range" id="mu-arp" min="0" max="4" step="1" value="2"></div>
+        <div class="tw-row"><label class="tw-range" for="mu-ast">Ads start</label><select class="tw-sel" id="mu-ast"></select></div>
+        <dl class="tw-vs" id="mu-ads-out"></dl>
+        <p class="tw-note">Ads ramp over about five years from their start, so FY2030 shows only the first part of the ramp; the table above shows later years.</p></div>
+      <div class="tw-card"><h2>Cost lever (Steady world, FY2030)</h2>
+        <div class="tw-row"><label class="tw-range" for="mu-cost">Per-user computer and storage cost per daily user per month at launch <b id="mu-cost-v"></b></label><input type="range" id="mu-cost" min="0" max="2" step="1" value="1"></div>
+        <div class="tw-row"><label class="tw-range" for="mu-dec">Annual decline in that cost</label><select class="tw-sel" id="mu-dec"></select></div>
+        <dl class="tw-vs" id="mu-cost-out"></dl>
+        <p class="tw-note">Cost to serve has two parts: model inference (falls fast: Meta targets more than a 10x efficiency gain within a year) and each user's own cloud computer and storage, which falls only with hardware prices unless Meta suspends or shares idle machines. Meta has given no cost figures.</p></div>
+    </div>
+    <div class="tw-card">
+      <h2>Assumptions</h2>
+      <p class="tw-note">Each prior's 10th, 50th and 90th percentile, and the value a world pins. Edit the priors in change packet M013.</p>
+      <div class="tw-table-box"><table class="tw-table" id="mu-params" data-source="muse"><thead><tr><th>Assumption</th><th class="num">p10</th><th class="num">Median</th><th class="num">p90</th><th>Pinned by worlds</th></tr></thead><tbody></tbody></table></div>
+    </div>
+    <div class="tw-card">
+      <div class="tw-row"><h2>Key evidence</h2><select class="tw-sel" id="mu-lane" aria-label="Research lane"></select></div>
+      <div class="tw-table-box"><table class="tw-table" id="mu-ev" data-source="muse"><thead><tr><th>Metric</th><th>Value</th><th>Period</th><th>Grade</th><th>How it is used</th><th>Source</th></tr></thead><tbody></tbody></table></div>
+    </div>
+  </section>
+  <section class="tw-page" id="market" role="tabpanel" aria-labelledby="tab-market" hidden>
+    <div class="tw-banner"><b>Approved structure (M008, 22 Oct 2026); market rules are judgments.</b> This tab adds the stock to the twin: price and the P/E multiple become outputs, and the share count responds to price (stock compensation issues more shares when the price is low, buybacks retire fewer). Fundamentals are the post-print run. The market rules are judgments informed by about 15 quarterly points; the valuation uses a 9% discount rate, 3% terminal growth and 20% return on new capital, which are assumptions, not estimates. Share counts are in pre-split units: the Class C dividend (one non-voting share per Class A/B share, effective 19 Jan 2027, 10-Q note 14) works like a 2-for-1 split, and share counts in post-split filings will be converted back to pre-split units on ingest, and post-split prices doubled to match, so the history stays continuous (convention approved 22 Oct). Nothing here is investment advice.</div>
+    <div class="tw-cards" id="mk-kpis" data-source="mkt_main"></div>
+    <div class="tw-card">
+      <h2>What is priced in?</h2>
+      <p class="tw-note" id="mk-priced">—</p>
+      <div class="tw-row"><h3>Value per share under different assumptions</h3><label class="tw-note">Return on new capital <select class="tw-sel" id="mk-roic" aria-label="Return on new capital"></select></label></div>
+      <p class="tw-note">Median value per share across the twin's simulated futures (discounted cash flow of free cash flow after stock compensation, plus a terminal value). Rows are discount rates, columns terminal growth. Green: the median value is above today's price; the second line is the share of simulated futures worth more than the price.</p>
+      <div class="tw-table-box"><table class="tw-table" id="mk-val"><thead></thead><tbody></tbody></table></div>
+    </div>
+    <div class="tw-card">
+      <div class="tw-row"><h2>Price, multiple, EPS and shares</h2><select class="tw-sel" id="mk-series" aria-label="Series"></select></div>
+      <p class="tw-note" id="mk-fan-note">—</p>
+      <div class="tw-chart tall" id="mk-fan" data-source="mkt_fan"></div>
+      <p class="tw-note">Dots: quarterly average price and the reported values. Line: median; band: 80% range. Shaded: the quarters Meta has not yet reported. The multiple is price over the last four quarters of EPS and mean-reverts to about 24x; price is multiple times earnings, so it inherits the earnings uncertainty.</p>
+    </div>
+    <div class="tw-grid">
+      <div class="tw-card">
+        <h2>Twin against the Street</h2>
+        <p class="tw-note">Consensus is the mean (and range) of public aggregators for each fiscal year; the twin is its own median and 80% range. Gap is the twin median relative to consensus.</p>
+        <div class="tw-table-box"><table class="tw-table" id="mk-cons"><thead><tr><th>Line</th><th>Year</th><th class="num">Twin low</th><th class="num">Twin median</th><th class="num">Twin high</th><th class="num">Street</th><th class="num">Gap</th></tr></thead><tbody></tbody></table></div>
+      </div>
+      <div class="tw-card">
+        <h2>Fourth-quarter 2026 nowcast (reports late Jan 2027; date not yet announced)</h2>
+        <p class="tw-caution">No legal charge is assumed for Q4 (an approved judgment in M011): the New Mexico civil penalty, remaining youth trials and the contingent settlement tranche could add one.</p>
+        <div class="tw-table-box"><table class="tw-table" id="mk-next"><thead><tr><th>Line</th><th class="num">Low (p10)</th><th class="num">Median</th><th class="num">High (p90)</th></tr></thead><tbody></tbody></table></div>
+        <p class="tw-note">Meta's Q4 revenue guide is on the Nowcast tab beside the twin's range. EPS here is underlying and pre-split.</p>
+      </div>
+    </div>
+    <div class="tw-card">
+      <h2>The feedback loop: price, buybacks, shares and EPS (2028 and 2030)</h2>
+      <p class="tw-note">Four versions of the same simulated futures. The loop is: earnings set the multiple, the multiple sets the price, the price sets how many shares stock compensation issues and buybacks retire, and the share count feeds back into EPS. Buybacks come from free cash flow, which capex absorbs, so net share count rises in the base case.</p>
+      <div class="tw-table-box"><table class="tw-table" id="mk-refl"><thead><tr><th>Version</th><th class="num">Shares 2028</th><th class="num">EPS 2028</th><th class="num">Buybacks 2028</th><th class="num">Price 2028</th><th class="num">Shares 2030</th><th class="num">EPS 2030</th><th class="num">Price 2030</th></tr></thead><tbody></tbody></table></div>
+    </div>
+    <div class="tw-card">
+      <h2>Which levers move value most</h2>
+      <p class="tw-note" id="mk-torn-note">—</p>
+      <div id="mk-torn" data-source="mkt_main"></div>
+    </div>
+    <div class="tw-card">
+      <h2>What if AI ranking pays off more or less, or the multiple differs?</h2>
+      <div class="tw-grid">
+        <label class="tw-note">AI ranking payoff — <b id="mk-roi-v">Prior median (2.5% CVR)</b><br><input type="range" id="mk-roi" min="0" max="4" step="1" value="2" style="width:100%"></label>
+        <label class="tw-note">Capex target: share of trailing revenue — <b id="mk-iota-v">58%</b><br><input type="range" id="mk-iota" min="0" max="4" step="1" value="2" style="width:100%"></label>
+        <label class="tw-note">Long-run P/E — <b id="mk-pe-v">24x</b><br><input type="range" id="mk-pe" min="0" max="4" step="1" value="2" style="width:100%"></label>
+      </div>
+      <div class="tw-cards" id="mk-slide-out"></div>
+      <p class="tw-note">Each slider pins its settings for every simulated path (their own uncertainty is removed). The payoff ladder runs from the scaling-plateau world's ranking settings to the AI-compounding world's (details on the Outlook tab). The first two change the fundamentals (price follows through the multiple); the third changes only the multiple. Value per share uses the default discount-rate assumptions. Compare with the current price in the summary above.</p>
+    </div>
+  </section>
+
+  <section class="tw-page" id="reaction" role="tabpanel" aria-labelledby="tab-reaction" hidden>
+    <div class="tw-banner"><b>Exploratory analysis, outside the estimated graph.</b> 20 earnings releases (Q4 21 to Q3 26), one regime. Q3 26 added 22 Oct using the 4:22pm ET print and the prior beta (0.91). The abnormal return is the move on the session after the release minus what the Nasdaq-100 and the stock's own beta imply. Small sample: read coefficients as direction and rough size, not as a forecast. The mean absolute move is about 10%, so even a perfect model leaves most of the move unexplained.</div>
+    <div class="tw-cards" id="rx-kpis" data-source="rx_main"></div>
+    <div class="tw-card">
+      <h2>Revenue against consensus, and the stock's reaction</h2>
+      <div class="tw-chart" id="rx-scatter" data-source="rx_main"></div>
+      <p class="tw-note">Each dot is one release. Horizontal: reported revenue relative to the consensus estimate just before the release. Vertical: the abnormal return the next session. Line: the single-variable fit (about +2.4 points of return per 1% beat, t = 2.4).</p>
+    </div>
+    <div class="tw-grid">
+      <div class="tw-card">
+        <h2>Which surprises line up with the move</h2>
+        <div class="tw-table-box"><table class="tw-table" id="rx-cor"><thead><tr><th>Surprise or guide</th><th class="num">Releases</th><th class="num">Rank corr.</th><th class="num">Corr.</th></tr></thead><tbody></tbody></table></div>
+        <p class="tw-note">Capex news correlates negatively (bigger guided spend, weaker reaction), but that period also coincides with the AI build-out regime change.</p>
+      </div>
+      <div class="tw-card">
+        <h2>Small models</h2>
+        <div class="tw-table-box"><table class="tw-table" id="rx-mod"><thead><tr><th>Model</th><th class="num">n</th><th class="num">R²</th><th class="num">Leave-one-out error</th></tr></thead><tbody></tbody></table></div>
+        <p class="tw-note" id="rx-null">—</p>
+      </div>
+    </div>
+    <div class="tw-card">
+      <h2>If the print comes in at...</h2>
+      <div class="tw-grid">
+        <label class="tw-note">Revenue vs consensus — <b id="rx-rev-v">0.0%</b><br><input type="range" id="rx-rev" min="-5" max="8" step="0.5" value="0" style="width:100%"></label>
+        <label class="tw-note">Guided capex growth for the next year — <b id="rx-cap-v">+60%</b><br><input type="range" id="rx-cap" min="-10" max="150" step="5" value="60" style="width:100%"></label>
+      </div>
+      <div class="tw-cards" id="rx-calc"></div>
+      <p class="tw-note">Model 1 uses the revenue surprise only; model 5 adds guided capex growth (15 releases). The error band is the leave-one-out error, not a statistical interval. The Q3 26 reaction (21-22 Oct) is not yet in the fitted events: the next-session close is not in until 22 Oct ends.</p>
+    </div>
+    <div class="tw-card">
+      <h2>Every release</h2>
+      <div class="tw-table-box"><table class="tw-table" id="rx-ev"><thead><tr><th>Release</th><th class="num">Raw move</th><th class="num">Abnormal move</th><th class="num">Revenue vs consensus</th><th class="num">EPS vs consensus</th><th class="num">Guided growth vs trend</th><th class="num">Capex guide vs prior</th></tr></thead><tbody></tbody></table></div>
+    </div>
+  </section>
+
+  <section class="tw-page" id="guide" role="tabpanel" aria-labelledby="tab-guide" hidden>
+    <div class="tw-banner"><b>Evidence, not structure.</b> Company guidance, balance-sheet commitments and ad pricing history collected from filings and earnings calls (grade A where from the filings). The capex-rule anchoring (M010) and the dollar-basket translation (M009) are proposed packets that use this evidence; they are not approved.</div>
+    <div class="tw-card">
+      <div class="tw-row"><h2>How capex guidance moved</h2><select class="tw-sel" id="gd-fy" aria-label="Fiscal year"></select></div>
+      <p class="tw-note" id="gd-cg-note">—</p>
+      <div class="tw-chart" id="gd-cg" data-source="gd_main"></div>
+      <p class="tw-note">Range (low to high) Meta guided for the chosen year, at each release. Each revision since 2024 has been upward.</p>
+    </div>
+    <div class="tw-card">
+      <h2>Spending Meta has already signed up for</h2>
+      <p class="tw-note" id="gd-cm-note">—</p>
+      <div class="tw-chart" id="gd-cm" data-source="gd_main"></div>
+      <p class="tw-note">Quarter-end balances disclosed in the 10-Q/10-K: non-cancellable purchase commitments (servers, network, data centers), leases signed but not yet started, other commitments, and notes outstanding. Not all are capex, and purchase commitments partly overlap with future capex.</p>
+    </div>
+    <div class="tw-card">
+      <h2>Ad revenue growth: more ads or higher prices?</h2>
+      <p class="tw-note" id="gd-ap-note">—</p>
+      <div class="tw-chart" id="gd-ap" data-source="gd_main"></div>
+      <p class="tw-note">Year-on-year growth in ad impressions and in average price per ad, as Meta reports them. The dashed line is price growth at constant currency where disclosed (Q4 23 on); the gap to the reported price line is the dollar's translation effect, which the current model captures only for the euro (M009 would add Asia-Pacific and the rest of the world). Estimated with M009, the pass-through to the broad dollar index is about -0.8 (80% range -1.2 to -0.4) and Asia-Pacific's underlying price growth is about zero once the dollar is accounted for, but the outlook barely moves (2030 revenue -1%); the fit has not fully converged.</p>
+      <div class="tw-table-box"><table class="tw-table" id="gd-ap-tab"><thead><tr><th>Quarter</th><th class="num">Impressions</th><th class="num">Price per ad</th><th class="num">Price, constant currency</th><th class="num">Currency effect</th></tr></thead><tbody></tbody></table></div>
+    </div>
+  </section>
+
+  <section class="tw-page" id="evidence" role="tabpanel" aria-labelledby="tab-evidence" hidden>
+    <div class="tw-grid">
+      <div class="tw-card">
+        <h2>Where the model disagrees with the evidence</h2>
+        <p class="tw-note">Outside readings (company commentary, third parties) set against what the fitted twin says for the same period. A gap of more than one standard error of the reading is listed here.</p>
+        <ul class="tw-detail-list" id="disagree" data-source="evidence"></ul>
+      </div>
+      <div class="tw-card">
+        <h2>Weak spots</h2>
+        <ul class="tw-list">
+          <li>Glasses revenue per unit: the twin lands well below the analyst anchor (see the table below). The Reality Labs split is mostly prior, so read it as a placeholder.</li>
+          <li>Reels share extrapolates past the last disclosure (Q3 25), and subscriptions inside Family of Apps other revenue are mostly prior.</li>
+          <li>Other-revenue ranges are too narrow, because the fitting method understates uncertainty on nodes with little data.</li>
+          <li>An unsourced, higher WhatsApp run-rate is circulating; the twin uses the run rate Meta stated for Q4 25.</li>
+          <li>Backtest is flattering: structure and priors were designed knowing the 2024–26 outcomes. The first live test was the Q3 26 release; its scorecard is on the Q3 26 print tab. The AI spend tab is analysis outside the estimator.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="tw-card">
+      <div class="tw-row">
+        <h2>Every evidence reading</h2>
+        <input class="tw-search" id="ev-search" type="search" placeholder="Search evidence" aria-label="Search evidence">
+      </div>
+      <p class="tw-note">Reading is the figure from the source; error is the standard error I gave it. Model is the twin's median and 80% range for the same quantity. The bar shows the gap in standard errors, from -3 to +3.</p>
+      <div class="tw-table-box">
+        <table class="tw-table" id="ev-table" data-source="evidence" data-row-key="id">
+          <thead><tr>
+            <th data-field="period"><button class="tw-th" data-sort="quarter">Period</button></th>
+            <th data-field="label"><button class="tw-th" data-sort="label">Driver</button></th>
+            <th data-field="evidence" class="num"><button class="tw-th" data-sort="evidence">Reading</button></th>
+            <th data-field="model_p50" class="num"><button class="tw-th" data-sort="model_p50">Model</button></th>
+            <th data-field="z"><button class="tw-th" data-sort="z">Gap</button></th>
+            <th data-field="source">Source</th>
+            <th data-field="notes">How the reading was derived</th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  const fmt = {
+    usd: (v) => '$' + d3.format(',.2f')(v),
+    usd_mm: (v) => Math.abs(v) >= 1000 ? '$' + d3.format(',.1f')(v / 1000) + 'bn' : '$' + d3.format(',.0f')(v) + 'mm',
+    people_mm: (v) => d3.format(',.0f')(v) + 'mm',
+    count_mm: (v) => d3.format(',.1f')(v) + 'mm',
+    ratio: (v) => d3.format('.1%')(v),
+    pct: (v) => d3.format('.0%')(v),
+    usd_per_mille: (v) => '$' + d3.format('.2f')(v),
+    index: (v) => d3.format('.2f')(v),
+    bn_impressions: (v) => d3.format(',.1f')(v) + 'bn',
+  };
+  const f = (unit, v) => {
+    if (v == null || !isFinite(v)) return '—';
+    if (fmt[unit]) return fmt[unit](v);
+    if (/^usd_mm/.test(unit)) return fmt.usd_mm(v);
+    return d3.format(',.2~f')(v);
+  };
+  const qlabel = (d) => { const x = new Date(d); return 'Q' + (Math.floor(x.getUTCMonth() / 3) + 1) + ' ' + String(x.getUTCFullYear()).slice(2); };
+  const pinColor = { reported: 'var(--cds-chart-status-critical)', anchored: dash.colors[0], partly: dash.colors[2], assumed: 'var(--cds-chart-muted)' };
+  const pinName = { reported: 'Reported directly', anchored: 'Pinned by data', partly: 'Partly informed', assumed: 'Mostly assumption' };
+  const fail = (el) => { el.replaceChildren(); const p = document.createElement('div'); p.className = 'tw-fail'; p.textContent = 'Failed to load'; el.append(p); };
+  const tip = (box) => { let t = box.querySelector(':scope > .tw-tip'); if (!t) { t = document.createElement('div'); t.className = 'tw-tip'; t.hidden = true; box.append(t); } return t; };
+  const place = (box, t, x, y) => { const w = box.clientWidth; t.hidden = false; const tw = t.offsetWidth; t.style.left = Math.max(0, Math.min(w - tw, x + 12)) + 'px'; t.style.top = Math.max(0, y - 10) + 'px'; };
+  const fan = (box, rows, unit, opts = {}) => {
+    box.replaceChildren();
+    if (!rows.length) { const p = document.createElement('p'); p.className = 'tw-empty'; p.textContent = 'No estimate for this driver.'; box.append(p); return; }
+    const W = Math.max(280, box.clientWidth), H = opts.height || 260;
+    const data = rows.map((r) => ({ ...r, d: new Date(r.quarter) }));
+    const ys = data.flatMap((r) => [r.p10, r.p90, r.reported].filter((v) => v != null));
+    const y = d3.scaleLinear([d3.min(ys), d3.max(ys)], [H - 24, 8]).nice(5);
+    const svg = d3.select(box).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`);
+    const probe = svg.append('text').attr('font-size', 11).text(f(unit, y.domain()[1]));
+    const mL = Math.ceil(probe.node().getComputedTextLength()) + 10; probe.remove();
+    const x = d3.scaleUtc(d3.extent(data, (r) => r.d), [mL, W - 12]);
+    const g = svg.append('g');
+    g.append('g').selectAll('line').data(y.ticks(5)).join('line').attr('x1', mL).attr('x2', W - 12).attr('y1', y).attr('y2', y).attr('stroke', 'var(--cds-chart-grid)');
+    g.append('g').selectAll('text').data(y.ticks(5)).join('text').attr('x', mL - 6).attr('y', y).attr('dy', '0.32em').attr('text-anchor', 'end').attr('font-size', 11).attr('fill', 'var(--color-fg-muted)').text((v) => f(unit, v));
+    const xt = x.ticks(Math.max(2, Math.floor((W - mL) / 90)));
+    g.append('g').selectAll('text').data(xt).join('text').attr('x', x).attr('y', H - 6).attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', 'var(--color-fg-muted)').text((d) => d3.utcFormat('%Y')(d));
+    const nowStart = data.find((r) => r.nowcast);
+    if (nowStart) g.append('rect').attr('x', x(nowStart.d) - 8).attr('y', 8).attr('width', W - 12 - x(nowStart.d) + 8).attr('height', H - 32).attr('fill', 'var(--cds-chart-grid)').attr('opacity', .6);
+    g.append('path').datum(data).attr('fill', dash.colors[0]).attr('fill-opacity', .18).attr('d', d3.area().x((r) => x(r.d)).y0((r) => y(r.p10)).y1((r) => y(r.p90)));
+    g.append('path').datum(data).attr('fill', 'none').attr('stroke', dash.colors[0]).attr('stroke-width', 2).attr('stroke-linecap', 'round').attr('stroke-linejoin', 'round').attr('d', d3.line().x((r) => x(r.d)).y((r) => y(r.p50)));
+    g.append('g').selectAll('circle').data(data.filter((r) => r.reported != null)).join('circle').attr('cx', (r) => x(r.d)).attr('cy', (r) => y(r.reported)).attr('r', 3).attr('fill', 'var(--color-fg)');
+    const last = data[data.length - 1];
+    g.append('circle').attr('cx', x(last.d)).attr('cy', y(last.p50)).attr('r', 4.5).attr('fill', dash.colors[0]).attr('stroke', 'var(--color-panel)').attr('stroke-width', 2);
+    const t = tip(box); const hov = g.append('line').attr('y1', 8).attr('y2', H - 24).attr('stroke', 'var(--cds-chart-axis)').attr('opacity', 0);
+    svg.append('rect').attr('x', mL).attr('y', 0).attr('width', W - mL).attr('height', H).attr('fill', 'transparent')
+      .on('mousemove', (ev) => {
+        const [mx] = d3.pointer(ev); const i = d3.bisectCenter(data.map((r) => +r.d), +x.invert(mx)); const r = data[i];
+        hov.attr('x1', x(r.d)).attr('x2', x(r.d)).attr('opacity', 1);
+        t.replaceChildren();
+        const k = document.createElement('div'); k.className = 'k'; k.textContent = qlabel(r.quarter) + (r.nowcast ? ' · nowcast' : ''); t.append(k);
+        const a = document.createElement('div'); a.textContent = 'Twin ' + f(unit, r.p50) + '  (' + f(unit, r.p10) + ' – ' + f(unit, r.p90) + ')'; t.append(a);
+        if (r.reported != null) { const b = document.createElement('div'); b.textContent = 'Reported ' + f(unit, r.reported); t.append(b); }
+        const rect = box.getBoundingClientRect(); place(box, t, ev.clientX - rect.left, ev.clientY - rect.top);
+      })
+      .on('mouseleave', () => { t.hidden = true; hov.attr('opacity', 0); });
+  };
+  const safeUrl = (u) => /^https:\/\//.test(u || '') ? u : null;
+  const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return 'source'; } };
+  window.tw = { f, fmt, qlabel, pinColor, pinName, fail, tip, place, fan, safeUrl, host, ready: (s) => s.status === 'ok' };
+})();
+</script>
+
+<script>
+(() => {
+  const tabs = [...document.querySelectorAll('.tw-tab')];
+  const show = (id) => {
+    tabs.forEach((t) => t.setAttribute('aria-selected', String(t.dataset.page === id)));
+    document.querySelectorAll('.tw-page').forEach((p) => { p.hidden = p.id !== id; });
+    dash.setLink(id); window.twActive = id; window.dispatchEvent(new Event('tw-show'));
+  };
+  tabs.forEach((t) => t.addEventListener('click', () => show(t.dataset.page)));
+  const named = location.hash.slice(1);
+  window.twActive = 'nowcast';
+  if (tabs.some((t) => t.dataset.page === named)) show(named);
+})();
+</script>
+
+<script>
+(() => {
+  const order = ['revenue.total', 'ad_rev.total', 'dap', 'cpm.total', 'ad_load', 'other_rev.total', 'opex.total', 'op_income', 'capex.total'];
+  const sel = document.getElementById('history-metric');
+  sel.addEventListener('change', () => draw());
+  function draw() {
+    const nc = dash.data('nowcast');
+    const take = document.getElementById('takeaway');
+    const cards = document.getElementById('kpis');
+    if (!tw.ready(nc)) { if (nc.status === 'error') { tw.fail(cards); take.classList.remove('dash-skeleton'); } return; }
+    take.classList.remove('dash-skeleton');
+    const by = Object.fromEntries(nc.data.map((r) => [r.metric, r]));
+    const rv = by['revenue.total'];
+    const q = tw.qlabel(rv.quarter);
+    let s = `${q} nowcast: revenue ${tw.f(rv.unit, rv.p50)} (80% range ${tw.f(rv.unit, rv.p10)} to ${tw.f(rv.unit, rv.p90)}).`;
+    if (rv.guide_mid) s += ` Meta's guide is ${tw.f(rv.unit, rv.guide_low)} to ${tw.f(rv.unit, rv.guide_high)}; the twin sits ${d3.format('+.1%')(rv.p50 / rv.guide_mid - 1)} from the midpoint.`;
+    take.textContent = s;
+    document.getElementById('frozen-text').textContent = `Forecast frozen ${d3.utcFormat('%b %-d, %Y')(new Date(rv.frozen_at))} on preview graph ${rv.frozen_graph}; scored when ${q} is reported`;
+    cards.replaceChildren(...order.filter((k) => by[k]).map((k) => {
+      const r = by[k], u = r.unit;
+      const c = document.createElement('div'); c.className = 'tw-card'; c.id = 'kpi-' + k.replace(/\./g, '-');
+      const l = document.createElement('div'); l.className = 'tw-kpi-label'; l.textContent = r.label + ' · ' + q;
+      const v = document.createElement('div'); v.className = 'tw-kpi'; v.textContent = tw.f(u, r.p50);
+      v.dataset.source = 'nowcast'; v.dataset.field = 'p50'; v.dataset.where = 'metric=' + encodeURIComponent(k);
+      const rg = document.createElement('div'); rg.className = 'tw-range';
+      const lo = document.createElement('span'); lo.textContent = tw.f(u, r.p10); lo.dataset.source = 'nowcast'; lo.dataset.field = 'p10'; lo.dataset.where = 'metric=' + encodeURIComponent(k);
+      const hi = document.createElement('span'); hi.textContent = tw.f(u, r.p90); hi.dataset.source = 'nowcast'; hi.dataset.field = 'p90'; hi.dataset.where = 'metric=' + encodeURIComponent(k);
+      rg.append('80% range ', lo, ' – ', hi);
+      const dl = document.createElement('dl'); dl.className = 'tw-vs';
+      [['Frozen forecast', 'frozen_p50'], ['Last quarter', 'naive'], ['Last yoy carried', 'seasonal'], ['Guidance midpoint', 'guide_mid'], ['Pre-print run (15 Oct)', 'm001_p50']].forEach(([lab, fld]) => {
+        if (r[fld] == null) return;
+        const dt = document.createElement('dt'); dt.textContent = lab;
+        const dd = document.createElement('dd'); dd.textContent = tw.f(u, r[fld]); dd.dataset.source = 'nowcast'; dd.dataset.field = fld; dd.dataset.where = 'metric=' + encodeURIComponent(k);
+        dl.append(dt, dd);
+      });
+      c.append(l, v, rg, dl);
+      if (r.caution) { const cp = document.createElement('p'); cp.className = 'tw-caution'; cp.textContent = r.caution; c.append(cp); }
+      return c;
+    }));
+    if (!sel.options.length) {
+      const tr = dash.data('tree');
+      if (tw.ready(tr)) tr.data.slice().sort((a, b) => a.rank - b.rank || a.label.localeCompare(b.label)).forEach((n) => sel.append(new Option(n.label, n.leaf)));
+      if (sel.options.length) sel.value = 'revenue.total';
+    }
+    const sr = dash.data('series'); const box = document.getElementById('history-chart');
+    if (sr.status === 'error') return tw.fail(box);
+    if (!tw.ready(sr) || window.twActive !== 'nowcast') return;
+    const k = sel.value || order[0];
+    const tr = dash.data('tree'); const node = tw.ready(tr) ? tr.data.find((n) => n.leaf === k) : null;
+    document.getElementById('history-title').textContent = (node ? node.label : k) + ': history and nowcast';
+    tw.fan(box, sr.data.filter((r) => r.leaf === k), node ? node.unit : (by[k] ? by[k].unit : ''), { height: 280 });
+  }
+  dash.onData(draw); window.addEventListener('tw-show', draw);
+})();
+</script>
+
+<script>
+(() => {
+  let picked = 'revenue.total';
+  const legend = document.getElementById('tree-legend');
+  legend.replaceChildren(...Object.keys(tw.pinName).map((k) => { const s = document.createElement('span'); const w = document.createElement('i'); w.className = 'tw-sw'; w.style.background = tw.pinColor[k]; s.append(w, tw.pinName[k]); return s; }));
+  function detail() {
+    const tr = dash.data('tree'), sr = dash.data('series'), ev = dash.data('evidence');
+    if (!tw.ready(tr)) return;
+    const n = tr.data.find((r) => r.leaf === picked) || tr.data[0];
+    document.getElementById('detail-title').textContent = n.label;
+    document.getElementById('detail-desc').textContent = n.description || n.leaf;
+    const dl = document.getElementById('detail-stats'); dl.replaceChildren();
+    const add = (k, v, fld) => { const a = document.createElement('dt'); a.textContent = k; const b = document.createElement('dd'); b.textContent = v; if (fld) { b.dataset.source = 'tree'; b.dataset.field = fld; b.dataset.where = 'leaf=' + encodeURIComponent(n.leaf); } dl.append(a, b); };
+    add('Last reported quarter', tw.f(n.unit, n.p50_last), 'p50_last');
+    add('80% range', tw.f(n.unit, n.p10_last) + ' – ' + tw.f(n.unit, n.p90_last));
+    add('Source of the estimate', tw.pinName[n.pin]);
+    if (n.post_prior_sd != null) add('Uncertainty left vs prior', d3.format('.0%')(n.post_prior_sd), 'post_prior_sd');
+    const box = document.getElementById('detail-chart');
+    if (tw.ready(sr)) tw.fan(box, sr.data.filter((r) => r.leaf === n.leaf), n.unit, { height: 180 });
+    const ul = document.getElementById('detail-ev'); ul.replaceChildren();
+    if (tw.ready(ev)) {
+      const mine = ev.data.filter((r) => r.leaf === n.leaf).sort((a, b) => b.quarter.localeCompare(a.quarter));
+      if (!mine.length) { const li = document.createElement('li'); li.className = 'tw-empty'; li.textContent = 'No outside readings for this driver; it is set by reported figures and the structure.'; ul.append(li); }
+      mine.forEach((r) => {
+        const li = document.createElement('li');
+        const h = document.createElement('div'); h.textContent = r.period + ' · reading ' + tw.f(r.unit, r.evidence) + ' · model ' + tw.f(r.unit, r.model_p50);
+        h.className = Math.abs(r.z) > 1 ? 'warn' : ''; h.dataset.source = 'evidence'; h.dataset.field = 'model_p50'; h.dataset.where = 'id=' + encodeURIComponent(r.id);
+        const p = document.createElement('div'); p.className = 'tw-note'; p.textContent = r.notes;
+        li.append(h, p); ul.append(li);
+      });
+    }
+  }
+  function draw() {
+    const tr = dash.data('tree'), ed = dash.data('edges'); const box = document.getElementById('tree-chart');
+    if (tr.status === 'error' || ed.status === 'error') return tw.fail(box);
+    if (!tw.ready(tr) || !tw.ready(ed) || window.twActive !== 'tree') return;
+    box.replaceChildren();
+    const nodes = tr.data.map((d) => ({ ...d })); const byId = Object.fromEntries(nodes.map((d) => [d.leaf, d]));
+    const links = ed.data.filter((e) => byId[e.parent] && byId[e.child]);
+    const cols = d3.group(nodes, (d) => d.rank); const maxR = d3.max(nodes, (d) => d.rank);
+    const NW = 170, NH = 40, CG = 48, RG = 8;
+    const tallest = d3.max([...cols.values()], (c) => c.length);
+    const W = (maxR + 1) * NW + maxR * CG + 16, H = tallest * (NH + RG) + 16;
+    for (let r = 0; r <= maxR; r++) {
+      const col = cols.get(r) || [];
+      col.forEach((d) => { const ps = links.filter((e) => e.child === d.leaf && byId[e.parent].y != null).map((e) => byId[e.parent].y); d._k = ps.length ? d3.mean(ps) : 0; });
+      col.sort((a, b) => a._k - b._k || a.label.localeCompare(b.label));
+      const off = (tallest - col.length) * (NH + RG) / 2;
+      col.forEach((d, i) => { d.x = 8 + r * (NW + CG); d.y = 8 + off + i * (NH + RG); });
+    }
+    box.style.width = W + 'px'; box.style.minHeight = H + 'px';
+    const svg = d3.select(box).append('svg').attr('width', W).attr('height', H).attr('viewBox', `0 0 ${W} ${H}`);
+    const link = svg.append('g').attr('fill', 'none').selectAll('path').data(links).join('path')
+      .attr('d', (e) => { const a = byId[e.parent], b = byId[e.child]; const x1 = a.x + NW, y1 = a.y + NH / 2, x2 = b.x, y2 = b.y + NH / 2; return `M${x1},${y1}C${(x1 + x2) / 2},${y1} ${(x1 + x2) / 2},${y2} ${x2},${y2}`; })
+      .attr('stroke', 'var(--cds-chart-axis)').attr('stroke-opacity', .35).attr('stroke-dasharray', (e) => e.kind === 'estimated' ? '4 3' : null);
+    const g = svg.append('g').selectAll('g').data(nodes).join('g').attr('class', (d) => 'tw-node' + (d.leaf === picked ? ' is-sel' : ''))
+      .attr('transform', (d) => `translate(${d.x},${d.y})`).attr('tabindex', 0).attr('role', 'button').attr('aria-label', (d) => d.label);
+    g.append('rect').attr('width', NW).attr('height', NH).attr('rx', 6).attr('fill', 'var(--color-bg)').attr('stroke', (d) => tw.pinColor[d.pin]);
+    g.append('rect').attr('width', 5).attr('height', NH).attr('rx', 2).attr('fill', (d) => tw.pinColor[d.pin]);
+    g.append('text').attr('x', 12).attr('y', 16).attr('font-size', 11.5).attr('fill', 'var(--color-fg)').text((d) => d.label.length > 26 ? d.label.slice(0, 25) + '…' : d.label);
+    g.append('text').attr('x', 12).attr('y', 31).attr('font-size', 11).attr('fill', 'var(--color-fg-muted)').attr('font-variant-numeric', 'tabular-nums').text((d) => tw.f(d.unit, d.p50_last) + (d.evidence ? '  ·  ' + d.evidence + ' reading' + (d.evidence > 1 ? 's' : '') : ''));
+    const hi = (leaf) => link.attr('stroke-opacity', (e) => e.parent === leaf || e.child === leaf ? .9 : .2).attr('stroke', (e) => e.parent === leaf || e.child === leaf ? 'var(--color-fg)' : 'var(--cds-chart-axis)');
+    const pick = (d) => { picked = d.leaf; g.attr('class', (x) => 'tw-node' + (x.leaf === picked ? ' is-sel' : '')); hi(picked); detail(); };
+    g.on('click', (ev, d) => pick(d)).on('keydown', (ev, d) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); pick(d); } })
+      .on('mouseenter', (ev, d) => hi(d.leaf)).on('mouseleave', () => hi(picked));
+    hi(picked); detail();
+  }
+  dash.onData(draw); window.addEventListener('tw-show', draw);
+})();
+</script>
+
+<script>
+(() => {
+  function draw() {
+    const mv = dash.data('moved'); const box = document.getElementById('moved-chart');
+    if (mv.status === 'error') return tw.fail(box);
+    if (!tw.ready(mv) || window.twActive !== 'moved') return;
+    box.replaceChildren();
+    const rows = mv.data.filter((r) => r.shift_sd != null && isFinite(r.shift_sd)).sort((a, b) => Math.abs(b.shift_sd) - Math.abs(a.shift_sd)).slice(0, 16);
+    const W = Math.max(320, box.clientWidth), RH = 26, H = rows.length * RH + 30;
+    const svg = d3.select(box).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`);
+    const probe = svg.append('text').attr('font-size', 12);
+    const lw = d3.max(rows, (r) => { probe.text(r.label); return probe.node().getComputedTextLength(); }) + 12;
+    const vw = d3.max(rows, (r) => { probe.text(tw.f(r.unit, r.before) + ' → ' + tw.f(r.unit, r.after)); return probe.node().getComputedTextLength(); }) + 12; probe.remove();
+    const m = d3.max(rows, (r) => Math.abs(r.shift_sd)) || 1;
+    const x = d3.scaleLinear([-m, m], [lw, Math.max(lw + 120, W - vw)]).nice();
+    const y = (i) => 20 + i * RH;
+    svg.append('line').attr('x1', x(0)).attr('x2', x(0)).attr('y1', 10).attr('y2', H - 4).attr('stroke', 'var(--cds-chart-reference)');
+    svg.append('g').selectAll('text').data(x.ticks(4)).join('text').attr('x', x).attr('y', 10).attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', 'var(--color-fg-muted)').text((v) => d3.format('+.1~f')(v) + ' sd');
+    const row = svg.append('g').selectAll('g').data(rows).join('g').attr('transform', (r, i) => `translate(0,${y(i)})`);
+    row.append('text').attr('x', lw - 8).attr('y', RH / 2).attr('dy', '0.32em').attr('text-anchor', 'end').attr('font-size', 12).attr('fill', 'var(--color-fg)').text((r) => r.label);
+    row.append('rect').attr('x', (r) => Math.min(x(0), x(r.shift_sd))).attr('y', 6).attr('height', Math.max(6, (RH - 12))).attr('rx', 4)
+      .attr('width', (r) => Math.abs(x(r.shift_sd) - x(0))).attr('fill', (r) => r.shift_sd >= 0 ? dash.colors[0] : dash.colors[1]).attr('fill-opacity', (r) => r.sd_ratio < 0.9 ? 1 : .55);
+    row.append('text').attr('x', W - 4).attr('y', RH / 2).attr('dy', '0.32em').attr('text-anchor', 'end').attr('font-size', 11).attr('fill', 'var(--color-fg-muted)').attr('font-variant-numeric', 'tabular-nums').text((r) => tw.f(r.unit, r.before) + ' → ' + tw.f(r.unit, r.after));
+  }
+  dash.onData(draw); window.addEventListener('tw-show', draw);
+})();
+</script>
+
+<script>
+(() => {
+  let sortKey = 'quarter', asc = false;
+  document.querySelectorAll('#ev-table .tw-th').forEach((b) => b.addEventListener('click', () => { const k = b.dataset.sort; asc = sortKey === k ? !asc : k !== 'quarter'; sortKey = k; draw(); }));
+  document.getElementById('ev-search').addEventListener('input', () => draw());
+  function draw() {
+    if (window.twActive !== 'evidence') return;
+    const ev = dash.data('evidence'); const dis = document.getElementById('disagree'); const tb = document.querySelector('#ev-table tbody');
+    if (ev.status === 'error') { tw.fail(dis); return; }
+    if (!tw.ready(ev)) return;
+    const off = ev.data.filter((r) => Math.abs(r.z) > 1).sort((a, b) => Math.abs(b.z) - Math.abs(a.z));
+    dis.replaceChildren(...(off.length ? off : [null]).map((r) => {
+      const li = document.createElement('li');
+      if (!r) { li.className = 'tw-empty'; li.textContent = 'Every reading sits within one standard error of the model.'; return li; }
+      const h = document.createElement('div'); const b = document.createElement('b'); b.textContent = r.label; h.append(b, ' · ' + r.period + ' · reading ' + tw.f(r.unit, r.evidence) + ', model ');
+      const p = document.createElement('span'); p.className = 'warn'; p.textContent = tw.f(r.unit, r.model_p50); p.dataset.source = 'evidence'; p.dataset.field = 'model_p50'; p.dataset.where = 'id=' + encodeURIComponent(r.id); h.append(p, ' (' + d3.format('+.1f')(r.z) + ' standard errors)');
+      li.append(h); return li;
+    }));
+    const qy = document.getElementById('ev-search').value.trim().toLowerCase();
+    const rows = ev.data.filter((r) => !qy || (r.label + ' ' + r.period + ' ' + r.notes + ' ' + tw.host(r.source)).toLowerCase().includes(qy))
+      .sort((a, b) => { const x = a[sortKey], y = b[sortKey]; const c = typeof x === 'number' ? x - y : String(x).localeCompare(String(y)); return asc ? c : -c; });
+    document.querySelectorAll('#ev-table th').forEach((th) => { const b = th.querySelector('.tw-th'); th.setAttribute('aria-sort', b && b.dataset.sort === sortKey ? (asc ? 'ascending' : 'descending') : 'none'); });
+    tb.replaceChildren(...rows.map((r) => {
+      const tr = document.createElement('tr'); tr.dataset.key = r.id;
+      const td = (txt, cls) => { const c = document.createElement('td'); if (cls) c.className = cls; c.textContent = txt; tr.append(c); return c; };
+      td(r.period); td(r.label);
+      td(tw.f(r.unit, r.evidence) + (r.evidence_sd ? ' ± ' + tw.f(r.unit, r.evidence_sd) : ''), 'num');
+      td(tw.f(r.unit, r.model_p50) + ' (' + tw.f(r.unit, r.model_p10) + ' – ' + tw.f(r.unit, r.model_p90) + ')', 'num');
+      const c = document.createElement('td'); const bar = document.createElement('div'); bar.className = 'tw-zbar';
+      const mid = document.createElement('u'); const mk = document.createElement('i'); const zc = Math.max(-3, Math.min(3, r.z || 0));
+      mk.style.left = 'calc(' + ((zc + 3) / 6 * 100) + '% - 1.5px)'; if (Math.abs(r.z) > 1) mk.style.background = 'var(--color-warn)'; bar.append(mid, mk);
+      const lab = document.createElement('div'); lab.textContent = d3.format('+.1f')(r.z); c.append(lab, bar); tr.append(c);
+      const sc = document.createElement('td'); const u = tw.safeUrl(r.source);
+      if (u) { const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.className = 'tw-link'; a.textContent = tw.host(u); sc.append(a, ' · ' + d3.utcFormat('%b %-d, %Y')(new Date(r.known_at))); } else sc.textContent = 'n/a';
+      tr.append(sc); td(r.notes);
+      return tr;
+    }));
+  }
+  dash.onData(draw); window.addEventListener('tw-show', draw);
+})();
+</script>
+
+<script>
+(() => {
+  const L = {'revenue.total':'Total revenue','ad_rev.total':'Ad revenue','ad_rev.us_canada':'Ad revenue US & Canada','ad_rev.europe':'Ad revenue Europe','ad_rev.apac':'Ad revenue Asia-Pacific','ad_rev.row':'Ad revenue Rest of world','other_rev.total':'Other revenue','dap':'Daily active people'};
+  const M = {twin:'Twin',seasonal:'Same quarter last year, grown',naive:'Last quarter',guide_mid:'Guide midpoint',guide_cal:'Guide scaled by recent beat'};
+  const sel = document.getElementById('bt-metric'); sel.addEventListener('change', () => draw());
+  const unit = (k) => k === 'dap' ? 'count_mm' : 'usd_mm';
+  const tdn = (tr, t, c) => { const td = document.createElement('td'); td.textContent = t; if (c) td.className = c; tr.append(td); };
+  function draw() {
+    const bt = dash.data('backtest'), sc = dash.data('score'); const box = document.getElementById('bt-chart');
+    if (bt.status === 'error' || sc.status === 'error') return tw.fail(box);
+    if (!tw.ready(bt) || !tw.ready(sc) || window.twActive !== 'backtest') return;
+    if (!sel.options.length) { Object.keys(L).forEach((k) => sel.add(new Option(L[k], k))); }
+    const k = sel.value, u = unit(k);
+    const rows = bt.data.filter((r) => r.leaf === k).sort((a, b) => a.quarter < b.quarter ? -1 : 1);
+    box.replaceChildren();
+    const W = Math.max(320, box.clientWidth), H = 280, m = {l: 52, r: 12, t: 12, b: 26};
+    const svg = d3.select(box).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`);
+    const xs = d3.scalePoint(rows.map((r) => r.quarter), [m.l, W - m.r]).padding(0.4);
+    const lo = d3.min(rows, (r) => Math.min(r.p10, r.actual)), hi = d3.max(rows, (r) => Math.max(r.p90, r.actual));
+    const y = d3.scaleLinear([lo * 0.97, hi * 1.03], [H - m.b, m.t]).nice();
+    svg.append('g').selectAll('text').data(y.ticks(5)).join('text').attr('x', m.l - 6).attr('y', y).attr('dy', '0.32em').attr('text-anchor', 'end').attr('font-size', 11).attr('fill', 'var(--color-fg-muted)').text((v) => tw.f(u, v));
+    svg.append('g').selectAll('line').data(y.ticks(5)).join('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y).attr('y2', y).attr('stroke', 'var(--color-border-line)');
+    svg.append('g').selectAll('text').data(rows).join('text').attr('x', (r) => xs(r.quarter)).attr('y', H - 8).attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', 'var(--color-fg-muted)').text((r) => tw.qlabel(r.quarter));
+    svg.append('path').datum(rows).attr('fill', dash.colors[0]).attr('fill-opacity', .18).attr('d', d3.area().x((r) => xs(r.quarter)).y0((r) => y(r.p10)).y1((r) => y(r.p90)));
+    svg.append('path').datum(rows).attr('fill', 'none').attr('stroke', dash.colors[0]).attr('stroke-width', 2).attr('d', d3.line().x((r) => xs(r.quarter)).y((r) => y(r.p50)));
+    if (k === 'revenue.total') svg.append('g').selectAll('path').data(rows.filter((r) => r.guide_cal)).join('path').attr('transform', (r) => `translate(${xs(r.quarter)},${y(r.guide_cal)})`).attr('d', d3.symbol(d3.symbolDiamond, 50)()).attr('fill', 'none').attr('stroke', 'var(--color-fg-muted)').attr('stroke-width', 1.5);
+    svg.append('g').selectAll('circle').data(rows).join('circle').attr('cx', (r) => xs(r.quarter)).attr('cy', (r) => y(r.actual)).attr('r', 4).attr('fill', 'var(--color-fg)');
+    const tb = document.querySelector('#bt-rows tbody'); tb.replaceChildren();
+    rows.slice().reverse().forEach((r) => { const tr = document.createElement('tr'); const e = (r.p50 / r.actual - 1) * 100;
+      tdn(tr, tw.qlabel(r.quarter)); tdn(tr, tw.f(u, r.actual), 'num'); tdn(tr, tw.f(u, r.p50), 'num'); tdn(tr, (e >= 0 ? '+' : '') + e.toFixed(1) + '%', 'num'); tdn(tr, r.actual >= r.p10 && r.actual <= r.p90 ? 'yes' : 'no'); tb.append(tr); });
+    const sb = document.querySelector('#bt-score tbody'); sb.replaceChildren();
+    const order = Object.keys(M);
+    sc.data.filter((r) => r.leaf === k).sort((a, b) => order.indexOf(a.model) - order.indexOf(b.model)).forEach((r) => { const tr = document.createElement('tr');
+      tdn(tr, L[r.leaf] || r.leaf); tdn(tr, M[r.model] || r.model); tdn(tr, String(r.n), 'num'); tdn(tr, r.mape.toFixed(1) + '%', 'num'); tdn(tr, (r.bias >= 0 ? '+' : '') + r.bias.toFixed(1) + '%', 'num'); tdn(tr, r.coverage80 == null ? '—' : Math.round(r.coverage80 * 100) + '%', 'num'); sb.append(tr); });
+    const t = sc.data.filter((r) => r.leaf === 'revenue.total'); const g = (n) => (t.find((r) => r.model === n) || {}).mape;
+    document.getElementById('bt-note').textContent = `Total revenue: twin ${g('twin').toFixed(1)}%, guide midpoint ${g('guide_mid').toFixed(1)}%, guide scaled by recent beat ${g('guide_cal').toFixed(1)}%, same quarter last year grown ${g('seasonal').toFixed(1)}%, last quarter ${g('naive').toFixed(1)}%. The twin beats the raw guide but not the guide adjusted for Meta's habit of beating it. Other revenue is the weak area.`;
+  }
+  dash.onData(draw); window.addEventListener('tw-show', draw);
+})();
+</script>
+
+<script>
+(() => {
+  const NS = 'http://www.w3.org/2000/svg';
+  const col = (i) => (dash.colors && dash.colors[i % dash.colors.length]) || d3.schemeTableau10[i % 10];
+  const td = (tr, t, c) => { const x = document.createElement('td'); x.textContent = t; if (c) x.className = c; tr.append(x); return x; };
+  const ok = (...s) => s.every((x) => tw.ready(x)) && window.twActive === 'aispend';
+  const mm = (bn) => bn * 1000;
+  const SC = {low: 'Capex low: H2 26 at the guide low ($79bn), then $136bn a year in 2027–28', mid: 'Capex mid: H2 26 at the twin path ($86bn), then $172bn a year in 2027–28', high: 'Capex high: H2 26 at the guide high ($94bn), then $208bn a year in 2027–28'};
+  const scn = document.getElementById('ai-scn'); scn.addEventListener('change', () => dep());
+  function dep() {
+    const s = dash.data('ai_spend'); const box = document.getElementById('ai-dep-chart');
+    if (s.status === 'error') return tw.fail(box);
+    if (!ok(s)) return;
+    const sc = scn.value; document.getElementById('ai-scn-note').textContent = SC[sc];
+    const rep = s.data.filter((r) => r.kind === 'reported' && r.quarter >= '2024-03-31');
+    const pr = s.data.filter((r) => r.kind === 'projected' && r.scenario === sc);
+    const all = rep.concat(pr); const qs = all.map((r) => r.quarter);
+    box.replaceChildren();
+    const W = Math.max(320, box.clientWidth), H = 420, m = {l: 52, r: 12};
+    const svg = d3.select(box).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`);
+    const x = d3.scaleBand(qs, [m.l, W - m.r]).padding(0.25);
+    const yc = d3.scaleLinear([0, d3.max(all, (r) => r.capex) * 1.1], [170, 14]).nice();
+    const yd = d3.scaleLinear([0, d3.max(pr, (r) => r.hi) * 1.08], [390, 215]).nice();
+    const gx = (r) => x(r.quarter) + x.bandwidth() / 2;
+    svg.append('g').selectAll('text').data(yc.ticks(4)).join('text').attr('x', m.l - 6).attr('y', yc).attr('dy', '0.32em').attr('text-anchor', 'end').attr('font-size', 11).attr('fill', 'var(--color-fg-muted)').text((v) => tw.f('usd_mm', v));
+    svg.append('g').selectAll('text').data(yd.ticks(4)).join('text').attr('x', m.l - 6).attr('y', yd).attr('dy', '0.32em').attr('text-anchor', 'end').attr('font-size', 11).attr('fill', 'var(--color-fg-muted)').text((v) => tw.f('usd_mm', v));
+    svg.append('g').selectAll('line').data(yc.ticks(4)).join('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', yc).attr('y2', yc).attr('stroke', 'var(--color-border-line)');
+    svg.append('g').selectAll('line').data(yd.ticks(4)).join('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', yd).attr('y2', yd).attr('stroke', 'var(--color-border-line)');
+    svg.append('g').selectAll('rect').data(all).join('rect').attr('x', (r) => x(r.quarter)).attr('width', x.bandwidth()).attr('y', (r) => yc(r.capex)).attr('height', (r) => yc(0) - yc(r.capex)).attr('fill', col(0)).attr('fill-opacity', (r) => r.kind === 'reported' ? 1 : .45).append('title').text((r) => `${tw.qlabel(r.quarter)} capex ${tw.f('usd_mm', r.capex)}${r.kind === 'projected' ? ' (scenario)' : ''}`);
+    svg.append('g').selectAll('text').data(all.filter((r, i) => i % 2 === 0)).join('text').attr('x', gx).attr('y', 408).attr('text-anchor', 'middle').attr('font-size', 10).attr('fill', 'var(--color-fg-muted)').text((r) => tw.qlabel(r.quarter));
+    svg.append('path').datum(pr).attr('fill', col(1)).attr('fill-opacity', .18).attr('d', d3.area().x(gx).y0((r) => yd(r.lo)).y1((r) => yd(r.hi)));
+    const lineData = rep.map((r) => ({quarter: r.quarter, v: r.da_model})).concat(pr.map((r) => ({quarter: r.quarter, v: r.da_model})));
+    svg.append('path').datum(lineData).attr('fill', 'none').attr('stroke', col(1)).attr('stroke-width', 2).attr('d', d3.line().x((r) => x(r.quarter) + x.bandwidth() / 2).y((r) => yd(r.v)));
+    svg.append('g').selectAll('circle').data(rep).join('circle').attr('cx', gx).attr('cy', (r) => yd(r.da)).attr('r', 3.5).attr('fill', 'var(--color-fg)').append('title').text((r) => `${tw.qlabel(r.quarter)} D&A reported ${tw.f('usd_mm', r.da)}`);
+    const last = pr[pr.length - 1], q4 = pr.find((r) => r.quarter === '2027-12-31');
+    svg.append('text').attr('x', W - m.r).attr('y', yd(last.da_model) - 8).attr('text-anchor', 'end').attr('font-size', 11).attr('fill', 'var(--color-fg)').text(`Q4 28 ${tw.f('usd_mm', last.da_model)}`);
+    if (q4) svg.append('text').attr('x', gx(q4)).attr('y', yd(q4.da_model) - 8).attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', 'var(--color-fg)').text(`Q4 27 ${tw.f('usd_mm', q4.da_model)}`);
+    const l0 = rep[rep.length - 1];
+    svg.append('text').attr('x', gx(l0)).attr('y', yd(l0.da) - 10).attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', 'var(--color-fg)').text(`Q2 26 ${tw.f('usd_mm', l0.da)}`);
+  }
+  dash.onData(dep); window.addEventListener('tw-show', dep);
+
+  const MN = {dep_amort: 'D&A', op_income: 'Operating income', opex_total: 'Total costs and expenses', capex_total: 'Capex', revenue_total: 'Revenue'};
+  const mdlSel = document.getElementById('ai-mdl-node'); mdlSel.addEventListener('change', () => mdl());
+  function mdl() {
+    const m = dash.data('ai_model'); const box = document.getElementById('ai-mdl-chart');
+    if (m.status === 'error') return tw.fail(box);
+    if (!ok(m)) return;
+    const node = mdlSel.value; box.replaceChildren();
+    const rows = m.data.filter((r) => r.t === 'path' && r.node === node).sort((a, b) => a.quarter < b.quarter ? -1 : 1);
+    const qs = rows.map((r) => r.quarter);
+    const W = Math.max(320, box.clientWidth), H = 300, mg = {l: 52, r: 12, t: 14, b: 28};
+    const svg = d3.select(box).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`);
+    const x = d3.scalePoint(qs, [mg.l + 10, W - mg.r - 10]);
+    const vals = rows.flatMap((r) => [r.p10, r.p90, r.reported, r.offline].filter((v) => v != null));
+    const y = d3.scaleLinear([Math.min(0, d3.min(vals)), d3.max(vals) * 1.06], [H - mg.b, mg.t]).nice();
+    svg.append('g').selectAll('line').data(y.ticks(5)).join('line').attr('x1', mg.l).attr('x2', W - mg.r).attr('y1', y).attr('y2', y).attr('stroke', 'var(--color-border-line)');
+    svg.append('g').selectAll('text').data(y.ticks(5)).join('text').attr('x', mg.l - 6).attr('y', y).attr('dy', '0.32em').attr('text-anchor', 'end').attr('font-size', 11).attr('fill', 'var(--color-fg-muted)').text((v) => tw.f('usd_mm', v));
+    svg.append('g').selectAll('text').data(rows.filter((r, i) => i % 2 === 0)).join('text').attr('x', (r) => x(r.quarter)).attr('y', H - 8).attr('text-anchor', 'middle').attr('font-size', 10).attr('fill', 'var(--color-fg-muted)').text((r) => tw.qlabel(r.quarter));
+    svg.append('path').datum(rows).attr('fill', col(1)).attr('fill-opacity', .2).attr('d', d3.area().x((r) => x(r.quarter)).y0((r) => y(r.p10)).y1((r) => y(r.p90)));
+    svg.append('path').datum(rows).attr('fill', 'none').attr('stroke', col(1)).attr('stroke-width', 2).attr('d', d3.line().x((r) => x(r.quarter)).y((r) => y(r.p50)));
+    const off = rows.filter((r) => r.offline != null);
+    if (off.length) svg.append('path').datum(off).attr('fill', 'none').attr('stroke', col(0)).attr('stroke-width', 1.5).attr('stroke-dasharray', '4 3').attr('d', d3.line().x((r) => x(r.quarter)).y((r) => y(r.offline)));
+    svg.append('g').selectAll('circle').data(rows.filter((r) => r.reported != null)).join('circle').attr('cx', (r) => x(r.quarter)).attr('cy', (r) => y(r.reported)).attr('r', 3.5).attr('fill', 'var(--color-fg)').append('title').text((r) => `${tw.qlabel(r.quarter)} reported ${tw.f('usd_mm', r.reported)}`);
+    svg.append('g').selectAll('circle').data(rows).join('circle').attr('cx', (r) => x(r.quarter)).attr('cy', (r) => y(r.p50)).attr('r', 7).attr('fill', 'transparent').append('title').text((r) => `${tw.qlabel(r.quarter)}: ${tw.f('usd_mm', r.p50)} (80% range ${tw.f('usd_mm', r.p10)} to ${tw.f('usd_mm', r.p90)})${r.reported != null ? '; reported ' + tw.f('usd_mm', r.reported) : ''}`);
+    const nc = rows.filter((r) => r.reported == null);
+    const f = (r) => `${tw.qlabel(r.quarter)} ${tw.f('usd_mm', r.p50)} (${tw.f('usd_mm', r.p10)} to ${tw.f('usd_mm', r.p90)})`;
+    document.getElementById('ai-mdl-note').textContent = `${MN[node]}, nowcast: ${nc.map(f).join('; ')}.`;
+  }
+  dash.onData(mdl); window.addEventListener('tw-show', mdl);
+
+  const rate = document.getElementById('ai-rate'), mar = document.getElementById('ai-margin');
+  [rate, mar].forEach((e) => e.addEventListener('change', () => hur()));
+  function hur() {
+    const h = dash.data('ai_hurdle'); const box = document.getElementById('ai-hurdle-cards');
+    if (h.status === 'error') return tw.fail(box);
+    if (!ok(h)) return;
+    const r0 = +rate.value, m0 = +mar.value; box.replaceChildren();
+    [2026, 2027, 2028].forEach((y) => {
+      const rows = h.data.filter((r) => r.t === 'req' && r.year === y && Math.abs(r.rate - r0) < 1e-9 && Math.abs(r.margin - m0) < 1e-9);
+      const g = (sc) => (rows.find((r) => r.scenario === sc) || {}).required;
+      const mid = rows.find((r) => r.scenario === 'mid') || {};
+      const c = document.createElement('div'); c.className = 'tw-card';
+      c.innerHTML = '<div class="tw-note"></div><div class="tw-kpi"></div><div class="tw-range"></div>';
+      c.children[0].textContent = `Required extra revenue in ${y}`;
+      c.children[1].textContent = tw.f('usd_mm', g('mid'));
+      c.children[2].textContent = `capex low to high ${tw.f('usd_mm', g('low'))} to ${tw.f('usd_mm', g('high'))}; extra D&A ${tw.f('usd_mm', mid.inc_da)}; growth capex ${tw.f('usd_mm', mid.excess)}`;
+      box.append(c);
+    });
+    const tb = document.querySelector('#ai-need tbody'); tb.replaceChildren();
+    h.data.filter((r) => r.t === 'need' && r.year >= 2027).sort((a, b) => a.rev_growth - b.rev_growth || a.trend_growth - b.trend_growth || a.year - b.year).forEach((r) => {
+      const tr = document.createElement('tr');
+      td(tr, d3.format('.0%')(r.rev_growth)); td(tr, d3.format('.0%')(r.trend_growth)); td(tr, String(r.year));
+      td(tr, tw.f('usd_mm', r.revenue), 'num'); td(tr, tw.f('usd_mm', r.above_trend), 'num'); td(tr, tw.f('usd_mm', r.required), 'num'); td(tr, r.share_needed == null ? '—' : d3.format('.0%')(r.share_needed), 'num'); tb.append(tr);
+    });
+  }
+  dash.onData(hur); window.addEventListener('tw-show', hur);
+
+  function bridge() {
+    const b = dash.data('ai_bridge'); const box = document.getElementById('ai-bridge-chart');
+    if (b.status === 'error') return tw.fail(box);
+    if (!ok(b)) return;
+    const st = b.data.filter((r) => r.t === 'stack'); const req = b.data.filter((r) => r.t === 'req'); const rg = b.data.find((r) => r.t === 'reqrange');
+    const lines = [...new Set(st.map((r) => r.line))]; const cases = ['low', 'base', 'high'];
+    const tot = (c) => d3.sum(st.filter((r) => r.case === c), (r) => r.value);
+    const hurdle = (req.find((r) => r.case === 'mid') || {}).value;
+    document.getElementById('ai-bridge-note').textContent = `Base case ${tw.f('usd_mm', mm(tot('base')))} against a hurdle of ${tw.f('usd_mm', mm(hurdle))} (10% return, 75% margin, mid capex; range ${tw.f('usd_mm', mm(rg.lo))}–${tw.f('usd_mm', mm(rg.hi))} across returns and margins). The low case falls well short, so the answer depends on recommendation gains persisting.`;
+    box.replaceChildren();
+    const W = Math.max(320, box.clientWidth), H = 330, m = {l: 56, r: 150, t: 14, b: 28};
+    const svg = d3.select(box).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`);
+    const x = d3.scaleBand(cases, [m.l, W - m.r]).padding(0.35);
+    const y = d3.scaleLinear([0, Math.max(tot('high'), hurdle) * 1.05], [H - m.b, m.t]).nice();
+    svg.append('g').selectAll('text').data(y.ticks(5)).join('text').attr('x', m.l - 6).attr('y', y).attr('dy', '0.32em').attr('text-anchor', 'end').attr('font-size', 11).attr('fill', 'var(--color-fg-muted)').text((v) => tw.f('usd_mm', mm(v)));
+    svg.append('g').selectAll('line').data(y.ticks(5)).join('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y).attr('y2', y).attr('stroke', 'var(--color-border-line)');
+    cases.forEach((c) => { let acc = 0; lines.forEach((ln, i) => { const r = st.find((z) => z.case === c && z.line === ln); if (!r) return;
+      svg.append('rect').attr('x', x(c)).attr('width', x.bandwidth()).attr('y', y(acc + r.value)).attr('height', Math.max(0, y(acc) - y(acc + r.value))).attr('fill', col(i)).append('title').text(`${ln}: ${tw.f('usd_mm', mm(r.value))}`); acc += r.value; });
+      svg.append('text').attr('x', x(c) + x.bandwidth() / 2).attr('y', y(acc) - 6).attr('text-anchor', 'middle').attr('font-size', 12).attr('fill', 'var(--color-fg)').text(tw.f('usd_mm', mm(acc)));
+      svg.append('text').attr('x', x(c) + x.bandwidth() / 2).attr('y', H - 8).attr('text-anchor', 'middle').attr('font-size', 12).attr('fill', 'var(--color-fg-muted)').text(c); });
+    svg.append('rect').attr('x', m.l).attr('width', W - m.r - m.l).attr('y', y(rg.hi)).attr('height', y(rg.lo) - y(rg.hi)).attr('fill', 'var(--cds-chart-reference)').attr('fill-opacity', .12);
+    svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(hurdle)).attr('y2', y(hurdle)).attr('stroke', 'var(--cds-chart-reference)').attr('stroke-width', 2).attr('stroke-dasharray', '5 3');
+    svg.append('text').attr('x', W - m.r + 6).attr('y', y(hurdle) + 4).attr('font-size', 11).attr('fill', 'var(--color-fg)').text('Hurdle ' + tw.f('usd_mm', mm(hurdle)));
+    const lg = svg.append('g').attr('transform', `translate(${W - m.r + 6},${m.t + 4})`);
+    lines.forEach((ln, i) => { const g = lg.append('g').attr('transform', `translate(0,${i * 16 + 30})`); g.append('rect').attr('width', 9).attr('height', 9).attr('fill', col(i)); g.append('text').attr('x', 13).attr('y', 9).attr('font-size', 10).attr('fill', 'var(--color-fg-muted)').text(ln.replace(/ \(.*\)/, '').replace('Recsys: ', 'Recsys '));});
+    const tb = document.querySelector('#ai-mon tbody'); tb.replaceChildren();
+    b.data.filter((r) => r.t === 'mon').forEach((r) => { const tr = document.createElement('tr'); td(tr, r.line); td(tr, tw.f('usd_mm', mm(r.low)), 'num'); td(tr, tw.f('usd_mm', mm(r.base)), 'num'); td(tr, tw.f('usd_mm', mm(r.high)), 'num'); td(tr, r.basis); tb.append(tr); });
+  }
+  dash.onData(bridge); window.addEventListener('tw-show', bridge);
+
+  function rec() {
+    const g = dash.data('ai_recsys'); const box = document.getElementById('ai-grid');
+    if (g.status === 'error') return;
+    if (!ok(g)) return;
+    const tb = box.querySelector('tbody'); tb.replaceChildren();
+    [0.04, 0.08, 0.12, 0.16].forEach((c) => { const tr = document.createElement('tr'); td(tr, d3.format('.0%')(c));
+      [0.25, 0.5, 0.75].forEach((p) => { const r = g.data.find((z) => z.t === 'grid' && Math.abs(z.conv_lift - c) < 1e-9 && Math.abs(z.passthrough - p) < 1e-9); td(tr, r ? tw.f('usd_mm', mm(r.annual_bn)) + ' (' + d3.format('.1f')(r.price_pct) + '% price)' : '—', 'num'); });
+      tb.append(tr); });
+    const e = g.data.find((z) => z.t === 'eng');
+    if (e) document.getElementById('ai-eng-note').textContent = `Engagement channel: Q2 26 impressions rose 14% on users up ${d3.format('.1%')(e.dap_yoy)}, so impressions per person rose about ${d3.format('.1%')(e.per_dap)}. If ranking explains 10% / 25% / 50% of that, the annual ad revenue effect is about $1.9bn / $4.7bn / $9.5bn.`;
+  }
+  dash.onData(rec); window.addEventListener('tw-show', rec);
+
+  const area = document.getElementById('ai-area'); area.addEventListener('change', () => led());
+  function led() {
+    const l = dash.data('ai_ledger'); const tb = document.querySelector('#ai-ledger tbody');
+    if (l.status === 'error') return tw.fail(tb.parentElement.parentElement);
+    if (!ok(l)) return;
+    if (area.options.length === 1) [...new Set(l.data.map((r) => r.area))].sort().forEach((a) => area.add(new Option(a.replace(/_/g, ' '), a)));
+    tb.replaceChildren();
+    l.data.filter((r) => !area.value || r.area === area.value).forEach((r) => { const tr = document.createElement('tr');
+      const s = td(tr, ''); const u = tw.safeUrl(r.url); if (u) { const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = r.source; s.append(a); } else s.textContent = r.source;
+      td(tr, r.claim + (r.value !== '' ? ` (${r.value}${r.unit ? ' ' + r.unit : ''})` : '')); td(tr, (r.basis || '').replace(/_/g, ' ')); td(tr, r.scope_caveat); tb.append(tr); });
+  }
+  dash.onData(led); window.addEventListener('tw-show', led);
+})();
+</script>
+
+<script>
+(() => {
+  const SERIES = ['revenue.total','op_income','eps_u','capex.total','fcf','net_cash','cfo','dep_amort','net_income_u','shares_diluted','buybacks','debt_lt'];
+  const S_SERIES = ['revenue.total','op_income','eps_u','capex.total','fcf','net_cash'];
+  const ROI = [0.005, 0.012, 0.025, 0.04, 0.05], ROI_NAME = ['Stalls', 'Weak', 'Prior median', 'Strong', 'Compounding'], IOTA = [0.4, 0.5, 0.58, 0.7, 0.85];
+  const $ = (id) => document.getElementById(id);
+  const tdn = (tr, t, c) => { const td = document.createElement('td'); td.textContent = t; if (c) td.className = c; tr.append(td); };
+  const sel = $('ol-series'), ssel = $('ol-s-series'), base = $('ol-base'), roi = $('ol-roi'), iota = $('ol-iota');
+  const labelOf = (rows, k) => { const r = rows.find((x) => x.series === k); return r ? r.label : k; };
+  function frame(box, W, H, m, xs, y, unit, xticks) {
+    const svg = d3.select(box).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`);
+    svg.append('g').selectAll('line').data(y.ticks(5)).join('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y).attr('y2', y).attr('stroke', 'var(--cds-chart-grid)');
+    svg.append('g').selectAll('text').data(y.ticks(5)).join('text').attr('x', m.l - 6).attr('y', y).attr('dy', '0.32em').attr('text-anchor', 'end').attr('font-size', 11).attr('fill', 'var(--color-fg-muted)').text((v) => tw.f(unit, v));
+    svg.append('g').selectAll('text').data(xticks).join('text').attr('x', (t) => xs(t.v)).attr('y', H - 6).attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', 'var(--color-fg-muted)').text((t) => t.t);
+    return svg;
+  }
+  function drawFan() {
+    const o = dash.data('outlook'), box = $('ol-chart');
+    if (o.status === 'error') return tw.fail(box);
+    if (!tw.ready(o) || window.twActive !== 'outlook') return;
+    if (!ssel.options.length) S_SERIES.forEach((k) => ssel.add(new Option(labelOf(o.data, k), k)));
+    if (!sel.options.length) SERIES.forEach((k) => sel.add(new Option(labelOf(o.data, k), k)));
+    const k = sel.value, rows = o.data.filter((r) => r.series === k).sort((a, b) => a.quarter < b.quarter ? -1 : 1).map((r) => ({ ...r, d: new Date(r.quarter) }));
+    const unit = rows[0].unit, withBase = base.checked;
+    box.replaceChildren();
+    const W = Math.max(320, box.clientWidth), H = 420, m = { l: 64, r: 14, t: 10, b: 26 };
+    const x = d3.scaleUtc(d3.extent(rows, (r) => r.d), [m.l, W - m.r]);
+    const vals = rows.flatMap((r) => [r.p10, r.p90, r.reported].filter((v) => v != null));
+    let lo = d3.min(vals), hi = d3.max(vals); const pad = (hi - lo) * 0.06; lo -= pad; hi += pad;
+    if (lo > 0 && lo / hi < 0.35) lo = 0;
+    const y = d3.scaleLinear([lo, hi], [H - m.b, m.t]).nice(5);
+    const xt = x.ticks(Math.max(2, Math.floor((W - m.l) / 90))).map((v) => ({ v, t: d3.utcFormat('%Y')(v) }));
+    const svg = frame(box, W, H, m, x, y, unit, xt);
+    const now = rows.filter((r) => r.kind === 'nowcast');
+    if (now.length) svg.append('rect').attr('x', x(now[0].d) - 8).attr('y', m.t).attr('width', Math.max(0, x(now[now.length - 1].d) - x(now[0].d) + 16)).attr('height', H - m.b - m.t).attr('fill', 'var(--cds-chart-grid)').attr('opacity', .6);
+    const cid = 'olclip' + Math.random().toString(36).slice(2, 7);
+    svg.append('clipPath').attr('id', cid).append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.b - m.t);
+    const g = svg.append('g').attr('clip-path', `url(#${cid})`);
+    if (withBase) {
+      g.append('path').datum(rows).attr('fill', 'none').attr('stroke', dash.colors[1]).attr('stroke-dasharray', '4 3').attr('stroke-width', 1.2).attr('d', d3.line().x((r) => x(r.d)).y((r) => y(r.b10)));
+      g.append('path').datum(rows).attr('fill', 'none').attr('stroke', dash.colors[1]).attr('stroke-dasharray', '4 3').attr('stroke-width', 1.2).attr('d', d3.line().x((r) => x(r.d)).y((r) => y(r.b90)));
+      g.append('path').datum(rows).attr('fill', 'none').attr('stroke', dash.colors[1]).attr('stroke-dasharray', '6 3').attr('stroke-width', 2).attr('d', d3.line().x((r) => x(r.d)).y((r) => y(r.b50)));
+    }
+    g.append('path').datum(rows).attr('fill', dash.colors[0]).attr('fill-opacity', .18).attr('d', d3.area().x((r) => x(r.d)).y0((r) => y(r.p10)).y1((r) => y(r.p90)));
+    g.append('path').datum(rows).attr('fill', 'none').attr('stroke', dash.colors[0]).attr('stroke-width', 2).attr('stroke-linejoin', 'round').attr('d', d3.line().x((r) => x(r.d)).y((r) => y(r.p50)));
+    g.append('g').selectAll('circle').data(rows.filter((r) => r.reported != null)).join('circle').attr('cx', (r) => x(r.d)).attr('cy', (r) => y(r.reported)).attr('r', 3).attr('fill', 'var(--color-fg)');
+    const t = tw.tip(box); const hov = svg.append('line').attr('y1', m.t).attr('y2', H - m.b).attr('stroke', 'var(--cds-chart-axis)').attr('opacity', 0);
+    svg.append('rect').attr('x', m.l).attr('y', 0).attr('width', W - m.l).attr('height', H).attr('fill', 'transparent')
+      .on('mousemove', (ev) => {
+        const [mx] = d3.pointer(ev); const i = d3.bisectCenter(rows.map((r) => +r.d), +x.invert(mx)); const r = rows[i];
+        hov.attr('x1', x(r.d)).attr('x2', x(r.d)).attr('opacity', 1); t.replaceChildren();
+        const kk = document.createElement('div'); kk.className = 'k'; kk.textContent = tw.qlabel(r.quarter) + ' · ' + r.kind; t.append(kk);
+        const a = document.createElement('div'); a.textContent = 'With rules ' + tw.f(unit, r.p50) + '  (' + tw.f(unit, r.p10) + ' – ' + tw.f(unit, r.p90) + ')'; t.append(a);
+        if (withBase) { const b = document.createElement('div'); b.textContent = 'Without ' + tw.f(unit, r.b50) + '  (' + tw.f(unit, r.b10) + ' – ' + tw.f(unit, r.b90) + ')'; t.append(b); }
+        if (r.reported != null) { const c = document.createElement('div'); c.textContent = 'Reported ' + tw.f(unit, r.reported); t.append(c); }
+        const rect = box.getBoundingClientRect(); tw.place(box, t, ev.clientX - rect.left, ev.clientY - rect.top);
+      }).on('mouseleave', () => { t.hidden = true; hov.attr('opacity', 0); });
+    const f30 = rows[rows.length - 1];
+    $('ol-note').textContent = labelOf(o.data, k) + ': Q4 2030 median ' + tw.f(unit, f30.p50) + ' with rules (' + tw.f(unit, f30.p10) + ' to ' + tw.f(unit, f30.p90) + '); without rules ' + tw.f(unit, f30.b50) + ' (' + tw.f(unit, f30.b10) + ' to ' + tw.f(unit, f30.b90) + ').';
+    drawFy(k);
+  }
+  function drawFy(k) {
+    const fy = dash.data('outlook_fy'); if (!tw.ready(fy)) return;
+    const tb = document.querySelector('#ol-fy tbody'); tb.replaceChildren();
+    const rows = fy.data.filter((r) => r.series === k).sort((a, b) => a.year - b.year);
+    if (!rows.length) { const tr = document.createElement('tr'); tdn(tr, 'Quarter-end series: see the chart.'); tb.append(tr); return; }
+    rows.forEach((r) => { const tr = document.createElement('tr'); tdn(tr, 'FY' + r.year); tdn(tr, tw.f(r.unit, r.p10), 'num'); tdn(tr, tw.f(r.unit, r.p50), 'num'); tdn(tr, tw.f(r.unit, r.p90), 'num'); tdn(tr, tw.f(r.unit, r.b50), 'num'); tb.append(tr); });
+  }
+  function drawScn() {
+    const gd = dash.data('outlook_grid'), box = $('ol-s-chart');
+    if (gd.status === 'error') return tw.fail(box);
+    if (!tw.ready(gd) || window.twActive !== 'outlook') return;
+    const ri = +roi.value, ii = +iota.value; $('ol-roi-v').textContent = ROI_NAME[ri] + ' (' + (ROI[ri] * 100).toFixed(1) + '% CVR)'; $('ol-iota-v').textContent = Math.round(IOTA[ii] * 100) + '%';
+    const k = ssel.value || S_SERIES[0];
+    const pick = (a, b) => gd.data.filter((r) => r.series === k && r.cvr === ROI[a] && r.iota === IOTA[b]).sort((p, q) => p.year - q.year);
+    const cur = pick(ri, ii), def = pick(2, 2); if (!cur.length) return;
+    box.replaceChildren();
+    const unit = cur[0].unit, W = Math.max(320, box.clientWidth), H = 260, m = { l: 64, r: 14, t: 10, b: 26 };
+    const x = d3.scalePoint(cur.map((r) => r.year), [m.l + 20, W - m.r - 20]);
+    const y = d3.scaleLinear([Math.min(d3.min(cur, (r) => r.p10), d3.min(def, (r) => r.p50)), Math.max(d3.max(cur, (r) => r.p90), d3.max(def, (r) => r.p50))], [H - m.b, m.t]).nice(5);
+    const svg = frame(box, W, H, m, (v) => x(v), y, unit, cur.map((r) => ({ v: r.year, t: 'FY' + r.year })));
+    svg.append('path').datum(cur).attr('fill', dash.colors[0]).attr('fill-opacity', .18).attr('d', d3.area().x((r) => x(r.year)).y0((r) => y(r.p10)).y1((r) => y(r.p90)));
+    svg.append('path').datum(def).attr('fill', 'none').attr('stroke', 'var(--color-fg-muted)').attr('stroke-dasharray', '5 3').attr('stroke-width', 1.5).attr('d', d3.line().x((r) => x(r.year)).y((r) => y(r.p50)));
+    svg.append('path').datum(cur).attr('fill', 'none').attr('stroke', dash.colors[0]).attr('stroke-width', 2).attr('d', d3.line().x((r) => x(r.year)).y((r) => y(r.p50)));
+    svg.append('g').selectAll('circle').data(cur).join('circle').attr('cx', (r) => x(r.year)).attr('cy', (r) => y(r.p50)).attr('r', 3.5).attr('fill', dash.colors[0]);
+    const c28 = cur.find((r) => r.year === 2028), d28 = def.find((r) => r.year === 2028);
+    $('ol-s-note').textContent = c28.label + ', FY2028 median ' + tw.f(unit, c28.p50) + ' (' + tw.f(unit, c28.p10) + ' to ' + tw.f(unit, c28.p90) + ') against ' + tw.f(unit, d28.p50) + ' at the default.';
+  }
+  function drawTables() {
+    const sc = dash.data('outlook_score'), ru = dash.data('outlook_rules');
+    if (tw.ready(sc) && window.twActive === 'outlook') {
+      const tb = document.querySelector('#ol-score tbody'); tb.replaceChildren();
+      sc.data.forEach((r) => { const tr = document.createElement('tr'); tdn(tr, r.series); tdn(tr, r.variant); tdn(tr, r.horizon); tdn(tr, (r.bias >= 0 ? '+' : '') + r.bias.toFixed(1) + '%', 'num'); tdn(tr, r.abs_err.toFixed(1) + '%', 'num'); tdn(tr, r.cover80 + '%', 'num'); tdn(tr, r.width + '%', 'num'); tb.append(tr); });
+    }
+    if (tw.ready(ru) && window.twActive === 'outlook') {
+      const tb = document.querySelector('#ol-rules tbody'); tb.replaceChildren();
+      ru.data.forEach((r) => { const tr = document.createElement('tr'); tdn(tr, r.id.replace('meta.r.', '')); tdn(tr, r.applies_to); tdn(tr, r.what); tdn(tr, r.priors); tb.append(tr); });
+    }
+  }
+  const all = () => { drawFan(); drawScn(); drawTables(); };
+  [sel, base].forEach((e) => e.addEventListener('change', drawFan));
+  [ssel, roi, iota].forEach((e) => e.addEventListener('input', drawScn));
+  dash.onData(all); window.addEventListener('tw-show', all);
+})();
+</script>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+  const tdn = (tr, t, c) => { const td = document.createElement('td'); td.textContent = t; if (c) td.className = c; tr.append(td); return td; };
+  const usd = (v, d = 0) => v == null || !isFinite(v) ? '—' : (v < 0 ? '-$' : '$') + d3.format(',.' + d + 'f')(Math.abs(v));
+  const bn = (v) => v == null || !isFinite(v) ? '—' : (v < 0 ? '-$' : '$') + d3.format(',.1f')(Math.abs(v) / 1000) + 'bn';
+  const pc = (v, d = 1) => v == null || !isFinite(v) ? '—' : (v >= 0 ? '+' : '') + d3.format('.' + d + 'f')(v * 100) + '%';
+  const fv = (unit, v) => unit === 'usd' ? usd(v, 2) : unit === 'usd_mm' ? bn(v) : unit === 'x' ? d3.format('.1f')(v) + 'x' : unit === 'mm' ? d3.format(',.0f')(v) + 'mm' : d3.format(',.2~f')(v);
+  const card = (label, big, sub) => { const c = mk('div', 'tw-card'); c.append(mk('div', 'tw-kpi-label', label), mk('div', 'tw-kpi', big)); if (sub) c.append(mk('div', 'tw-range', sub)); return c; };
+  const frame = (box, W, H, m, y, yfmt, xticks, xs) => {
+    const svg = d3.select(box).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`);
+    svg.append('g').selectAll('line').data(y.ticks(5)).join('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y).attr('y2', y).attr('stroke', 'var(--cds-chart-grid)');
+    svg.append('g').selectAll('text').data(y.ticks(5)).join('text').attr('x', m.l - 6).attr('y', y).attr('dy', '0.32em').attr('text-anchor', 'end').attr('font-size', 11).attr('fill', 'var(--color-fg-muted)').text(yfmt);
+    svg.append('g').selectAll('text').data(xticks).join('text').attr('x', (t) => xs(t.v)).attr('y', H - 6).attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', 'var(--color-fg-muted)').text((t) => t.t);
+    return svg;
+  };
+  const rowsOf = (id, t) => { const d = dash.data(id); return tw.ready(d) ? d.data.filter((r) => r.t === t) : null; };
+  const active = (p) => window.twActive === p;
+
+  /* ---------------- Market ---------------- */
+  const SERIES = ['stock_px', 'pe_ltm', 'eps_u', 'shares_diluted', 'mkt_cap'];
+  const ROI = [0.005, 0.012, 0.025, 0.04, 0.05], ROI_NAME = ['Stalls', 'Weak', 'Prior median', 'Strong', 'Compounding'], IOTA = [0.4, 0.5, 0.58, 0.7, 0.85], PE = [16, 20, 24, 28, 32];
+  const sel = $('mk-series'), roicSel = $('mk-roic');
+  function mkKpis() {
+    const box = $('mk-kpis'); const d = dash.data('mkt_main');
+    if (d.status === 'error') return tw.fail(box);
+    if (!tw.ready(d) || !active('market')) return;
+    const s = d.data.find((r) => r.t === 'sum'); if (!s) return;
+    box.replaceChildren(
+      card('Share price, ' + s.price_date, usd(s.price, 2), 'P/E on trailing EPS ' + d3.format('.1f')(s.pe_now) + 'x'),
+      card('Value per share at default assumptions', usd(s.v50), 'range ' + usd(s.v10) + ' to ' + usd(s.v90) + ' (80%)'),
+      card('Where the price sits in that range', d3.format('.0f')(s.price_pct * 100) + 'th pct', d3.format('.0f')(s.prob_above * 100) + '% of simulated futures are worth more'),
+      card('Discount rate the price implies', d3.format('.1f')(s.iw * 100) + '%', 'against ' + d3.format('.0f')(s.wacc * 100) + '% assumed, holding growth at ' + d3.format('.0f')(s.g * 100) + '%'));
+    $('mk-priced').textContent = 'At ' + usd(s.price, 2) + ' the market is paying for more than the twin\'s median future. Holding the 9% discount rate, the price needs terminal profit of about ' + bn(s.nopat_need) + ' a year after tax against the twin\'s median ' + bn(s.nopat_med) + ' (' + d3.format('.0f')(s.nopat_pct * 100) + 'th percentile of the simulated futures). Alternatively, it needs a discount rate of ' + d3.format('.1f')(s.iw * 100) + '% or perpetual growth of ' + d3.format('.1f')(s.ig * 100) + '%. Operating income in 2030 (last four quarters) is ' + bn(s.oi50) + ' at the median, ' + bn(s.oi10) + ' to ' + bn(s.oi90) + ' across the 80% range. This is a statement about what the price implies, not a forecast: the discount rate, terminal growth and return on new capital are assumptions.';
+    const vals = d.data.filter((r) => r.t === 'val');
+    if (!roicSel.options.length) [...new Set(vals.map((r) => r.roic))].sort().forEach((v) => roicSel.add(new Option(d3.format('.0%')(v), v, false, v === 0.2)));
+    const roic = +roicSel.value, W = [...new Set(vals.map((r) => r.wacc))].sort(), G = [...new Set(vals.map((r) => r.g))].sort();
+    const th = document.querySelector('#mk-val thead'), tb = document.querySelector('#mk-val tbody'); th.replaceChildren(); tb.replaceChildren();
+    const hr = document.createElement('tr'); hr.append(mk('th', null, 'Discount rate'));
+    G.forEach((g) => { const h = mk('th', 'num', 'Growth ' + d3.format('.0%')(g)); hr.append(h); }); th.append(hr);
+    W.forEach((w) => { const tr = document.createElement('tr'); tdn(tr, d3.format('.0%')(w));
+      G.forEach((g) => { const r = vals.find((x) => x.wacc === w && x.g === g && x.roic === roic); const c = document.createElement('td'); c.className = 'num';
+        if (r) { c.append(mk('div', r.p50 >= s.price ? 'good' : 'bad', usd(r.p50)), mk('div', 'tw-range', d3.format('.0f')(r.prob_above_price * 100) + '% above price')); } tr.append(c); });
+      tb.append(tr); });
+  }
+  function mkFan() {
+    const d = dash.data('mkt_fan'), box = $('mk-fan');
+    if (d.status === 'error') return tw.fail(box);
+    if (!tw.ready(d) || !active('market')) return;
+    if (!sel.options.length) SERIES.forEach((k) => { const r = d.data.find((x) => x.series === k); sel.add(new Option(r ? r.label : k, k)); });
+    const k = sel.value || SERIES[0];
+    const rows = d.data.filter((r) => r.series === k).sort((a, b) => a.quarter < b.quarter ? -1 : 1).map((r) => ({ quarter: r.quarter, p10: r.p10, p50: r.p50, p90: r.p90, reported: r.observed != null ? r.observed : (r.kind === 'reported' ? r.p50 : null), nowcast: r.kind === 'nowcast' }));
+    const unit = d.data.find((r) => r.series === k).unit;
+    tw.fan(box, rows, unit, { height: 420 });
+    const last = rows[rows.length - 1], y28 = rows.filter((r) => r.quarter.startsWith('2028')).pop();
+    $('mk-fan-note').textContent = sel.options[sel.selectedIndex].text + ': Q4 2030 median ' + fv(unit, last.p50) + ' (' + fv(unit, last.p10) + ' to ' + fv(unit, last.p90) + '); Q4 2028 median ' + fv(unit, y28.p50) + '.';
+  }
+  function mkTables() {
+    const cons = rowsOf('mkt_main', 'cons'), next = rowsOf('mkt_main', 'next'), refl = rowsOf('mkt_main', 'refl'), torn = rowsOf('mkt_main', 'torn');
+    if (!active('market')) return;
+    if (cons) { const tb = document.querySelector('#mk-cons tbody'); tb.replaceChildren();
+      const ord = ['revenue.total', 'op_income', 'eps_u', 'capex.total', 'fcf']; cons.sort((a, b) => a.series === b.series ? a.year - b.year : ord.indexOf(a.series) - ord.indexOf(b.series)).forEach((r) => { const tr = document.createElement('tr');
+        tdn(tr, r.label); tdn(tr, 'FY' + r.year); tdn(tr, fv(r.unit, r.p10), 'num'); tdn(tr, fv(r.unit, r.p50), 'num'); tdn(tr, fv(r.unit, r.p90), 'num');
+        tdn(tr, r.c50 != null ? fv(r.unit, r.c50) : '—', 'num'); const g = r.c50 && r.series !== 'fcf' ? r.p50 / r.c50 - 1 : null; tdn(tr, g == null ? '—' : pc(g, 0), 'num ' + (g == null ? '' : g < -0.05 ? 'bad' : g > 0.05 ? 'good' : '')); tb.append(tr); }); }
+    if (next) { const tb = document.querySelector('#mk-next tbody'); tb.replaceChildren(); const names = { 'revenue.total': ['Revenue', 'usd_mm'], op_income: ['Operating income', 'usd_mm'], eps_u: ['EPS, ex one-offs', 'usd'], 'capex.total': ['Capex', 'usd_mm'], 'ad_rev.total': ['Ad revenue', 'usd_mm'], dap: ['Daily active people', 'mm'], sbc: ['Stock compensation', 'usd_mm'] };
+      next.forEach((r) => { const n = names[r.series]; if (!n) return; const tr = document.createElement('tr'); tdn(tr, n[0]); tdn(tr, fv(n[1], r.p10), 'num'); tdn(tr, fv(n[1], r.p50), 'num'); tdn(tr, fv(n[1], r.p90), 'num'); tb.append(tr); }); }
+    if (refl) { const tb = document.querySelector('#mk-refl tbody'); tb.replaceChildren();
+      refl.forEach((r) => { const tr = document.createElement('tr'); tdn(tr, r.label); tdn(tr, fv('mm', r.shares_2028), 'num'); tdn(tr, usd(r.eps_2028, 2), 'num'); tdn(tr, bn(r.buybacks_2028), 'num'); tdn(tr, r.px_2028 != null ? usd(r.px_2028) : '—', 'num'); tdn(tr, fv('mm', r.shares_2030), 'num'); tdn(tr, usd(r.eps_2030, 2), 'num'); tdn(tr, r.px_2030 != null ? usd(r.px_2030) : '—', 'num'); tb.append(tr); }); }
+    if (torn && torn.length) { const box = $('mk-torn'); box.replaceChildren(); $('mk-torn-note').textContent = 'Change in 2028 EPS and in value per share when each driver is pushed up 10% (' + torn[0].shock.replace('+10% persistent level shift', 'a persistent level shift') + '). Cost lines are before depreciation and amortization. Ad impressions and ad price are the biggest levers on the revenue side; R&D is the biggest on the cost side.';
+      const mx = d3.max(torn, (r) => Math.max(Math.abs(r.eps28_pct), Math.abs(r.value_pct)));
+      torn.slice().sort((a, b) => Math.abs(b.value_pct) - Math.abs(a.value_pct)).forEach((r) => { const row = mk('div', 'tw-row'); row.style.cssText = 'display:grid;grid-template-columns:minmax(9rem,16rem) 1fr 1fr;gap:var(--cds-gap-md);align-items:center;';
+        row.append(mk('span', 'tw-note', r.driver));
+        [['EPS 2028', r.eps28_pct], ['Value per share', r.value_pct]].forEach(([lab, v]) => { const w = mk('div'); const bar = mk('div', 'tw-bar'); const i = mk('i'); i.style.width = Math.min(100, Math.abs(v) / mx * 100) + '%'; i.style.background = v >= 0 ? 'var(--color-ok)' : 'var(--color-bad)'; bar.append(i); const t = mk('span', 'tw-range', lab + ' ' + (v >= 0 ? '+' : '') + d3.format('.1f')(v) + '%'); w.append(t, bar); row.append(w); });
+        box.append(row); }); }
+  }
+  function mkSlide() {
+    const gri = rowsOf('mkt_main', 'gri'), gpe = rowsOf('mkt_main', 'gpe'); if (!gri || !gpe || !active('market')) return;
+    const ri = +$('mk-roi').value, ii = +$('mk-iota').value, pi = +$('mk-pe').value;
+    $('mk-roi-v').textContent = ROI_NAME[ri] + ' (' + (ROI[ri] * 100).toFixed(1) + '% CVR)'; $('mk-iota-v').textContent = Math.round(IOTA[ii] * 100) + '%'; $('mk-pe-v').textContent = PE[pi] + 'x';
+    const a = gri.find((r) => r.cvr === ROI[ri] && r.iota === IOTA[ii]), b = gpe.find((r) => r.cvr === ROI[ri] && r.pe === PE[pi]);
+    const out = $('mk-slide-out'); out.replaceChildren();
+    if (a) out.append(card('Price end of 2028, default multiple', usd(a.px28), usd(a.px28_lo) + ' to ' + usd(a.px28_hi)), card('EPS 2028 (quarter)', usd(a.eps28, 2), usd(a.eps28_lo, 2) + ' to ' + usd(a.eps28_hi, 2)), card('Value per share', usd(a.value), usd(a.value_lo) + ' to ' + usd(a.value_hi)));
+    if (b) out.append(card('Price end of 2028 at ' + PE[pi] + 'x', usd(b.px28), usd(b.px28_lo) + ' to ' + usd(b.px28_hi)), card('Price end of 2030 at ' + PE[pi] + 'x', usd(b.px30), usd(b.px30_lo) + ' to ' + usd(b.px30_hi)));
+  }
+  const mkAll = () => { mkKpis(); mkFan(); mkTables(); mkSlide(); };
+  [sel, roicSel].forEach((e) => e.addEventListener('change', mkAll));
+  ['mk-roi', 'mk-iota', 'mk-pe'].forEach((id) => $(id).addEventListener('input', mkSlide));
+  dash.onData(mkAll); window.addEventListener('tw-show', mkAll);
+
+  /* ---------------- Earnings reaction ---------------- */
+  let M1 = { b0: -0.053, b: 2.351, rmse: 0.111 }, M5 = { b0: 0.007, b: 2.211, c: -0.134, rmse: 0.0877 };   // replaced from rx_main 'mod' rows when loaded
+  function rxMain() {
+    const d = dash.data('rx_main'); if (d.status === 'error') { tw.fail($('rx-kpis')); return tw.fail($('rx-scatter')); }
+    if (!tw.ready(d) || !active('reaction')) return;
+    const stat = d.data.find((r) => r.t === 'stat'), ev = d.data.filter((r) => r.t === 'ev').sort((a, b) => a.date < b.date ? -1 : 1);
+    const md = (k) => d.data.find((r) => r.t === 'mod' && String(r.name).startsWith(k)), m1 = md('M1'), m5 = md('M5');
+    if (m1 && m1.b_rev_cons != null) M1 = { b0: +m1.b_const, b: +m1.b_rev_cons, rmse: +m1.loo_rmse };
+    if (m5 && m5.b_capex_g != null) M5 = { b0: +m5.b_const, b: +m5.b_rev_cons, c: +m5.b_capex_g, rmse: +m5.loo_rmse };
+    const pr = d.data.filter((r) => r.t === 'pred'), p5 = pr.find((r) => String(r.name).startsWith('M5')), p1 = pr.find((r) => String(r.name).startsWith('M1'));
+    $('rx-kpis').replaceChildren(card('Releases studied', String(stat.n), (stat.first || 'Q4 21') + ' to ' + (stat.last || 'Q3 26')), card('Typical next-day move (absolute, abnormal)', d3.format('.1f')(stat.mean_abs * 100) + '%', 'standard deviation ' + d3.format('.1f')(stat.sd * 100) + '%'), card('Error with no model (leave-one-out)', d3.format('.1f')(stat.null_loo * 100) + '%', 'predicting the average move'), ...(p5 ? [card('Q3 26 release: actual vs predicted', pc(p5.actual), 'Model 5 fitted before it: ' + pc(p5.pred) + (p1 ? ' · Model 1: ' + pc(p1.pred) : ''))] : []));
+    const box = $('rx-scatter'); box.replaceChildren();
+    const pts = ev.filter((r) => r.rev_cons != null && r.ar1 != null);
+    const W = Math.max(320, box.clientWidth), H = 300, m = { l: 52, r: 14, t: 10, b: 28 };
+    const x = d3.scaleLinear(d3.extent(pts, (r) => r.rev_cons), [m.l + 6, W - m.r - 6]).nice(), y = d3.scaleLinear(d3.extent(pts, (r) => r.ar1), [H - m.b, m.t]).nice();
+    const svg = frame(box, W, H, m, y, (v) => d3.format('+.0%')(v), x.ticks(6).map((v) => ({ v, t: d3.format('+.0%')(v) })), x);
+    svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(0)).attr('y2', y(0)).attr('stroke', 'var(--cds-chart-axis)');
+    svg.append('line').attr('x1', x(0)).attr('x2', x(0)).attr('y1', m.t).attr('y2', H - m.b).attr('stroke', 'var(--cds-chart-axis)').attr('stroke-dasharray', '3 3');
+    const xs = x.domain(); svg.append('line').attr('x1', x(xs[0])).attr('x2', x(xs[1])).attr('y1', y(M1.b0 + M1.b * xs[0])).attr('y2', y(M1.b0 + M1.b * xs[1])).attr('stroke', dash.colors[1]).attr('stroke-width', 2);
+    const t = tw.tip(box);
+    svg.append('g').selectAll('circle').data(pts).join('circle').attr('cx', (r) => x(r.rev_cons)).attr('cy', (r) => y(r.ar1)).attr('r', 5).attr('fill', dash.colors[0]).attr('fill-opacity', .8).attr('stroke', 'var(--color-panel)')
+      .on('mousemove', (e, r) => { t.replaceChildren(); t.append(mk('div', 'k', 'Released ' + r.date), mk('div', null, 'Revenue vs consensus ' + pc(r.rev_cons)), mk('div', null, 'Abnormal move ' + pc(r.ar1))); const rect = box.getBoundingClientRect(); tw.place(box, t, e.clientX - rect.left, e.clientY - rect.top); })
+      .on('mouseleave', () => { t.hidden = true; });
+    const cor = d.data.filter((r) => r.t === 'cor'), names = { rev_cons: 'Revenue vs consensus', rev_guide: 'Revenue vs company guide', eps_cons: 'EPS vs consensus', accel: 'Next-quarter guide vs trend', capex_rev: 'Capex guide revision', capex_g: 'Guided capex growth', opex_rev: 'Expense guide revision' };
+    const tb = document.querySelector('#rx-cor tbody'); tb.replaceChildren();
+    cor.forEach((r) => { const tr = document.createElement('tr'); tdn(tr, names[r.feature] || r.feature); tdn(tr, String(r.n), 'num'); tdn(tr, d3.format('+.2f')(r.spearman), 'num'); tdn(tr, d3.format('+.2f')(r.pearson), 'num'); tb.append(tr); });
+    const mt = document.querySelector('#rx-mod tbody'); mt.replaceChildren();
+    d.data.filter((r) => r.t === 'mod').forEach((r) => { const tr = document.createElement('tr'); tdn(tr, r.name); tdn(tr, String(r.n), 'num'); tdn(tr, r.r2.toFixed(2), 'num'); tdn(tr, d3.format('.1f')(r.loo_rmse * 100) + '%', 'num'); mt.append(tr); });
+    $('rx-null').textContent = 'Reference: predicting the average move gives ' + d3.format('.1f')(stat.null_loo * 100) + '% error. The capex-growth model (M5) cuts that by about 30% on the ' + (m5 ? m5.n : 16) + ' releases that have all inputs; the revenue-only model barely helps out of sample.';
+    const et = document.querySelector('#rx-ev tbody'); et.replaceChildren();
+    ev.filter((r) => r.ar1 != null).reverse().forEach((r) => { const tr = document.createElement('tr'); tdn(tr, r.date); tdn(tr, pc(r.r1), 'num ' + (r.r1 < 0 ? 'bad' : 'good')); tdn(tr, pc(r.ar1), 'num ' + (r.ar1 < 0 ? 'bad' : 'good')); tdn(tr, pc(r.rev_cons), 'num'); tdn(tr, pc(r.eps_cons, 0), 'num'); tdn(tr, pc(r.accel), 'num'); tdn(tr, pc(r.capex_rev, 0), 'num'); et.append(tr); });
+    rxCalc();
+  }
+  function rxCalc() {
+    const r = +$('rx-rev').value / 100, c = +$('rx-cap').value / 100;
+    $('rx-rev-v').textContent = pc(r); $('rx-cap-v').textContent = pc(c, 0);
+    const p1 = M1.b0 + M1.b * r, p5 = M5.b0 + M5.b * r + M5.c * c;
+    $('rx-calc').replaceChildren(card('Model 1: revenue only', pc(p1), 'plus or minus ' + d3.format('.0f')(M1.rmse * 100) + '% typical error'), card('Model 5: revenue and capex growth', pc(p5), 'plus or minus ' + d3.format('.0f')(M5.rmse * 100) + '% typical error'));
+  }
+  ['rx-rev', 'rx-cap'].forEach((id) => $(id).addEventListener('input', rxCalc));
+  dash.onData(rxMain); window.addEventListener('tw-show', rxMain);
+
+  /* ---------------- Guidance and ad price ---------------- */
+  const fySel = $('gd-fy');
+  function gdCg() {
+    const d = dash.data('gd_main'), box = $('gd-cg'); if (d.status === 'error') return tw.fail(box); if (!tw.ready(d) || !active('guide')) return;
+    const cg = d.data.filter((r) => r.t === 'cg'); if (!fySel.options.length) [...new Set(cg.map((r) => r.fy))].sort().forEach((v) => fySel.add(new Option('FY' + v, v, false, v === 2026)));
+    const fy = +fySel.value, ks = [...new Set(cg.filter((r) => r.fy === fy).map((r) => r.known))].sort();
+    const rows = ks.map((k) => ({ d: new Date(k), known: k, lo: (cg.find((r) => r.fy === fy && r.known === k && r.side === 'lo') || {}).value, hi: (cg.find((r) => r.fy === fy && r.known === k && r.side === 'hi') || {}).value })).filter((r) => r.lo != null || r.hi != null).map((r) => ({ ...r, lo: r.lo != null ? r.lo : r.hi, hi: r.hi != null ? r.hi : r.lo }));
+    box.replaceChildren(); if (!rows.length) return;
+    const W = Math.max(320, box.clientWidth), H = 280, m = { l: 64, r: 14, t: 10, b: 26 };
+    const x = d3.scalePoint(rows.map((r) => r.known), [m.l + 24, W - m.r - 24]);
+    const y = d3.scaleLinear([d3.min(rows, (r) => r.lo) * 0.9, d3.max(rows, (r) => r.hi) * 1.05], [H - m.b, m.t]).nice(5);
+    const svg = frame(box, W, H, m, y, (v) => bn(v), rows.map((r) => ({ v: r.known, t: tw.qlabel(r.known) })), (v) => x(v));
+    svg.append('path').datum(rows).attr('fill', dash.colors[0]).attr('fill-opacity', .2).attr('d', d3.area().x((r) => x(r.known)).y0((r) => y(r.lo)).y1((r) => y(r.hi)));
+    svg.append('path').datum(rows).attr('fill', 'none').attr('stroke', dash.colors[0]).attr('stroke-width', 2).attr('d', d3.line().x((r) => x(r.known)).y((r) => y((r.lo + r.hi) / 2)));
+    svg.append('g').selectAll('circle').data(rows).join('circle').attr('cx', (r) => x(r.known)).attr('cy', (r) => y((r.lo + r.hi) / 2)).attr('r', 3.5).attr('fill', dash.colors[0]);
+    const t = tw.tip(box);
+    svg.append('g').selectAll('rect').data(rows).join('rect').attr('x', (r) => x(r.known) - 14).attr('width', 28).attr('y', m.t).attr('height', H - m.b - m.t).attr('fill', 'transparent')
+      .on('mousemove', (e, r) => { t.replaceChildren(); t.append(mk('div', 'k', 'Guided at ' + r.known), mk('div', null, bn(r.lo) + ' to ' + bn(r.hi))); const rect = box.getBoundingClientRect(); tw.place(box, t, e.clientX - rect.left, e.clientY - rect.top); }).on('mouseleave', () => { t.hidden = true; });
+    const f = rows[0], l = rows[rows.length - 1];
+    $('gd-cg-note').textContent = 'FY' + fy + ' capex (including finance-lease principal): first guided ' + bn(f.lo) + ' to ' + bn(f.hi) + ' (' + tw.qlabel(f.known) + '), latest ' + bn(l.lo) + ' to ' + bn(l.hi) + ' (' + tw.qlabel(l.known) + '); midpoint up ' + d3.format('.0f')(((l.lo + l.hi) / (f.lo + f.hi) - 1) * 100) + '% since the first guide.';
+  }
+  function gdCm() {
+    const d = dash.data('gd_main'), box = $('gd-cm'); if (d.status === 'error') return tw.fail(box); if (!tw.ready(d) || !active('guide')) return;
+    const kinds = [['commit.purchase', 'Purchase commitments'], ['commit.lease_not_commenced', 'Leases not yet started'], ['commit.other', 'Other commitments'], ['commit.debt_principal', 'Notes outstanding']];
+    const cm = d.data.filter((r) => r.t === 'cm'); const per = [...new Set(cm.filter((r) => r.kind !== 'event.capacity').map((r) => r.period))].sort();
+    const sumOf = (p, k) => d3.sum(cm.filter((r) => r.period === p && r.kind === k), (r) => r.value);
+    const rows = per.map((p) => ({ p, ...Object.fromEntries(kinds.map(([k]) => [k, sumOf(p, k)])) }));
+    box.replaceChildren(); const W = Math.max(320, box.clientWidth), H = 300, m = { l: 64, r: 14, t: 10, b: 26 };
+    const stack = d3.stack().keys(kinds.map((k) => k[0]))(rows);
+    const x = d3.scaleBand(rows.map((r) => r.p), [m.l, W - m.r]).padding(0.25), y = d3.scaleLinear([0, d3.max(stack[stack.length - 1], (s) => s[1]) * 1.05], [H - m.b, m.t]).nice(5);
+    const svg = frame(box, W, H, m, y, (v) => bn(v), rows.filter((r, i) => i % 2 === 0).map((r) => ({ v: r.p, t: tw.qlabel(r.p) })), (v) => x(v) + x.bandwidth() / 2);
+    const t = tw.tip(box);
+    stack.forEach((s, i) => svg.append('g').selectAll('rect').data(s).join('rect').attr('x', (v) => x(v.data.p)).attr('width', x.bandwidth()).attr('y', (v) => y(v[1])).attr('height', (v) => Math.max(0, y(v[0]) - y(v[1]))).attr('fill', dash.colors[i])
+      .on('mousemove', (e, v) => { t.replaceChildren(); t.append(mk('div', 'k', tw.qlabel(v.data.p) + ' · ' + kinds[i][1]), mk('div', null, bn(v.data[kinds[i][0]]))); const rect = box.getBoundingClientRect(); tw.place(box, t, e.clientX - rect.left, e.clientY - rect.top); }).on('mouseleave', () => { t.hidden = true; }));
+    const lg = mk('div', 'tw-legend'); kinds.forEach(([k, n], i) => { const sp = mk('span'); const sw = mk('i', 'tw-sw'); sw.style.background = dash.colors[i]; sp.append(sw, document.createTextNode(n)); lg.append(sp); }); box.append(lg);
+    const l = rows[rows.length - 1]; $('gd-cm-note').textContent = 'At ' + tw.qlabel(l.p) + ': purchase commitments ' + bn(l['commit.purchase']) + ', leases signed but not started ' + bn(l['commit.lease_not_commenced']) + ', notes outstanding ' + bn(l['commit.debt_principal']) + '. Since the end of the quarter Meta has signed roughly another $68bn of data-center leases (July 2026).';
+  }
+  function gdAp() {
+    const d = dash.data('gd_main'), box = $('gd-ap'); if (d.status === 'error') return tw.fail(box); if (!tw.ready(d) || !active('guide')) return;
+    const E1 = (v) => v == null ? null : Math.expm1(v); /* stored as log points; shown as percent growth */
+    const ap = d.data.filter((r) => r.t === 'ap').sort((a, b) => a.quarter < b.quarter ? -1 : 1).map((r) => ({ ...r, impr: E1(r.impr), price: E1(r.price), price_cc: E1(r.price_cc) })); if (!ap.length) return;
+    box.replaceChildren(); const W = Math.max(320, box.clientWidth), H = 280, m = { l: 52, r: 14, t: 10, b: 26 };
+    const x = d3.scaleBand(ap.map((r) => r.quarter), [m.l, W - m.r]).padding(0.3);
+    const y = d3.scaleLinear([Math.min(-0.2, d3.min(ap, (r) => Math.min(r.impr, r.price))), d3.max(ap, (r) => Math.max(r.impr, r.price)) * 1.1], [H - m.b, m.t]).nice(5);
+    const svg = frame(box, W, H, m, y, (v) => d3.format('+.0%')(v), ap.filter((r, i) => i % 2 === 0).map((r) => ({ v: r.quarter, t: tw.qlabel(r.quarter) })), (v) => x(v) + x.bandwidth() / 2);
+    svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(0)).attr('y2', y(0)).attr('stroke', 'var(--cds-chart-axis)');
+    const bw = x.bandwidth() / 2, t = tw.tip(box);
+    [['impr', 0], ['price', 1]].forEach(([k, i]) => svg.append('g').selectAll('rect').data(ap).join('rect').attr('x', (r) => x(r.quarter) + i * bw).attr('width', bw).attr('y', (r) => Math.min(y(r[k]), y(0))).attr('height', (r) => Math.abs(y(r[k]) - y(0))).attr('fill', dash.colors[i]));
+    const cc = ap.filter((r) => r.price_cc != null);
+    svg.append('path').datum(cc).attr('fill', 'none').attr('stroke', dash.colors[1]).attr('stroke-dasharray', '4 3').attr('stroke-width', 2).attr('d', d3.line().x((r) => x(r.quarter) + x.bandwidth() / 2).y((r) => y(r.price_cc)));
+    svg.append('g').selectAll('rect').data(ap).join('rect').attr('x', (r) => x(r.quarter)).attr('width', x.bandwidth()).attr('y', m.t).attr('height', H - m.b - m.t).attr('fill', 'transparent')
+      .on('mousemove', (e, r) => { t.replaceChildren(); t.append(mk('div', 'k', tw.qlabel(r.quarter)), mk('div', null, 'Impressions ' + pc(r.impr)), mk('div', null, 'Price per ad ' + pc(r.price)), mk('div', null, r.price_cc != null ? 'Price, constant currency ' + pc(r.price_cc) : 'Constant currency: not disclosed')); const rect = box.getBoundingClientRect(); tw.place(box, t, e.clientX - rect.left, e.clientY - rect.top); }).on('mouseleave', () => { t.hidden = true; });
+    const lg = mk('div', 'tw-legend'); [['Impressions', dash.colors[0]], ['Price per ad', dash.colors[1]]].forEach(([n, c]) => { const sp = mk('span'); const sw = mk('i', 'tw-sw'); sw.style.background = c; sp.append(sw, document.createTextNode(n)); lg.append(sp); }); box.append(lg);
+    const l = ap[ap.length - 1]; $('gd-ap-note').textContent = tw.qlabel(l.quarter) + ': impressions ' + pc(l.impr) + ' and price per ad ' + pc(l.price) + ' year on year' + (l.price_cc != null ? ' (' + pc(l.price_cc) + ' at constant currency)' : '') + '. Through Q3 23 impressions rose while the price per ad fell; since Q4 23 both have risen.';
+    const tb = document.querySelector('#gd-ap-tab tbody'); tb.replaceChildren();
+    ap.slice().reverse().forEach((r) => { const tr = document.createElement('tr'); tdn(tr, tw.qlabel(r.quarter)); tdn(tr, pc(r.impr), 'num'); tdn(tr, pc(r.price), 'num'); tdn(tr, r.price_cc != null ? pc(r.price_cc) : '—', 'num'); tdn(tr, r.fx != null ? pc(r.fx) : '—', 'num'); tb.append(tr); });
+  }
+  const gdAll = () => { gdCg(); gdCm(); gdAp(); };
+  fySel.addEventListener('change', gdCg);
+  dash.onData(gdAll); window.addEventListener('tw-show', gdAll);
+})();
+</script>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const pc = (v) => v == null ? '—' : d3.format('+.1%')(v);
+  const td = (tr, txt, cls) => { const c = document.createElement('td'); if (cls) c.className = cls; c.textContent = txt; tr.append(c); return c; };
+  const link = (tr, url) => { const c = document.createElement('td'); if (/^https?:/.test(url)) { const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = tw.host(url); c.append(a); } else c.textContent = url; tr.append(c); };
+  const num = (u, v) => v == null ? '—' : u === 'usd' ? '$' + v.toFixed(2) : u === 'count_mm' ? d3.format(',.0f')(v) + 'M' : tw.f('usd_mm', v);
+  function draw() {
+    const d = dash.data('print_q3'); const box = $('pr-score');
+    if (d.status === 'error') return tw.fail(box); if (!tw.ready(d) || window.twActive !== 'print') return;
+    const R = (t) => d.data.filter((r) => r.t === t);
+    let tb = document.querySelector('#pr-score tbody'); tb.replaceChildren();
+    const sc = R('score'); sc.forEach((r) => { const tr = document.createElement('tr'); const u = r.metric === 'dap' ? 'count_mm' : 'usd_mm';
+      td(tr, r.label); td(tr, num(u, r.reported), 'num'); td(tr, num(u, r.p10), 'num'); td(tr, num(u, r.p50), 'num'); td(tr, num(u, r.p90), 'num');
+      td(tr, pc(r.err), 'num'); td(tr, r.inside ? 'yes' : 'no'); td(tr, pc(r.err_cons), 'num'); td(tr, pc(r.err_guide), 'num'); td(tr, pc(r.err_seasonal), 'num'); tb.append(tr); });
+    const rv = sc.find((r) => r.metric === 'revenue.total');
+    if (rv) $('pr-score-note').textContent = `Revenue came in at ${num('usd_mm', rv.reported)}. The frozen twin median was ${pc(rv.err)} off, inside its 80% range; the guide midpoint was ${pc(rv.err_guide)} off and consensus ${pc(rv.err_cons)}, while carrying last year's growth forward missed by ${pc(rv.err_seasonal)}. ${sc.filter((r) => r.inside).length} of ${sc.length} metrics landed inside the 80% range; the two misses (other revenue, Reality Labs) were flagged in advance as too-narrow, prior-driven ranges.`;
+    tb = document.querySelector('#pr-beat tbody'); tb.replaceChildren();
+    R('beat').forEach((r) => { const tr = document.createElement('tr'); td(tr, r.line); td(tr, num(r.unit, r.actual), 'num'); td(tr, num(r.unit, r.consensus), 'num'); td(tr, pc(r.gap), 'num'); td(tr, r.cons_source); td(tr, r.note); tb.append(tr); });
+    tb = document.querySelector('#pr-guide tbody'); tb.replaceChildren();
+    R('guide').forEach((r) => { const tr = document.createElement('tr'); td(tr, r.item); td(tr, r.prior); td(tr, r.new); td(tr, r.note); tb.append(tr); });
+    const kp = R('kpi'), sel = $('pr-drv');
+    if (!sel.options.length) { ['All', ...new Set(kp.map((r) => r.driver))].forEach((x) => { const o = document.createElement('option'); o.value = x; o.textContent = x; sel.append(o); }); sel.addEventListener('change', draw); }
+    tb = document.querySelector('#pr-kpi tbody'); tb.replaceChildren();
+    kp.filter((r) => sel.value === 'All' || r.driver === sel.value).forEach((r) => { const tr = document.createElement('tr'); td(tr, r.driver); td(tr, r.metric); td(tr, r.value); td(tr, r.grade); link(tr, r.source); tb.append(tr); });
+    const st = R('street').sort((a, b) => b.pt_new - a.pt_new); tb = document.querySelector('#pr-street tbody'); tb.replaceChildren();
+    st.forEach((r) => { const tr = document.createElement('tr'); td(tr, r.firm); td(tr, r.rating); td(tr, '$' + r.pt_old, 'num'); td(tr, '$' + r.pt_new, 'num'); td(tr, pc(r.chg), 'num'); tb.append(tr); });
+    const up = st.filter((r) => r.chg > 0).length; $('pr-street-note').textContent = `${up} of ${st.length} targets raised; median new target $${d3.median(st, (r) => r.pt_new)}. As reported by Investing.com, TipRanks, Reuters and others (grade B).`;
+    tb = document.querySelector('#pr-tape tbody'); tb.replaceChildren();
+    R('tape').forEach((r) => { const tr = document.createElement('tr'); td(tr, r.when); td(tr, r.price == null ? '—' : '$' + r.price.toFixed(2), 'num'); td(tr, pc(r.move_vs_prior_close), 'num'); tb.append(tr); });
+  }
+  dash.onData(draw); window.addEventListener('tw-show', draw);
+})();
+</script>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+  const bn = (v) => v == null || !isFinite(v) ? '—' : (v < 0 ? '−' : '') + tw.f('usd_mm', Math.abs(v));
+  const sgn = (v, f) => v == null || !isFinite(v) ? '—' : (v >= 0 ? '+' : '−') + f(Math.abs(v));
+  const eps = (v) => sgn(v, (x) => '$' + d3.format('.2f')(x));
+  const pc = (v, d = 1) => v == null || !isFinite(v) ? '—' : d3.format('.' + d + '%')(v);
+  const mm = (v) => v == null ? '—' : d3.format(',.0f')(v) + 'mm';
+  const STREAMS = [['rev_subs', 'Subscriptions and tokens'], ['rev_commerce', 'Commerce'], ['rev_ads', 'In-agent ads'], ['rev_api', 'Models business (API, Code)']];
+  let D = null;
+  const R = (t) => D.filter((r) => r.t === t);
+  const sel = () => ({ b: $('mu-beh').value || 'steady', m: $('mu-model').value || 'subs' });
+  function init() {
+    if ($('mu-beh').options.length) return;
+    R('beh').forEach((r) => $('mu-beh').add(new Option(r.label, r.id, false, r.id === 'steady')));
+    R('model').forEach((r) => $('mu-model').add(new Option(r.label, r.id, false, r.id === 'ads')));
+    [0.08, 0.15, 0.25].forEach((v) => $('mu-shop').add(new Option(pc(v, 0), v, false, v === 0.15)));
+    [1.3, 2.0, 3.0, 4.3].forEach((v) => $('mu-ast').add(new Option(['Q4 2027', 'Q3 2028', 'Q3 2029', 'Q4 2030'][[1.3, 2.0, 3.0, 4.3].indexOf(v)], v, false, v === 2.0)));
+    [0.15, 0.3, 0.5].forEach((v) => $('mu-dec').add(new Option(d3.format('.0%')(v) + ' cheaper a year', v, false, v === 0.3)));
+    ['Users', 'Commerce', 'Ads', 'Subscriptions, API, cost'].forEach((l) => $('mu-lane').add(new Option(l, l)));
+    ['mu-beh', 'mu-model', 'mu-shop', 'mu-ast', 'mu-dec', 'mu-lane'].forEach((id) => $(id).addEventListener('change', draw));
+    ['mu-take', 'mu-arp', 'mu-cost'].forEach((id) => $(id).addEventListener('input', draw));
+  }
+  function kpis(w, b, m) {
+    const box = $('mu-kpis'); box.replaceChildren();
+    const f30 = R('fy').find((r) => r.world === w && r.year === 2030);
+    const card = (label, big, sub) => { const c = mk('div', 'tw-card'); c.append(mk('div', 'tw-kpi-label', label), mk('div', 'tw-kpi', big)); if (sub) c.append(mk('div', 'tw-range', sub)); box.append(c); };
+    card('Consumer Muse revenue, FY2030', bn(f30.rev_ex_api), bn(f30.rev_ex_api_lo) + ' – ' + bn(f30.rev_ex_api_hi) + ' (80% range)');
+    card('Exit run-rate, Q4 2030 x4', bn(f30.runrate), 'consumer revenue, annualised');
+    card('Monthly users, end 2030', mm(f30.mau), mm(f30.dau) + ' daily');
+    card('Consumer cost to serve, FY2030', bn(f30.serve_c), 'inference ' + bn(f30.tok_cost) + ' · per-user computer ' + bn(f30.vm_cost) + ' · contribution ' + bn(f30.contrib_c));
+    card('EPS effect, FY2030 (consumer agent)', eps(f30.dc_eps_u), 'with the models business: ' + eps(f30.d_eps_u));
+    card('Share price effect, end 2030', sgn(f30.d_px_pct, (x) => d3.format('.1%')(x)), 'incl. the models business; market layer at an unchanged multiple');
+  }
+  function grid(b, m) {
+    const th = document.querySelector('#mu-grid thead'), tb = document.querySelector('#mu-grid tbody'); th.replaceChildren(); tb.replaceChildren();
+    const hr = document.createElement('tr'); hr.append(mk('th', null, 'Behaviour \\ model')); R('model').forEach((x) => hr.append(mk('th', 'num', x.label))); th.append(hr);
+    R('beh').forEach((bb) => { const tr = document.createElement('tr'); tr.append(mk('td', null, bb.label));
+      R('model').forEach((mm_) => { const r = R('fy').find((x) => x.world === bb.id + '|' + mm_.id && x.year === 2030); const c = mk('td', 'num');
+        c.style.cursor = 'pointer'; if (bb.id === b && mm_.id === m) c.style.outline = '2px solid var(--color-fg)';
+        c.append(mk('div', null, bn(r.rev_ex_api)), mk('div', r.dc_eps_u >= 0 ? 'good' : 'bad', eps(r.dc_eps_u) + ' EPS'));
+        c.addEventListener('click', () => { $('mu-beh').value = bb.id; $('mu-model').value = mm_.id; draw(); }); tr.append(c); });
+      tb.append(tr); });
+  }
+  function stack(w) {
+    const box = $('mu-stack'); box.replaceChildren();
+    const rows = R('q').filter((r) => r.world === w).map((r) => ({ ...r, d: new Date(r.quarter) }));
+    const W = Math.max(280, box.clientWidth), H = 260, mL = 56;
+    const keys = STREAMS.map((s) => s[0]);
+    const st = d3.stack().keys(keys)(rows);
+    const ymax = d3.max([d3.max(st[st.length - 1], (d) => d[1]), d3.max(rows, (r) => r.serve_cost)]) || 1;
+    const x = d3.scaleUtc(d3.extent(rows, (r) => r.d), [mL, W - 12]), y = d3.scaleLinear([0, ymax], [H - 24, 8]).nice(5);
+    const svg = d3.select(box).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`);
+    svg.append('g').selectAll('line').data(y.ticks(5)).join('line').attr('x1', mL).attr('x2', W - 12).attr('y1', y).attr('y2', y).attr('stroke', 'var(--cds-chart-grid)');
+    svg.append('g').selectAll('text').data(y.ticks(5)).join('text').attr('x', mL - 6).attr('y', y).attr('dy', '0.32em').attr('text-anchor', 'end').attr('font-size', 11).attr('fill', 'var(--color-fg-muted)').text((v) => bn(v));
+    svg.append('g').selectAll('text').data(x.ticks(5)).join('text').attr('x', x).attr('y', H - 6).attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', 'var(--color-fg-muted)').text((d) => d3.utcFormat('%Y')(d));
+    svg.append('g').selectAll('path').data(st).join('path').attr('fill', (d, i) => dash.colors[i]).attr('fill-opacity', 0.75)
+      .attr('d', d3.area().x((d) => x(d.data.d)).y0((d) => y(d[0])).y1((d) => y(d[1])));
+    svg.append('path').datum(rows).attr('fill', 'none').attr('stroke', 'var(--color-bad)').attr('stroke-width', 2).attr('stroke-dasharray', '4 3').attr('d', d3.line().x((r) => x(r.d)).y((r) => y(r.serve_cost)));
+    svg.append('path').datum(rows).attr('fill', 'none').attr('stroke', 'var(--color-warn)').attr('stroke-width', 1.5).attr('d', d3.line().x((r) => x(r.d)).y((r) => y(r.serve_c)));
+    const leg = $('mu-stack-leg'); leg.replaceChildren();
+    STREAMS.forEach(([k, l], i) => { const s = mk('span'); const sw = mk('i', 'tw-sw'); sw.style.background = dash.colors[i]; s.append(sw, l); leg.append(s); });
+    const s2 = mk('span'); const sw2 = mk('i', 'tw-sw'); sw2.style.borderColor = 'var(--color-bad)'; sw2.style.borderStyle = 'dashed'; s2.append(sw2, 'Cost to serve (incl. API inference)'); leg.append(s2); const s3 = mk('span'); const sw3 = mk('i', 'tw-sw'); sw3.style.borderColor = 'var(--color-warn)'; s3.append(sw3, 'Consumer cost to serve'); leg.append(s3);
+    const t = tw.tip(box);
+    svg.append('rect').attr('x', mL).attr('y', 0).attr('width', W - mL).attr('height', H).attr('fill', 'transparent').on('mousemove', (ev) => {
+      const [mx] = d3.pointer(ev); const r = rows[d3.bisectCenter(rows.map((q) => +q.d), +x.invert(mx))]; t.replaceChildren(); t.append(mk('div', 'k', tw.qlabel(r.quarter)));
+      STREAMS.forEach(([k, l]) => t.append(mk('div', null, l + ' ' + bn(r[k])))); t.append(mk('div', null, 'Cost to serve ' + bn(r.serve_cost)));
+      const rc = box.getBoundingClientRect(); tw.place(box, t, ev.clientX - rc.left, ev.clientY - rc.top); }).on('mouseleave', () => { t.hidden = true; });
+    const last = rows[rows.length - 1];
+    $('mu-stack-note').textContent = 'Quarterly medians by stream (stacked) against cost to serve. Q4 2030: revenue incl. the models business ' + bn(last.rev_total) + ' (80% range ' + bn(last.rev_lo) + ' – ' + bn(last.rev_hi) + '), cost to serve ' + bn(last.serve_cost) + '.';
+  }
+  function users(w) {
+    const box = $('mu-users'); box.replaceChildren();
+    const rows = R('q').filter((r) => r.world === w).map((r) => ({ ...r, d: new Date(r.quarter) }));
+    const W = Math.max(280, box.clientWidth), H = 260, mL = 52;
+    const x = d3.scaleUtc(d3.extent(rows, (r) => r.d), [mL, W - 12]), y = d3.scaleLinear([0, d3.max(rows, (r) => r.mau) || 1], [H - 24, 8]).nice(5);
+    const svg = d3.select(box).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`);
+    svg.append('g').selectAll('line').data(y.ticks(5)).join('line').attr('x1', mL).attr('x2', W - 12).attr('y1', y).attr('y2', y).attr('stroke', 'var(--cds-chart-grid)');
+    svg.append('g').selectAll('text').data(y.ticks(5)).join('text').attr('x', mL - 6).attr('y', y).attr('dy', '0.32em').attr('text-anchor', 'end').attr('font-size', 11).attr('fill', 'var(--color-fg-muted)').text((v) => mm(v));
+    svg.append('g').selectAll('text').data(x.ticks(5)).join('text').attr('x', x).attr('y', H - 6).attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', 'var(--color-fg-muted)').text((d) => d3.utcFormat('%Y')(d));
+    [['mau', 0, 'Monthly'], ['dau', 1, 'Daily']].forEach(([k, i, l]) => { svg.append('path').datum(rows).attr('fill', 'none').attr('stroke', dash.colors[i]).attr('stroke-width', 2).attr('d', d3.line().x((r) => x(r.d)).y((r) => y(r[k])));
+      const L = rows[rows.length - 1]; svg.append('text').attr('x', W - 14).attr('y', y(L[k]) - 6).attr('text-anchor', 'end').attr('font-size', 11).attr('fill', dash.colors[i]).text(l + ' ' + mm(L[k])); });
+  }
+  function seuf(b) {
+    const tb = document.querySelector('#mu-seuf tbody'); tb.replaceChildren();
+    const labs = Object.fromEntries(R('beh').map((r) => [r.id, r.label]));
+    R('mature').forEach((r) => { const tr = document.createElement('tr'); if (r.beh === b) tr.style.fontWeight = 600;
+      [labs[r.beh], r.year].forEach((v) => tr.append(mk('td', null, v)));
+      [bn(r.take), bn(r.place), bn(r.ads), pc(r.breakeven_take), '$' + d3.format('.1f')(r.ads_per_dau), pc(r.p_ads_wins, 0)].forEach((v) => tr.append(mk('td', 'num', v)));
+      tb.append(tr); });
+    const s = R('mature').find((r) => r.beh === b && r.year === 2035), s0 = R('mature').find((r) => r.beh === b && r.year === 2030);
+    $('mu-seuf-note').textContent = 'The consumer programme alone, run past 2030 with the same users. A 2% fee earns early but shrinks the catalogue; ads start later and ramp. In the ' + labs[b] + ' world, ads beat the fee in ' + pc(s0.p_ads_wins, 0) + ' of draws in 2030 and ' + pc(s.p_ads_wins, 0) + ' by 2035; matching ads by 2035 would take a fee of about ' + pc(s.breakeven_take) + ' of GMV still in reach, against the ~4% OpenAI tried and withdrew.';
+  }
+  function levers() {
+    const G = (g) => R('grid').filter((r) => r.grid === g);
+    const TK = [0, 0.005, 0.01, 0.02, 0.03, 0.04], AR = [10, 20, 35, 60, 90], CM = [3, 6.7, 12];
+    const tk = TK[+$('mu-take').value], sh = +$('mu-shop').value; $('mu-take-v').textContent = pc(tk, 1);
+    const c = G('commerce').find((r) => r.a === tk && r.b === sh), c0 = G('commerce').find((r) => r.a === 0 && r.b === sh);
+    const out = (box, items) => { box.replaceChildren(); items.forEach(([k, v]) => box.append(mk('dt', null, k), mk('dd', null, v))); };
+    out($('mu-take-out'), [['GMV in reach', bn(c.gmv) + (tk > 0 ? '  (no fee: ' + bn(c0.gmv) + ')' : '')], ['Commerce revenue', bn(c.rev_commerce)], ['Consumer Muse revenue', bn(c.rev_total)], ['EPS effect (consumer)', eps(c.d_eps)]]);
+    const ar = AR[+$('mu-arp').value], as = +$('mu-ast').value; $('mu-arp-v').textContent = '$' + ar;
+    const a = G('ads').find((r) => r.a === ar && r.b === as);
+    out($('mu-ads-out'), [['In-agent ad revenue', bn(a.rev_ads)], ['Consumer Muse revenue', bn(a.rev_total)], ['Consumer contribution', bn(a.contrib)], ['EPS effect (consumer)', eps(a.d_eps)]]);
+    const cm = CM[+$('mu-cost').value], dc = +$('mu-dec').value; $('mu-cost-v').textContent = '$' + d3.format('.1f')(cm);
+    const k = G('cost').find((r) => r.a === cm && r.b === dc);
+    out($('mu-cost-out'), [['Model inference cost', bn(k.tok)], ['Per-user computer cost', bn(k.vm)], ['Consumer Muse revenue', bn(k.rev_total)], ['Consumer contribution', bn(k.contrib)], ['EPS effect (consumer)', eps(k.d_eps)]]);
+  }
+  function params() {
+    const tb = document.querySelector('#mu-params tbody'); tb.replaceChildren();
+    const fv = (u, v) => u === 'ratio' ? pc(v, 1) : u === 'usd' ? '$' + d3.format(',.1f')(v) : u === 'usd_mm' ? bn(v) : u === 'year' ? d3.format('.1f')(v) : d3.format(',.2f')(v);
+    const labs = Object.fromEntries([...R('beh'), ...R('model')].map((r) => [r.id, r.label]));
+    R('param').forEach((r) => { const tr = document.createElement('tr'); tr.append(mk('td', null, r.label));
+      [r.p10, r.p50, r.p90].forEach((v) => tr.append(mk('td', 'num', fv(r.unit, v))));
+      tr.append(mk('td', null, (r.pins_text || '').split('; ').filter(Boolean).map((s) => { const [w, v] = s.split('='); return labs[w] + ' ' + fv(r.unit, +v); }).join(' · ') || '—')); tb.append(tr); });
+  }
+  function ev() {
+    const tb = document.querySelector('#mu-ev tbody'); tb.replaceChildren(); const lane = $('mu-lane').value;
+    R('ev').filter((r) => r.lane === lane).forEach((r) => { const tr = document.createElement('tr');
+      [r.metric, r.value + ' ' + r.unit, r.period, r.grade, r.implication].forEach((v) => tr.append(mk('td', null, v)));
+      const c = mk('td'); const u = tw.safeUrl(r.url); if (u) { const a = mk('a', 'tw-link', tw.host(u)); a.href = u; a.target = '_blank'; a.rel = 'noopener'; c.append(a); } else c.textContent = r.source; tr.append(c); tb.append(tr); });
+  }
+  const num = (v) => (typeof v === 'string' && v.trim() !== '' && isFinite(+v)) ? +v : v;
+  function draw() {
+    const d = dash.data('muse'), box = $('mu-kpis'), st = $('mu-status');
+    if (window.twActive !== 'muse') return;
+    if (!tw.ready(d)) { st.hidden = false; st.textContent = d.status === 'error' ? 'The Muse data did not load: ' + (d.message || 'error') : 'Loading the Muse data (' + d.status + ')…'; if (d.status === 'error') tw.fail(box); return; }
+    const raw = Array.isArray(d.data) ? d.data : (d.data && (d.data.rows || d.data.data)) || [];
+    D = raw.map((r) => { const o = {}; for (const k of Object.keys(r)) o[k] = k === 't' || k === 'id' || k === 'world' || k === 'beh' || k === 'model' || k === 'grid' ? r[k] : num(r[k]); return o; });
+    st.hidden = true; init();
+    const { b, m } = sel(), w = b + '|' + m;
+    const B = R('beh').find((r) => r.id === b), M = R('model').find((r) => r.id === m);
+    const f30 = R('fy').find((r) => r.world === w && r.year === 2030);
+    $('mu-world-note').textContent = B.label + ': ' + B.note + ' By end 2030: ' + mm(f30.mau) + ' monthly users (' + mm(f30.mau_uc) + ' in US & Canada, ' + mm(f30.mau_in) + ' international), ' + mm(f30.dau) + ' daily. ' + M.label + ': ' + M.note;
+    const errs = [];
+    [['summary', () => kpis(w, b, m)], ['world grid', () => grid(b, m)], ['revenue chart', () => stack(w)], ['users chart', () => users(w)], ['commerce vs ads', () => seuf(b)], ['levers', levers], ['assumptions', params], ['evidence', ev]]
+      .forEach(([n, f]) => { try { f(); } catch (e) { errs.push(n + ': ' + e.message); } });
+    if (errs.length) { st.hidden = false; st.textContent = 'Some panels could not be drawn (' + D.length + ' rows loaded): ' + errs.join(' | '); }
+  }
+  dash.onData(draw); window.addEventListener('tw-show', draw); window.addEventListener('resize', () => { if (window.twActive === 'muse') draw(); });
+})();
+</script>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+  const num = (v) => (v == null || v === '' ? null : +v);
+  const bn = (v) => { v = num(v); return v == null || !isFinite(v) ? '—' : '$' + d3.format(',.0f')(v / 1000) + 'bn'; };
+  const eps = (v) => { v = num(v); return v == null || !isFinite(v) ? '—' : '$' + d3.format('.2f')(v); };
+  const pp = (v, d = 1) => { v = num(v); return v == null || !isFinite(v) ? '—' : (v >= 0 ? '+' : '−') + d3.format('.' + d + 'f')(Math.abs(v) * 100); };
+  const pc = (v, d = 1) => { v = num(v); return v == null || !isFinite(v) ? '—' : (v >= 0 ? '+' : '−') + d3.format('.' + d + '%')(Math.abs(v)); };
+  const sh = (v) => { v = num(v); return v == null || !isFinite(v) ? '—' : d3.format('.0%')(v); };
+  const LAB = { time_lr: 'Long-run time growth (a year)', hl_time: 'Fade of fitted time growth (quarters)', rival: 'Time lost to rivals (a year)',
+    adload_el: 'Time lost per 1% more ad load (short run)', lr_mult: 'Long-run / short-run ad-load sensitivity', ad_tol: 'Ad load tolerated per unit of ad quality',
+    reels_max: 'Reels share of time at saturation', reels_lam: 'Reels time share: speed toward saturation', new_max: 'New surfaces share of time at saturation', new_lam: 'New surfaces: speed toward saturation', new_incr: 'New-surface time that is incremental',
+    load_lam: 'Ad-load adjustment speed', load_head: 'Ad-load headroom (log)', reels_ratio: 'Reels ads per minute vs Feed, target', new_ratio: 'New surfaces ads per minute vs Feed',
+    cvr_lr: 'Long-run conversion-rate gain (a year)', ctr_lr: 'Long-run CTR gain (a year)', comp_el: 'Gain elasticity to compute growth', hl_scale: 'Fade of fitted quality growth (quarters)',
+    jump_rate: 'Architecture step changes (a year)', jump_size: 'Conversion gain per step', rel_max: 'Reels price vs Feed at maturity', rel_lam: 'Surface prices: speed toward maturity',
+    rel_new0: 'New surfaces price vs Feed today', rel_new_max: 'New surfaces price vs Feed at maturity', vpc_g: 'Long-run growth in value per conversion',
+    roas_gap: 'ROAS above advertisers’ target today (log)', phi: 'Value gain priced in within the quarter', beta_fx: 'Europe FX pass-through (prior)',
+    brand_share: 'Brand advertisers’ share of spend', g_brand: 'Brand budget growth beyond value', g_dr: 'Direct-response budget growth beyond value', g_china: 'China-based budget growth',
+    eps_brand: 'Brand budget response to ROAS (per quarter)', eps_dr: 'Direct-response budget response', eps_china: 'China-based budget response', sd_bud: 'Budget noise (per quarter)', hl_mix: 'Fade of regional mix drift (quarters)' };
+  const BR = [['users', 'Daily users'], ['time', 'Time per user'], ['ad_load', 'Ad load'], ['ctr', 'Click-through rate'], ['cvr', 'Conversion rate'], ['value', 'Value per conversion'], ['roas', 'Advertisers’ ROAS (kept by them)']];
+  let D = null;
+  const R = (t) => D.filter((r) => r.t === t);
+  const ok = () => window.twActive === 'ads';
+  function axes(svg, x, y, W, H, mL, yfmt) {
+    svg.append('g').selectAll('line').data(y.ticks(5)).join('line').attr('x1', mL).attr('x2', W - 12).attr('y1', y).attr('y2', y).attr('stroke', 'var(--cds-chart-grid)');
+    svg.append('g').selectAll('text').data(y.ticks(5)).join('text').attr('x', mL - 6).attr('y', y).attr('dy', '0.32em').attr('text-anchor', 'end').attr('font-size', 11).attr('fill', 'var(--color-fg-muted)').text(yfmt);
+    const span = (x.domain()[1] - x.domain()[0]) / 864e5 / 365, fmt = span < 4 ? d3.utcFormat('%b %y') : d3.utcFormat('%Y'), tk = span < 4 ? x.ticks(d3.utcMonth.every(6)) : x.ticks(d3.utcYear.every(1));
+    svg.append('g').selectAll('text').data(tk).join('text').attr('x', x).attr('y', H - 6).attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', 'var(--color-fg-muted)').text(fmt);
+  }
+  function lines(box, leg, series, yfmt, opts = {}) {
+    box.replaceChildren(); if (leg) leg.replaceChildren();
+    const W = Math.max(300, box.clientWidth), H = opts.h || 260, mL = 56;
+    const all = series.flatMap((s) => s.pts.concat(s.band ? s.band.map((b) => ({ d: b.d, y: b.lo })).concat(s.band.map((b) => ({ d: b.d, y: b.hi }))) : []));
+    if (!all.length) return;
+    const x = d3.scaleUtc(d3.extent(all, (p) => p.d), [mL, W - 12]);
+    const ext = d3.extent(all, (p) => p.y); if (opts.zero) { ext[0] = Math.min(0, ext[0]); ext[1] = Math.max(0, ext[1]); }
+    const y = d3.scaleLinear(ext, [H - 24, 10]).nice(5);
+    const svg = d3.select(box).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`);
+    axes(svg, x, y, W, H, mL, yfmt);
+    if (opts.zero) svg.append('line').attr('x1', mL).attr('x2', W - 12).attr('y1', y(0)).attr('y2', y(0)).attr('stroke', 'var(--cds-chart-axis)');
+    if (opts.split) svg.append('line').attr('x1', x(opts.split)).attr('x2', x(opts.split)).attr('y1', 10).attr('y2', H - 24).attr('stroke', 'var(--cds-chart-axis)').attr('stroke-dasharray', '2 3');
+    series.forEach((s) => {
+      if (s.band) svg.append('path').datum(s.band).attr('fill', s.color).attr('fill-opacity', 0.15).attr('d', d3.area().x((b) => x(b.d)).y0((b) => y(b.lo)).y1((b) => y(b.hi)));
+      svg.append('path').datum(s.pts).attr('fill', 'none').attr('stroke', s.color).attr('stroke-width', s.w || 2).attr('stroke-dasharray', s.dash || null)
+        .attr('d', d3.line().defined((p) => p.y != null && isFinite(p.y)).x((p) => x(p.d)).y((p) => y(p.y)));
+      if (leg) { const it = mk('span', 'tw-legend-item'); const sw = mk('span', 'tw-swatch'); sw.style.cssText = 'display:inline-block;width:14px;height:3px;margin:0 6px 3px 0;vertical-align:middle;background:' + s.color + (s.dash ? ';opacity:0.6' : ''); it.append(sw, document.createTextNode(s.name)); leg.append(it); }
+    });
+  }
+  function init() {
+    if ($('ad-world').options.length) return;
+    const seen = new Set();
+    R('bridge').forEach((r) => { if (!seen.has(r.world)) { seen.add(r.world); $('ad-world').add(new Option(r.world_name, r.world, false, r.world === 'base')); } });
+    [['price', 'Price per ad'], ['impr', 'Impressions'], ['rev_us_canada', 'US & Canada ad revenue'], ['rev_apac', 'Asia-Pacific ad revenue']].forEach(([v, l]) => $('ad-hc-series').add(new Option(l, v)));
+    $('ad-world').addEventListener('change', draw); $('ad-hc-series').addEventListener('change', draw);
+  }
+  function kpis(w) {
+    const box = $('ad-kpis'); box.replaceChildren();
+    const card = (label, big, sub) => { const c = mk('div', 'tw-card'); c.append(mk('div', 'tw-kpi-label', label), mk('div', 'tw-kpi', big)); if (sub) c.append(mk('div', 'tw-range', sub)); box.append(c); };
+    const f = (y, ww = w) => R('fy').find((r) => r.world === ww && +r.year === y);
+    const f27 = f(2027), f30 = f(2030), b30 = f(2030, 'base'), b27 = f(2027, 'base'), br = R('bridge').find((r) => r.world === w);
+    card('Ad revenue, FY2027', bn(f27.ad_rev), bn(f27.ad_rev_lo) + ' – ' + bn(f27.ad_rev_hi) + ' · previous forecast ' + bn(b27.ad_rev_fade));
+    card('Ad revenue, FY2030', bn(f30.ad_rev), bn(f30.ad_rev_lo) + ' – ' + bn(f30.ad_rev_hi) + ' · previous forecast ' + bn(b30.ad_rev_fade));
+    card('EPS, FY2030 (underlying)', eps(f30.eps), eps(f30.eps_lo) + ' – ' + eps(f30.eps_hi) + ' · previous ' + eps(b30.eps_fade));
+    card('Run-rate growth, Q4 26 – Q4 30', pc(Math.exp(num(br.total) / 4) - 1) + ' a year', 'from users, time, ad load, quality and value');
+    const st = R('stat')[0];
+    if (st) card('Hindcast error, 2026 (out of sample)', d3.format('.1%')(num(st.rms_oos6)), 'previous fade rules: ' + d3.format('.1%')(num(st.rms_oos_fade)) + ' · naive trend: ' + d3.format('.1%')(num(st.rms_oos_naive)));
+    $('ad-world-note').textContent = br.note;
+  }
+  function worlds(w) {
+    const tb = document.querySelector('#ad-worlds tbody'); tb.replaceChildren();
+    const f = (ww, y) => R('fy').find((r) => r.world === ww && +r.year === y);
+    const b30 = f('base', 2030);
+    const row = (label, v27, v28, v30, e30, diff, key) => { const tr = mk('tr'); tr.append(mk('td', null, label), mk('td', 'num', bn(v27)), mk('td', 'num', bn(v28)), mk('td', 'num', bn(v30)), mk('td', 'num', eps(e30)), mk('td', 'num ' + (diff == null ? '' : diff >= 0 ? 'good' : 'bad'), diff == null ? '—' : pc(diff)));
+      if (key) { tr.style.cursor = 'pointer'; if (key === w) tr.style.outline = '2px solid var(--color-fg)'; tr.addEventListener('click', () => { $('ad-world').value = key; draw(); }); } tb.append(tr); };
+    row('Previous forecast (trend fades)', f('base', 2027).ad_rev_fade, f('base', 2028).ad_rev_fade, b30.ad_rev_fade, b30.eps_fade, null, null);
+    [...$('ad-world').options].forEach((o) => { const a = f(o.value, 2027), b = f(o.value, 2028), c = f(o.value, 2030); row(o.text, a.ad_rev, b.ad_rev, c.ad_rev, c.eps, num(c.ad_rev) / num(b30.ad_rev_fade) - 1, o.value); });
+  }
+  function bridge(w) {
+    const box = $('ad-bridge'); box.replaceChildren();
+    const r = R('bridge').find((x) => x.world === w); if (!r) return;
+    const items = BR.map(([k, l]) => ({ k, l, v: num(r[k]) })).concat([{ k: 'total', l: 'Total', v: num(r.total) }]);
+    const W = Math.max(300, box.clientWidth), rowH = 30, H = items.length * rowH + 30, mL = 190;
+    const ext = d3.extent(items.map((i) => i.v).concat([0]));
+    const x = d3.scaleLinear(ext, [mL, W - 56]).nice();
+    const svg = d3.select(box).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`);
+    svg.append('line').attr('x1', x(0)).attr('x2', x(0)).attr('y1', 6).attr('y2', H - 20).attr('stroke', 'var(--cds-chart-axis)');
+    items.forEach((it, i) => { const yy = 10 + i * rowH; const tot = it.k === 'total';
+      svg.append('text').attr('x', mL - 8).attr('y', yy + 13).attr('text-anchor', 'end').attr('font-size', 12).attr('font-weight', tot ? 600 : 400).attr('fill', 'var(--color-fg)').text(it.l);
+      svg.append('rect').attr('x', Math.min(x(0), x(it.v))).attr('y', yy).attr('width', Math.abs(x(it.v) - x(0))).attr('height', rowH - 10)
+        .attr('fill', tot ? 'var(--color-fg-muted)' : it.v >= 0 ? 'var(--color-ok)' : 'var(--color-bad)').attr('fill-opacity', tot ? 0.9 : 0.55);
+      svg.append('text').attr('x', it.v >= 0 ? x(it.v) + 4 : x(it.v) - 4).attr('y', yy + 13).attr('text-anchor', it.v >= 0 ? 'start' : 'end').attr('font-size', 11).attr('fill', 'var(--color-fg)').text(pp(it.v)); });
+  }
+  function fan() {
+    const q = R('q').map((r) => ({ ...r, d: new Date(r.quarter) }));
+    lines($('ad-fan'), $('ad-fan-leg'), [
+      { name: 'Engine, base world', color: dash.colors[0], pts: q.map((r) => ({ d: r.d, y: num(r.ad_rev) })), band: q.filter((r) => +r.forecast).map((r) => ({ d: r.d, lo: num(r.ad_rev_lo), hi: num(r.ad_rev_hi) })) },
+      { name: 'Previous forecast', color: 'var(--color-fg-muted)', dash: '5 4', pts: q.filter((r) => +r.forecast).map((r) => ({ d: r.d, y: num(r.ad_rev_fade) })) }],
+      (v) => '$' + d3.format(',.0f')(v / 1000) + 'bn', { split: q.find((r) => +r.forecast) ? q.find((r) => +r.forecast).d : null });
+  }
+  function ip() {
+    const q = R('q').map((r) => ({ ...r, d: new Date(r.quarter) }));
+    const f = q.filter((r) => +r.forecast);
+    lines($('ad-ip'), $('ad-ip-leg'), [
+      { name: 'Impressions', color: dash.colors[1], pts: q.map((r) => ({ d: r.d, y: num(r.impr_yoy) })) },
+      { name: 'Impressions, previous', color: dash.colors[1], dash: '5 4', w: 1.5, pts: f.map((r) => ({ d: r.d, y: num(r.impr_yoy_fade) })) },
+      { name: 'Price per ad', color: dash.colors[0], pts: q.map((r) => ({ d: r.d, y: num(r.price_yoy) })) },
+      { name: 'Price, previous', color: dash.colors[0], dash: '5 4', w: 1.5, pts: f.map((r) => ({ d: r.d, y: num(r.price_yoy_fade) })) }],
+      (v) => d3.format('+.0%')(v), { zero: true, split: f.length ? f[0].d : null });
+  }
+  function surf() {
+    const q = R('q').map((r) => ({ ...r, d: new Date(r.quarter) }));
+    lines($('ad-surf'), $('ad-surf-leg'), [
+      { name: 'Reels share of time', color: dash.colors[0], pts: q.map((r) => ({ d: r.d, y: num(r.reels_time) })) },
+      { name: 'Reels share of impressions', color: dash.colors[1], pts: q.map((r) => ({ d: r.d, y: num(r.reels_impr) })) },
+      { name: 'Reels share of ad revenue', color: dash.colors[2], pts: q.map((r) => ({ d: r.d, y: num(r.reels_rev) })) },
+      { name: 'New surfaces share of time', color: dash.colors[3], pts: q.filter((r) => r.new_time != null).map((r) => ({ d: r.d, y: num(r.new_time) })) }],
+      (v) => d3.format('.0%')(v), { zero: true });
+  }
+  function hc() {
+    const s = $('ad-hc-series').value || 'price';
+    const rows = R('hc').filter((r) => r.series === s).map((r) => ({ ...r, d: new Date(r.quarter) }));
+    const fade = R('hcf').filter((r) => r.series === s).map((r) => ({ ...r, d: new Date(r.quarter) }));
+    const firstOos = rows.find((r) => +r.oos);
+    lines($('ad-hc'), $('ad-hc-leg'), [
+      { name: 'Actual (fitted)', color: 'var(--color-fg)', pts: rows.map((r) => ({ d: r.d, y: num(r.actual) })) },
+      { name: 'Engine (calibrated)', color: dash.colors[0], pts: rows.map((r) => ({ d: r.d, y: num(r.sim) })), band: rows.map((r) => ({ d: r.d, lo: num(r.sim_lo), hi: num(r.sim_hi) })) },
+      { name: 'Approved fade rules', color: 'var(--color-fg-muted)', dash: '5 4', pts: fade.map((r) => ({ d: r.d, y: num(r.sim) })) }],
+      (v) => d3.format('+.0%')(v), { zero: true, split: firstOos ? firstOos.d : null });
+    const st = R('stat')[0];
+    $('ad-hc-note').textContent = st ? `Started at Q1 24 from the fitted state with actual users, capex and FX; cumulative change since the origin. Calibrated on quarters to ${st.fit_end.slice(0, 7)} (left of the dotted line); 2026 is out of sample. RMS error over six series, 2026: engine ${d3.format('.1%')(num(st.rms_oos6))}, previous fade rules ${d3.format('.1%')(num(st.rms_oos_fade))}, naive trend ${d3.format('.1%')(num(st.rms_oos_naive))}.` : '—';
+  }
+  function grid() {
+    const rows = R('grid'); const th = document.querySelector('#ad-grid thead'), tb = document.querySelector('#ad-grid tbody'); th.replaceChildren(); tb.replaceChildren();
+    const cl = [...new Set(rows.map((r) => +r.cvr_lr))].sort((a, b) => a - b), ph = [...new Set(rows.map((r) => +r.phi))].sort((a, b) => a - b);
+    const hr = mk('tr'); hr.append(mk('th', null, 'Priced in \\ conversion gain')); cl.forEach((c) => hr.append(mk('th', 'num', d3.format('.1%')(c) + ' a year'))); th.append(hr);
+    ph.forEach((p) => { const tr = mk('tr'); tr.append(mk('td', null, d3.format('.0%')(p))); cl.forEach((c) => { const r = rows.find((x) => +x.phi === p && +x.cvr_lr === c); const td = mk('td', 'num'); td.append(mk('div', null, bn(r.ad_rev_2030)), mk('div', 'tw-range', eps(r.eps_2030) + ' EPS')); tr.append(td); }); tb.append(tr); });
+  }
+  function hist() {
+    const tb = document.querySelector('#ad-hist tbody'); tb.replaceChildren();
+    R('hist').slice(-10).reverse().forEach((r) => { const tr = mk('tr'); tr.append(mk('td', null, r.label));
+      ['users', 'time', 'ad_load', 'impr', 'ctr', 'cvr', 'vpc', 'roas', 'price'].forEach((k) => tr.append(mk('td', 'num' + (k === 'impr' || k === 'price' ? ' tw-strong' : ''), pp(r[k])))); tb.append(tr); });
+  }
+  function params() {
+    const tb = document.querySelector('#ad-params tbody'); tb.replaceChildren();
+    R('param').filter((r) => r.name !== 'sd_bud').sort((a, b) => num(a.sd_ratio) - num(b.sd_ratio)).forEach((r) => { const tr = mk('tr'); const f = (v) => { v = num(v); return Math.abs(v) >= 2 ? d3.format('.1f')(v) : d3.format('.3~g')(v); };
+      tr.append(mk('td', null, LAB[r.name] || r.name), mk('td', 'num', f(r.prior_median)), mk('td', 'num tw-strong', f(r.post_median)), mk('td', 'num', f(r.post_p10) + ' – ' + f(r.post_p90)), mk('td', 'num', d3.format('.0%')(num(r.sd_ratio)))); tb.append(tr); });
+  }
+  function watch() {
+    const rows = R('watch'); if (!rows.length) return;
+    const th = document.querySelector('#ad-watch thead'), tb = document.querySelector('#ad-watch tbody'); th.replaceChildren(); tb.replaceChildren();
+    const kp = [...new Map(rows.map((r) => [r.kpi, r.kpi_label])).entries()];
+    const hr = mk('tr'); hr.append(mk('th', null, 'World')); kp.forEach(([, l]) => hr.append(mk('th', 'num', l))); th.append(hr);
+    [...new Map(rows.map((r) => [r.world, r.world_name])).entries()].forEach(([w, n]) => { const tr = mk('tr'); tr.append(mk('td', null, n));
+      kp.forEach(([k]) => { const r = rows.find((x) => x.world === w && x.kpi === k); const td = mk('td', 'num');
+        td.append(mk('div', r.separates ? 'tw-strong' : 'tw-range', r.separates_label), mk('div', 'tw-range', 'Q4 27 gap ' + (r.gap_q4_27 >= 0 ? '+' : '') + (r.gap_q4_27 * 100).toFixed(1) + ' pts')); tr.append(td); });
+      tb.append(tr); });
+  }
+  function draw() {
+    const d = dash.data('ads_engine');
+    if (d.status === 'error') { tw.fail($('ad-kpis')); return; }
+    if (!tw.ready(d) || !ok()) return;
+    D = d.data; init();
+    const w = $('ad-world').value || 'base';
+    const parts = [['kpis', () => kpis(w)], ['worlds', () => worlds(w)], ['bridge', () => bridge(w)], ['fan', fan], ['ip', ip], ['surf', surf], ['hc', hc], ['grid', grid], ['hist', hist], ['watch', watch], ['params', params]];
+    parts.forEach(([n, f]) => { try { f(); } catch (e) { console.error('ads tab ' + n, e); } });
+  }
+  dash.onData(draw); window.addEventListener('tw-show', draw);
+})();
+</script>

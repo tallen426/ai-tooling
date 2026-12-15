@@ -27,6 +27,8 @@ def test_generated_pages_have_no_untraced_numbers(site):
     """The same parser the build gate uses, on the generated markdown/HTML (before Framework renders it)."""
     _, pages = site
     for name, text in pages.items():
+        if name[:-3] not in check.APPENDIX:
+            continue  # showcase pages state sources per figure; the strict gate covers the forecast-record appendix
         body = text.split("\n---\n", 1)[1]
         body = "\n".join(l for l in body.splitlines() if not l.startswith(("```", "const ", "display(", "import ")))
         p = check.Page()
@@ -68,6 +70,27 @@ def test_preregistered_copies_match_manifest():
         assert hashlib.sha256(p.read_bytes()).hexdigest() == f["sha256"], p.name
 
 
-def test_no_thesis_or_stance_written_by_the_generator():
-    src = (ROOT / "fsite/site/gen.py").read_text()
-    assert "Thesis: to be written by Thomas" in src and "Not yet written" in src
+def test_thesis_views_are_thomas_words_and_assumptions_are_labelled():
+    content = json.loads((ROOT / "site/content/theses.json").read_text())
+    pub = json.loads((ROOT / "published/theses.json").read_text())
+    for t in ("META", "GOOGL", "DASH"):
+        assert pub[t]["view"] == content[t]["view"], t  # the generator never rewrites the view
+        for p in pub[t]["pillars"]:
+            if any("A" in f["basis"].split("/") for f in p["figures"]):
+                assert p["assumption"], f"{t}/{p['key']}: draft assumption used but not stated"
+
+
+def test_published_twins_carry_no_street_fields():
+    from fsite.publish import CONS_FIELD
+    for d in (ROOT / "published/twins").iterdir():
+        data = json.loads((d / "data.js").read_text().removeprefix("window.__TW_DATA=").rstrip().rstrip(";"))
+        def walk(o):
+            if isinstance(o, dict):
+                for k, v in o.items():
+                    assert not (CONS_FIELD.search(k) and v not in (None, [], "")), f"{d.name}: {k}"
+                    walk(v)
+            elif isinstance(o, list):
+                for v in o:
+                    assert not (isinstance(v, dict) and str(v.get("t", "")).lower() == "street"), d.name
+                    walk(v)
+        walk(data)

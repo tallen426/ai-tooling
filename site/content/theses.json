@@ -3,49 +3,134 @@
  "META": {
   "view": "Under-appreciated continued growth in the underlying ads business from quantifiable (CTR / conversion rate) uplifts in key ad metrics from GEM and other generative ad models, which are seeing LLM-like scaling laws. Additional upside from ads attached to Muse, and from high-quality, high-commercial-intent data from Muse that keeps improving ad targeting, ranking and retrieval.",
   "assume": {
-   "thesis_world": {"value": "compound", "note": "The thesis case is the twin's own 'AI compounding' world: long-run conversion gains of 5% a year and click gains of 4% a year (base: 2.5% and 2.0%), a step change a year and faster pass-through. Chosen because the disclosed cadence (GEM +5% and +3% conversions in one quarter; +15.7% Facebook conversions in Q2 26) runs well above the base prior."},
-   "muse_intent_share": {"value": 0.30, "note": "Share of Feed and Reels impressions with shopping intent that Muse conversations can inform (draft)."},
-   "muse_cvr_lift": {"value": 0.03, "bull": 0.06, "note": "Conversion lift on those impressions by FY28 from Muse intent signals in ranking and retrieval (draft; one GEM-sized release)."},
-   "muse_passthrough": {"value": 0.5, "bull": 0.75, "note": "Share of the conversion gain advertisers pass into price, as in the twin's recsys grid."}
+   "thesis_world": {
+    "value": "compound",
+    "note": "The thesis case is the twin's own 'AI compounding' world: long-run conversion gains of 5% a year and click gains of 4% a year (base: 2.5% and 2.0%), a step change a year and faster pass-through. Chosen because the disclosed cadence (GEM +5% and +3% conversions in one quarter; +15.7% Facebook conversions in Q2 26) runs well above the base prior."
+   },
+   "muse_intent_share": {
+    "value": 0.3,
+    "note": "Share of Feed and Reels impressions with shopping intent that Muse conversations can inform (draft)."
+   },
+   "muse_cvr_lift": {
+    "value": 0.03,
+    "bull": 0.06,
+    "note": "Conversion lift on those impressions by FY28 from Muse intent signals in ranking and retrieval (draft; one GEM-sized release)."
+   },
+   "muse_passthrough": {
+    "value": 0.5,
+    "bull": 0.75,
+    "note": "Share of the conversion gain advertisers pass into price, as in the twin's recsys grid."
+   }
   }
  },
  "GOOGL": {
   "view": "Search deceleration is not permanent impairment of the business: it needs better targeting in AI Overviews, but Overviews allow several ads across a multi-turn conversation. Tough 1H 27 Search comps are partly priced in, and the downside case is de-risked after 1Q 27. Weak Search comps in 2H 27 allow a meaningful re-acceleration from ad optimisation in Overviews and Gemini. Core GCP growth stays strong, with upside from external TPU sales.",
   "assume": {
-   "stack_1h27": {"value": 1.28, "note": "Two-year Search growth stack held at the Q3 26 level (1.28x) through 1H 27 (draft)."},
-   "stack_2h27": {"value": 1.26, "note": "Two-year stack eases slightly in 2H 27 (draft): re-acceleration comes from easy comps, not from a better stack."},
-   "aio_adload_uplift": {"value": 0.10, "note": "Extra ad load in AI Overviews from follow-up turns, relative to classic search, by Q4 27 (draft: 0.95x to 1.05x)."},
-   "aim_adload_q4_27": {"value": 0.60, "note": "AI Mode ad load vs classic by Q4 27 with multi-turn ad slots (draft; twin base 0.33x, twin long-run prior 0.9x)."},
-   "tpu_fy27_bn": {"value": 20.0, "note": "External TPU revenue in FY27, $bn (draft; model placeholder $18bn). Anchored on the disclosed multi-gigawatt Anthropic TPU commitment starting 2027."}
+   "stack_1h27": {
+    "value": 1.28,
+    "note": "Two-year Search growth stack held at the Q3 26 level (1.28x) through 1H 27 (draft)."
+   },
+   "stack_2h27": {
+    "value": 1.26,
+    "note": "Two-year stack eases slightly in 2H 27 (draft): re-acceleration comes from easy comps, not from a better stack."
+   },
+   "aio_adload_uplift": {
+    "value": 0.1,
+    "note": "Extra ad load in AI Overviews from follow-up turns, relative to classic search, by Q4 27 (draft: 0.95x to 1.05x)."
+   },
+   "aim_adload_q4_27": {
+    "value": 0.6,
+    "note": "AI Mode ad load vs classic by Q4 27 with multi-turn ad slots (draft; twin base 0.33x, twin long-run prior 0.9x)."
+   },
+   "tpu_fy27_bn": {
+    "value": 20.0,
+    "note": "External TPU revenue in FY27, $bn (draft; model placeholder $18bn). Anchored on the disclosed multi-gigawatt Anthropic TPU commitment starting 2027."
+   }
   },
   "model": {
-   "cloud_fy27_bn": {"value": 157.6, "note": "Model base FY27 Cloud revenue including the $18bn TPU placeholder ($bn): 5% of opening backlog recognised a quarter plus $85-90bn of new backlog a quarter."},
-   "tpu_fy27_model_bn": {"value": 18.0, "note": "TPU placeholder in the model base, FY27 ($bn)."},
-   "cloud_backlog_q3_26_bn": {"value": 560.8, "note": "Cloud backlog at 30 Sep 2026 (10-Q)."},
-   "search_q4_26_yoy": {"value": 0.078, "note": "Twin p50 for Q4 26 Search & other growth."}
+   "cloud_fy27_bn": {
+    "value": 157.6,
+    "note": "Model base FY27 Cloud revenue including the $18bn TPU placeholder ($bn): 5% of opening backlog recognised a quarter plus $85-90bn of new backlog a quarter."
+   },
+   "tpu_fy27_model_bn": {
+    "value": 18.0,
+    "note": "TPU placeholder in the model base, FY27 ($bn)."
+   },
+   "cloud_backlog_q3_26_bn": {
+    "value": 560.8,
+    "note": "Cloud backlog at 30 Sep 2026 (10-Q)."
+   }
   }
  },
  "DASH": {
   "view": "The agentic-disintermediation narrative underrates how defensible DoorDash's three-sided marketplace is (penetration with both consumers and restaurants). Margins bottom in 1H 27 after Deliveroo promotions and discounts end. Ad revenue has upside as ad load rises toward Uber and Instacart levels. New verticals (grocery and others) keep lifting GOV. The Instacart deal brings large synergies: bigger carts, more ad inventory.",
   "assume": {
-   "invest_1h27_bps": {"value": 25, "note": "Extra promotion and affordability spend in 1H 27, in bps of group GOV, as Deliveroo is repositioned (draft); none in 2H 27, when it ends. Deliveroo's take rate fell 90 bps from promotions in FY24."},
-   "ad_load_fy27": {"value": 0.020, "note": "DoorDash ad revenue / GOV in FY27 (draft; twin 1.69%, Uber Delivery 2.24%, Instacart 3.17%)."},
-   "ad_margin": {"value": 0.75, "note": "Incremental EBITDA margin on ad revenue (the twin's ad simulator)."},
-   "nv_growth": {"value": 0.35, "note": "New-vertical GOV growth in FY27 (draft; grocery grew about 100% in 2023-24 per the company, 'well over 80%' in 2022)."},
-   "cart_basket_syn_mm": {"value": 150, "note": "Extra run-rate synergy from bigger combined baskets and ads on them, $mm (draft; not in the deal simulator)."}
+   "invest_1h27_bps": {
+    "value": 25,
+    "note": "Extra promotion and affordability spend in 1H 27, in bps of group GOV, as Deliveroo is repositioned (draft); none in 2H 27, when it ends. Deliveroo's take rate fell 90 bps from promotions in FY24."
+   },
+   "ad_load_fy27": {
+    "value": 0.02,
+    "note": "DoorDash ad revenue / GOV in FY27 (draft; twin 1.69%, Uber Delivery 2.24%, Instacart 3.17%)."
+   },
+   "ad_margin": {
+    "value": 0.75,
+    "note": "Incremental EBITDA margin on ad revenue (the twin's ad simulator)."
+   },
+   "nv_growth": {
+    "value": 0.35,
+    "note": "New-vertical GOV growth in FY27 (draft; grocery grew about 100% in 2023-24 per the company, 'well over 80%' in 2022)."
+   },
+   "cart_basket_syn_mm": {
+    "value": 150,
+    "note": "Extra run-rate synergy from bigger combined baskets and ads on them, $mm (draft; not in the deal simulator)."
+   }
   },
   "model": {
-   "gov_fy27_mm": {"value": 159100, "note": "Model base FY27 Marketplace GOV ($mm)."},
-   "gov_1h27_mm": {"value": 76600, "note": "Model base Q1 27 + Q2 27 GOV ($mm)."},
-   "ebitda_fy27_mm": {"value": 4911, "note": "Model base FY27 Adjusted EBITDA ($mm)."},
-   "ebitda_q": {"value": {"Q4 26": 1000, "Q1 27": 994, "Q2 27": 1217, "Q3 27": 1390, "Q4 27": 1309}, "note": "Model base Adjusted EBITDA by quarter ($mm)."},
-   "gov_q": {"value": {"Q4 26": 35800, "Q1 27": 37400, "Q2 27": 39200, "Q3 27": 40200, "Q4 27": 42300}, "note": "Model base GOV by quarter ($mm)."},
-   "margin_trough_actual": {"value": 0.0239, "note": "Adjusted EBITDA / GOV, Q1 26 (reported)."},
-   "nv_share_us_gov": {"value": 0.118, "note": "New verticals' share of US GOV, Q4 26 twin nowcast (p10 6%, p90 18%)."},
-   "us_share": {"value": 0.64, "note": "US delivery share (third-party card panel, Jan 26)."},
-   "member_orders": {"value": 0.79, "note": "Members' share of orders (twin estimate)."},
-   "penetration": {"value": 0.131, "note": "Delivery share of US restaurant sales, Q3 26 (twin)."},
-   "acc_fy29": {"value": 0.09, "note": "FY29 per-share accretion after stock comp if the Instacart deal closes, deal-simulator median."}
+   "gov_fy27_mm": {
+    "value": 159100,
+    "note": "Model base FY27 Marketplace GOV ($mm)."
+   },
+   "gov_1h27_mm": {
+    "value": 76600,
+    "note": "Model base Q1 27 + Q2 27 GOV ($mm)."
+   },
+   "ebitda_fy27_mm": {
+    "value": 4911,
+    "note": "Model base FY27 Adjusted EBITDA ($mm)."
+   },
+   "ebitda_q": {
+    "value": {
+     "Q4 26": 1000,
+     "Q1 27": 994,
+     "Q2 27": 1217,
+     "Q3 27": 1390,
+     "Q4 27": 1309
+    },
+    "note": "Model base Adjusted EBITDA by quarter ($mm)."
+   },
+   "gov_q": {
+    "value": {
+     "Q4 26": 35800,
+     "Q1 27": 37400,
+     "Q2 27": 39200,
+     "Q3 27": 40200,
+     "Q4 27": 42300
+    },
+    "note": "Model base GOV by quarter ($mm)."
+   },
+   "margin_trough_actual": {
+    "value": 0.0239,
+    "note": "Adjusted EBITDA / GOV, Q1 26 (reported)."
+   },
+   "us_share": {
+    "value": 0.64,
+    "note": "US delivery share (third-party card panel, Jan 26)."
+   },
+   "acc_fy29": {
+    "value": 0.09,
+    "note": "FY29 per-share accretion after stock comp if the Instacart deal closes, deal-simulator median."
+   }
   }
  }
 }

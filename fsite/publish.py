@@ -243,7 +243,9 @@ def main(argv):
         w = workbook(t)
         man["workbooks"][t] = w
         print(f"model {t:6s} sheets={w['sheets']} blanked={len(w['blanked_cells'])}")
+    from . import thesis
     from .thesis import build as theses
+    thesis.BUNDLE = bundle
     (OUT / "theses.json").write_text(json.dumps(theses(), indent=1, default=float))
     (OUT / "manifest.json").write_text(json.dumps(man, indent=1))
 

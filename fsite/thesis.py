@@ -23,10 +23,52 @@ CONTENT = ROOT / "site" / "content" / "theses.json"
 SOURCES: dict[str, str] = {}
 
 
+# When a sync bundle is given (fsite.publish --bundle), thesis inputs come from the live twins in it; otherwise from the
+# local digital-twin repo. Local path -> bundle path (the live DASH twin holds the ad simulation as dataset ads_sim_fan).
+BUNDLE: Path | None = None
+BUNDLE_MAP = {"data/dashboard_meta/": "data/dashboard_meta/", "data/dashboard_googl_search/": "data/dashboard_googl/",
+              "data/dashboard_googl/": "data/dashboard_googl/",
+              "data/dashboard/": "data/dashboard_dash/", "data/forecasts/DASH_ads_2026-11-06.json": "data/dashboard_dash/ads_sim_fan.json"}
+
+
 def load(rel: str):
-    p = DT / rel
-    SOURCES[rel] = hashlib.sha256(p.read_bytes()).hexdigest()
-    return json.loads(p.read_text())
+    p, label = DT / rel, rel
+    if BUNDLE is not None:
+        for a, b in BUNDLE_MAP.items():
+            if rel.startswith(a):
+                p = BUNDLE / (b + rel[len(a):] if b.endswith("/") else b)
+                label = f"{BUNDLE.name}/{p.relative_to(BUNDLE)}"
+                break
+    SOURCES[label] = hashlib.sha256(p.read_bytes()).hexdigest()
+    obj = json.loads(p.read_text())
+    if p.name == "ads_sim_fan.json":
+        obj = {"fan": obj}
+    return obj
+
+
+def src(rel: str) -> str:
+    """Display label for a twin input: the live twin (bundle) or the local repo file."""
+    name = rel.rsplit("/", 1)[-1]
+    t = {"dashboard_meta": "META", "dashboard_googl_search": "GOOGL", "dashboard_googl": "GOOGL", "dashboard": "DASH", "forecasts": "DASH"}[rel.split("/")[1]]
+    if BUNDLE is not None:
+        name = "ads_sim_fan.json" if "DASH_ads" in name else name
+        return f"{t} live twin ({BUNDLE.name}): {name}"
+    return f"digital-twin {rel}"
+
+
+def rows(obj):
+    return obj if isinstance(obj, list) else obj.get("rows", obj)
+
+
+def twin_leaf(rel: str, leaf: str):
+    """Latest-quarter p50 of a twin series leaf, with its quarter end."""
+    rs = [r for r in rows(load(rel)) if r["leaf"] == leaf and r.get("p50") is not None]
+    r = max(rs, key=lambda r: r["quarter"])
+    return r["p50"], r["quarter"]
+
+
+def qname(d: str) -> str:
+    return f"Q{(int(d[5:7]) - 1) // 3 + 1} {d[2:4]}"
 
 
 def bn(x, d=1):
@@ -72,7 +114,7 @@ def meta(c):
     muse_bn = muse_px * b28["ad_rev"] / 1e3
     muse_px_bull = A["muse_intent_share"]["value"] * A["muse_cvr_lift"]["bull"] * A["muse_passthrough"]["bull"]
     muse_bn_bull = muse_px_bull * b28["ad_rev"] / 1e3
-    src_ae = "digital-twin data/dashboard_meta/ads_engine.json"
+    src_ae = src("data/dashboard_meta/ads_engine.json")
     pillars = [
         {"key": "engine", "title": "Ranking quality is the growth engine",
          "claim": f"In the twin's base case, click-through and conversion gains are {pct(rank_share, 0)} of ad-revenue growth from Q4 26 to Q4 30. "
@@ -92,7 +134,7 @@ def meta(c):
         {"key": "price", "title": "Every point of price is worth $2.4bn a year",
          "claim": f"On a $237bn annualised ad base, each 1% of price is {bn(one_pct, 2)} a year. Price per ad rose 12–14% a year through 2026 while impressions grew 10–14%: "
                   "the ranking gains are already in the reported numbers, not only in management commentary.",
-         "figures": [fig("Annual value of 1% ad price", bn(one_pct, 2), "T", "digital-twin data/dashboard_meta/ai_recsys.json"),
+         "figures": [fig("Annual value of 1% ad price", bn(one_pct, 2), "T", src("data/dashboard_meta/ai_recsys.json")),
                      fig("Disclosed: impressions / price per ad growth, Q3 26", "+10% / +14%", "D"),
                      fig("Disclosed: impressions / price per ad growth, Q2 26", "+14% / +12%", "D")],
          "assumption": "",
@@ -103,7 +145,7 @@ def meta(c):
                   f"The larger effect is Muse's commercial-intent data feeding ranking. If it lifts conversion {pct(A['muse_cvr_lift']['value'], 0)} on the "
                   f"{pct(A['muse_intent_share']['value'], 0)} of impressions with shopping intent and half reaches price, FY28 ad revenue rises {bn(muse_bn)} "
                   f"(about ${muse_bn * eps_per_bn:.2f} of EPS); at {pct(A['muse_cvr_lift']['bull'], 0)} and {pct(A['muse_passthrough']['bull'], 0)} pass-through, {bn(muse_bn_bull)}.",
-         "figures": [fig("Muse in-agent ads FY30, Steady / Breakout", f"{mm(mads['steady|ads'])} / {bn(mads['breakout|ads'] / 1e3, 2)}", "T", "digital-twin data/dashboard_meta/muse.json"),
+         "figures": [fig("Muse in-agent ads FY30, Steady / Breakout", f"{mm(mads['steady|ads'])} / {bn(mads['breakout|ads'] / 1e3, 2)}", "T", src("data/dashboard_meta/muse.json")),
                      fig("Shopping-intent share of impressions", pct(A["muse_intent_share"]["value"], 0), "A"),
                      fig("Conversion lift on those impressions by FY28 (bull)", f"{pct(A['muse_cvr_lift']['value'], 0)} ({pct(A['muse_cvr_lift']['bull'], 0)})", "A"),
                      fig("FY28 ad revenue from intent data (bull)", f"{bn(muse_bn)} ({bn(muse_bn_bull)})", "C",
@@ -116,8 +158,8 @@ def meta(c):
         {"key": "capex", "title": "Ranking gains alone nearly pay for the AI build",
          "claim": f"In 2028 the twin's AI revenue from ranking (price and engagement) is {bn(recsys)} in the base case, against {bn(req)} of revenue needed to earn the cost of capital "
                   f"on the AI capex: {pct(recsys / req, 0)} of the hurdle before Muse, business messaging or agents.",
-         "figures": [fig("2028 ranking-driven AI revenue, base case", bn(recsys), "T", "digital-twin data/dashboard_meta/ai_bridge.json"),
-                     fig("2028 revenue required by the AI capex (mid)", bn(req), "T", "digital-twin data/dashboard_meta/ai_bridge.json"),
+         "figures": [fig("2028 ranking-driven AI revenue, base case", bn(recsys), "T", src("data/dashboard_meta/ai_bridge.json")),
+                     fig("2028 revenue required by the AI capex (mid)", bn(req), "T", src("data/dashboard_meta/ai_bridge.json")),
                      fig("Share of the hurdle covered by ranking alone", pct(recsys / req, 0), "C")],
          "assumption": "", "signpost": "Capex guidance against reported price-per-ad growth: the hurdle tightens if capex rises while price growth fades.",
          "link": ("aispend", "AI spend: hurdle, revenue stack and ledger")},
@@ -143,12 +185,16 @@ def googl(c):
     cl.index = pd.to_datetime(cl.index)
     q = lambda y, n: pd.Timestamp(y, 3 * n, 1) + pd.offsets.MonthEnd(0)
     lvl = {(y, n): s.get(q(y, n)) for y in (2024, 2025, 2026) for n in (1, 2, 3, 4)}
-    lvl[(2026, 4)] = lvl[(2025, 4)] * (1 + M["search_q4_26_yoy"]["value"])
+    nc = next(r for r in rows(load("data/dashboard_googl/nowcast.json")) if r["metric"] == "revenue.search" and r["quarter"] == "2026-12-31")
+    lvl[(2026, 4)] = nc["p50"]
+    nc_run = nc.get("run_id", "")[6:16]
     yoy = {(y, n): lvl[(y, n)] / lvl[(y - 1, n)] - 1 for y in (2025, 2026) for n in (1, 2, 3, 4)}
     stack = {n: (1 + yoy[(2025, n)]) * (1 + yoy[(2026, n)]) for n in (1, 2, 3, 4)}
     th = {n: (A["stack_1h27"]["value"] if n <= 2 else A["stack_2h27"]["value"]) / (1 + yoy[(2026, n)]) - 1 for n in (1, 2, 3, 4)}
     fan = {r["quarter"]: r for r in load("data/dashboard_googl_search/search_fan.json")}
-    eng = {n: fan[q(2027, n).strftime("%Y-%m-%d")]["engine_p50"] / lvl[(2026, n)] - 1 for n in (1, 2, 3, 4)}
+    # Engine growth on its own run's 2026 base (reported where it has one): the Search engine's 2027 path can be older than the nowcast.
+    eng_base = {n: fan[q(2026, n).strftime("%Y-%m-%d")].get("reported") or fan[q(2026, n).strftime("%Y-%m-%d")]["engine_p50"] for n in (1, 2, 3, 4)}
+    eng = {n: fan[q(2027, n).strftime("%Y-%m-%d")]["engine_p50"] / eng_base[n] - 1 for n in (1, 2, 3, 4)}
     grid = {r["scenario"]: r for r in load("data/dashboard_googl_search/search_grid.json")}
     fy27_th = sum(lvl[(2026, n)] * (1 + th[n]) for n in (1, 2, 3, 4)) / 1e3
     fy27_eng = grid["Base"]["fy2027"] / 1e3
@@ -171,7 +217,7 @@ def googl(c):
                   f"Holding the two-year growth stack near today's level gives {pct(th[1])} in Q1 27 (the trough) rising to {pct(th[4])} by Q4 27. "
                   f"The twin's Search engine does not look at comps: it has {pct(eng[1])} and {pct(eng[4])}.",
          "figures": [fig("Search & other growth Q1 / Q2 / Q3 26", " / ".join(pct(yoy[(2026, n)]) for n in (1, 2, 3)), "D", src_a),
-                     fig("Q4 26 growth (twin p50)", pct(yoy[(2026, 4)]), "T", "digital-twin forecast, run of 29 Oct"),
+                     fig("Q4 26 growth (twin nowcast p50)", pct(yoy[(2026, 4)]), "T", src("data/dashboard_googl/nowcast.json") + f", run of {nc_run}"),
                      fig("Two-year stack held, 1H / 2H 27", f"{A['stack_1h27']['value']:.2f}x / {A['stack_2h27']['value']:.2f}x", "A"),
                      fig("FY27 Search & other, thesis / twin engine", f"{bn(fy27_th)} / {bn(fy27_eng)}", "C",
                          "thesis = 2026 quarterly levels × (1 + growth implied by the held stack)")],
@@ -183,7 +229,7 @@ def googl(c):
          "claim": f"By Q4 27 the twin has AI Overviews on {pct(surf['s_aio'], 0)} of commercial queries and AI Mode on {pct(surf['s_aim'], 1)}, with AI Mode showing "
                   f"{surf['rel_aim']:.2f}x the ads of classic search. If follow-up turns add {A['aio_adload_uplift']['value']:.2f}x of ad load in Overviews and lift AI Mode to "
                   f"{A['aim_adload_q4_27']['value']:.2f}x, Search revenue is {pct(up)} higher at the same prices: about {bn(up * run)} a year at the Q4 27 run-rate.",
-         "figures": [fig("AI Overviews / AI Mode share of commercial queries, Q4 27", f"{pct(surf['s_aio'], 0)} / {pct(surf['s_aim'])}", "T", "digital-twin search_surface.json"),
+         "figures": [fig("AI Overviews / AI Mode share of commercial queries, Q4 27", f"{pct(surf['s_aio'], 0)} / {pct(surf['s_aim'])}", "T", src("data/dashboard_googl_search/search_surface.json")),
                      fig("AI Mode ad load vs classic, Q4 27: twin / thesis", f"{surf['rel_aim']:.2f}x / {A['aim_adload_q4_27']['value']:.2f}x", "T/A"),
                      fig("Extra Overviews ad load from follow-up turns", f"+{A['aio_adload_uplift']['value']:.2f}x", "A"),
                      fig("Search revenue uplift, % and $ a year", f"{pct(up)} / {bn(up * run)}", "C", "share × extra ad load, at classic CPC"),
@@ -206,7 +252,8 @@ def googl(c):
     return {"pillars": pillars,
             "headline": [fig("Q1 27 Search growth (trough)", pct(th[1]), "C"), fig("Q4 27 Search growth", pct(th[4]), "C"),
                          fig("AI-surface ad uplift", bn(up * run) + " a year", "C")],
-            "caveats": [f"The Search engine under-forecast its own hindcast by {pct(-hc_err, 0)} on average: it is used here for structure (surfaces, ad loads), not as the point forecast.",
+            "caveats": [f"The Q4 26 base is the twin's latest nowcast (run of {nc_run}); the Search engine's 2027 path is from an earlier run, so its growth is measured on its own Q4 26 level.",
+                        f"The Search engine under-forecast its own hindcast by {pct(-hc_err, 0)} on average: it is used here for structure (surfaces, ad loads), not as the point forecast.",
                         "FY27 Cloud comes from the model's base case rebuilt by hand; the workbook holds formulas without cached values."]}
 
 
@@ -224,10 +271,14 @@ def dash(c):
     d_eb = d_rev * A["ad_margin"]["value"]
     par = {k: (load_fy27[k] - load_fy27["dash_sa"]) * gov27 for k in ("uber", "cart_sa")}
     eb27 = M["ebitda_fy27_mm"]["value"] - sum(inv.values()) + d_eb
-    nv_pts = M["nv_share_us_gov"]["value"] * A["nv_growth"]["value"]
+    ser = "data/dashboard/series.json"
+    nv_share, nv_q = twin_leaf(ser, "nv.gov_share")
+    member_orders, _ = twin_leaf(ser, "share.orders.members")
+    penetration, pen_q = twin_leaf(ser, "market.us_delivery_penetration")
+    nv_pts = nv_share * A["nv_growth"]["value"]
     syn = deal["net_syn_p50"] + A["cart_basket_syn_mm"]["value"]
-    src_ads = "digital-twin data/forecasts/DASH_ads_2026-11-06.json"
-    src_deal = "digital-twin data/dashboard/deal_sim_summary.json (200k paths)"
+    src_ads = src("data/forecasts/DASH_ads_2026-11-06.json")
+    src_deal = src("data/dashboard/deal_sim_summary.json") + " (200k paths)"
     pillars = [
         {"key": "margin", "title": "Margins trough in 1H 27, then step up",
          "claim": f"With {A['invest_1h27_bps']['value']} bps of GOV of extra promotion in 1H 27 while Deliveroo is repositioned, Adjusted EBITDA falls to "
@@ -253,12 +304,12 @@ def dash(c):
          "signpost": "DoorDash disclosing an ad figure again; sponsored listings and retail-media formats in new verticals.",
          "link": ("ads", "Advertising: ad simulator and peer ad loads")},
         {"key": "moat", "title": "The marketplace is harder to disintermediate than it looks",
-         "claim": f"DoorDash holds about {pct(M['us_share']['value'], 0)} of US delivery, members place about {pct(M['member_orders']['value'], 0)} of orders and delivery is "
-                  f"{pct(M['penetration']['value'], 1)} of US restaurant sales. An agent that orders food still needs the merchant network, the Dasher network and the membership "
-                  f"economics behind them. New verticals are about {pct(M['nv_share_us_gov']['value'], 0)} of US GOV with bigger baskets; at {pct(A['nv_growth']['value'], 0)} growth "
+         "claim": f"DoorDash holds about {pct(M['us_share']['value'], 0)} of US delivery, members place about {pct(member_orders, 0)} of orders and delivery is "
+                  f"{pct(penetration, 1)} of US restaurant sales. An agent that orders food still needs the merchant network, the Dasher network and the membership "
+                  f"economics behind them. New verticals are about {pct(nv_share, 0)} of US GOV with bigger baskets; at {pct(A['nv_growth']['value'], 0)} growth "
                   f"they add about {nv_pts * 100:.1f} points to US GOV growth in 2027.",
-         "figures": [fig("US delivery share (card panel, Jan 26)", pct(M["us_share"]["value"], 0), "T"), fig("Members' share of orders", pct(M["member_orders"]["value"], 0), "T"),
-                     fig("New verticals, share of US GOV (Q4 26)", pct(M["nv_share_us_gov"]["value"], 1), "T"),
+         "figures": [fig("US delivery share (card panel, Jan 26)", pct(M["us_share"]["value"], 0), "T"), fig(f"Members' share of orders ({qname(pen_q)})", pct(member_orders, 0), "T", src(ser)),
+                     fig(f"New verticals, share of US GOV ({qname(nv_q)})", pct(nv_share, 1), "T", src(ser)),
                      fig("New-vertical growth FY27 / points added to US GOV growth", f"{pct(A['nv_growth']['value'], 0)} / {nv_pts * 100:.1f}", "A/C")],
          "assumption": A["nv_growth"]["note"] + " The twin has no metric for exposure to ordering agents yet.",
          "signpost": "Share holding or rising as agent ordering launches; merchant and Dasher counts disclosed as time series.",

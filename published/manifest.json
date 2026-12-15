@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-15T23:38:36+00:00",
+ "generated": "2026-12-15T23:45:33+00:00",
  "dashboards": {
   "AAPL": {
    "ticker": "AAPL",
@@ -3841,7 +3841,7 @@
    ],
    "blanked_cells": [],
    "as_of": "2026-10-13",
-   "bytes": 823583
+   "bytes": 823582
   },
   "ABNB": {
    "ticker": "ABNB",
@@ -3883,7 +3883,7 @@
    ],
    "blanked_cells": [],
    "as_of": "2026-10-15",
-   "bytes": 545813
+   "bytes": 545812
   },
   "ANT": {
    "ticker": "ANT",
@@ -3904,7 +3904,7 @@
    ],
    "blanked_cells": [],
    "as_of": "2026-10-26",
-   "bytes": 198517
+   "bytes": 198518
   },
   "APP": {
    "ticker": "APP",
@@ -3956,7 +3956,7 @@
    ],
    "blanked_cells": [],
    "as_of": "2026-11-25",
-   "bytes": 644357
+   "bytes": 644356
   },
   "CART": {
    "ticker": "CART",
@@ -4024,7 +4024,7 @@
    ],
    "blanked_cells": [],
    "as_of": "2026-10-12",
-   "bytes": 625136
+   "bytes": 625135
   },
   "EXPE": {
    "ticker": "EXPE",
@@ -4046,7 +4046,7 @@
    ],
    "blanked_cells": [],
    "as_of": "2026-10-27",
-   "bytes": 833655
+   "bytes": 833656
   },
   "GOOGL": {
    "ticker": "GOOGL",
@@ -4109,7 +4109,7 @@
    ],
    "blanked_cells": [],
    "as_of": "2026-10-12",
-   "bytes": 671513
+   "bytes": 671516
   },
   "MSFT": {
    "ticker": "MSFT",
@@ -4129,7 +4129,7 @@
    ],
    "blanked_cells": [],
    "as_of": "2026-10-19",
-   "bytes": 482550
+   "bytes": 482549
   },
   "PINS": {
    "ticker": "PINS",
@@ -4151,7 +4151,7 @@
    ],
    "blanked_cells": [],
    "as_of": "2026-10-20",
-   "bytes": 506457
+   "bytes": 506456
   },
   "RBLX": {
    "ticker": "RBLX",
@@ -4173,7 +4173,7 @@
    ],
    "blanked_cells": [],
    "as_of": "2026-10-27",
-   "bytes": 617568
+   "bytes": 617567
   },
   "RDDT": {
    "ticker": "RDDT",
@@ -4194,7 +4194,7 @@
    ],
    "blanked_cells": [],
    "as_of": "2026-10-13",
-   "bytes": 562749
+   "bytes": 562750
   },
   "SHOP": {
    "ticker": "SHOP",
@@ -4245,7 +4245,7 @@
     "SCENARIOS!U14"
    ],
    "as_of": "2026-11-04",
-   "bytes": 536138
+   "bytes": 536137
   },
   "TTD": {
    "ticker": "TTD",

@@ -11,19 +11,19 @@
       "label": "Clicks + conversions, share of base-case ad growth Q4 26 to Q4 30",
       "value": "47%",
       "basis": "T",
-      "src": "digital-twin data/dashboard_meta/ads_engine.json"
+      "src": "META live twin (sync15): ads_engine.json"
      },
      {
       "label": "FY28 ad revenue, base / AI compounding",
       "value": "$365.1bn / $384.8bn",
       "basis": "T",
-      "src": "digital-twin data/dashboard_meta/ads_engine.json"
+      "src": "META live twin (sync15): ads_engine.json"
      },
      {
       "label": "FY28 EPS, base / AI compounding",
       "value": "$28.03 / $31.85",
       "basis": "T",
-      "src": "digital-twin data/dashboard_meta/ads_engine.json"
+      "src": "META live twin (sync15): ads_engine.json"
      },
      {
       "label": "Disclosed: Facebook conversions (Q2 26 call)",
@@ -60,7 +60,7 @@
       "label": "Annual value of 1% ad price",
       "value": "$2.37bn",
       "basis": "T",
-      "src": "digital-twin data/dashboard_meta/ai_recsys.json"
+      "src": "META live twin (sync15): ai_recsys.json"
      },
      {
       "label": "Disclosed: impressions / price per ad growth, Q3 26",
@@ -91,7 +91,7 @@
       "label": "Muse in-agent ads FY30, Steady / Breakout",
       "value": "$158mm / $1.03bn",
       "basis": "T",
-      "src": "digital-twin data/dashboard_meta/muse.json"
+      "src": "META live twin (sync15): muse.json"
      },
      {
       "label": "Shopping-intent share of impressions",
@@ -134,13 +134,13 @@
       "label": "2028 ranking-driven AI revenue, base case",
       "value": "$67.2bn",
       "basis": "T",
-      "src": "digital-twin data/dashboard_meta/ai_bridge.json"
+      "src": "META live twin (sync15): ai_bridge.json"
      },
      {
       "label": "2028 revenue required by the AI capex (mid)",
       "value": "$76.9bn",
       "basis": "T",
-      "src": "digital-twin data/dashboard_meta/ai_bridge.json"
+      "src": "META live twin (sync15): ai_bridge.json"
      },
      {
       "label": "Share of the hurdle covered by ranking alone",
@@ -260,7 +260,7 @@
    {
     "key": "comps",
     "title": "The comps do the work in 2H 27",
-    "claim": "1H 27 laps Search growth of 19.1% and 16.8%; 2H 27 laps 12.0% and about 7.8%. Holding the two-year growth stack near today's level gives 7.4% in Q1 27 (the trough) rising to 16.9% by Q4 27. The twin's Search engine does not look at comps: it has 9.9% and 10.0%.",
+    "claim": "1H 27 laps Search growth of 19.1% and 16.8%; 2H 27 laps 12.0% and about 12.3%. Holding the two-year growth stack near today's level gives 7.4% in Q1 27 (the trough) rising to 12.2% by Q4 27. The twin's Search engine does not look at comps: it has 9.9% and 10.0%.",
     "figures": [
      {
       "label": "Search & other growth Q1 / Q2 / Q3 26",
@@ -269,10 +269,10 @@
       "src": "data/warehouse/actuals.parquet (first-reported 10-Q/10-K)"
      },
      {
-      "label": "Q4 26 growth (twin p50)",
-      "value": "7.8%",
+      "label": "Q4 26 growth (twin nowcast p50)",
+      "value": "12.3%",
       "basis": "T",
-      "src": "digital-twin forecast, run of 29 Oct"
+      "src": "GOOGL live twin (sync15): nowcast.json, run of 2026-11-30"
      },
      {
       "label": "Two-year stack held, 1H / 2H 27",
@@ -311,10 +311,10 @@
      },
      {
       "q": "Q4 27",
-      "lap": 0.07800000000000007,
-      "stack26": 1.2583316800532998,
-      "engine": 0.10020700960855633,
-      "thesis": 0.16883116883116878
+      "lap": 0.12264236479951807,
+      "stack26": 1.3104419786615833,
+      "engine": 0.09983536592433562,
+      "thesis": 0.12235208603143288
      }
     ],
     "history": [
@@ -348,7 +348,7 @@
      },
      {
       "q": "Q4 26",
-      "yoy": 0.07800000000000007
+      "yoy": 0.12264236479951807
      }
     ],
     "assumption": "Two-year Search growth stack held at the Q3 26 level (1.28x) through 1H 27 (draft). Two-year stack eases slightly in 2H 27 (draft): re-acceleration comes from easy comps, not from a better stack.",
@@ -367,7 +367,7 @@
       "label": "AI Overviews / AI Mode share of commercial queries, Q4 27",
       "value": "30% / 4.6%",
       "basis": "T",
-      "src": "digital-twin search_surface.json"
+      "src": "GOOGL live twin (sync15): search_surface.json"
      },
      {
       "label": "AI Mode ad load vs classic, Q4 27: twin / thesis",
@@ -448,7 +448,7 @@
    },
    {
     "label": "Q4 27 Search growth",
-    "value": "16.9%",
+    "value": "12.2%",
     "basis": "C",
     "src": ""
    },
@@ -460,6 +460,7 @@
    }
   ],
   "caveats": [
+   "The Q4 26 base is the twin's latest nowcast (run of 2026-11-30); the Search engine's 2027 path is from an earlier run, so its growth is measured on its own Q4 26 level.",
    "The Search engine under-forecast its own hindcast by 2% on average: it is used here for structure (surfaces, ad loads), not as the point forecast.",
    "FY27 Cloud comes from the model's base case rebuilt by hand; the workbook holds formulas without cached values."
   ]
@@ -540,7 +541,7 @@
       "label": "FY27 ad load: DoorDash / Uber Delivery / Instacart",
       "value": "1.69% / 2.24% / 3.17%",
       "basis": "T",
-      "src": "digital-twin data/forecasts/DASH_ads_2026-11-06.json"
+      "src": "DASH live twin (sync15): ads_sim_fan.json"
      },
      {
       "label": "Disclosed: Instacart ads / GTV (Q3 26); Uber Delivery ads passed 2% of bookings",
@@ -571,7 +572,7 @@
    {
     "key": "moat",
     "title": "The marketplace is harder to disintermediate than it looks",
-    "claim": "DoorDash holds about 64% of US delivery, members place about 79% of orders and delivery is 13.1% of US restaurant sales. An agent that orders food still needs the merchant network, the Dasher network and the membership economics behind them. New verticals are about 12% of US GOV with bigger baskets; at 35% growth they add about 4.1 points to US GOV growth in 2027.",
+    "claim": "DoorDash holds about 64% of US delivery, members place about 79% of orders and delivery is 13.5% of US restaurant sales. An agent that orders food still needs the merchant network, the Dasher network and the membership economics behind them. New verticals are about 19% of US GOV with bigger baskets; at 35% growth they add about 6.7 points to US GOV growth in 2027.",
     "figures": [
      {
       "label": "US delivery share (card panel, Jan 26)",
@@ -580,20 +581,20 @@
       "src": ""
      },
      {
-      "label": "Members' share of orders",
+      "label": "Members' share of orders (Q3 26)",
       "value": "79%",
       "basis": "T",
-      "src": ""
+      "src": "DASH live twin (sync15): series.json"
      },
      {
-      "label": "New verticals, share of US GOV (Q4 26)",
-      "value": "11.8%",
+      "label": "New verticals, share of US GOV (Q3 26)",
+      "value": "19.2%",
       "basis": "T",
-      "src": ""
+      "src": "DASH live twin (sync15): series.json"
      },
      {
       "label": "New-vertical growth FY27 / points added to US GOV growth",
-      "value": "35% / 4.1",
+      "value": "35% / 6.7",
       "basis": "A/C",
       "src": ""
      }
@@ -614,13 +615,13 @@
       "label": "Chance of closing (matched to the arbitrage spread)",
       "value": "68%",
       "basis": "T",
-      "src": "digital-twin data/dashboard/deal_sim_summary.json (200k paths)"
+      "src": "DASH live twin (sync15): deal_sim_summary.json (200k paths)"
      },
      {
       "label": "Net run-rate synergies, median / chance of $500mm+",
       "value": "$323mm / 8%",
       "basis": "T",
-      "src": "digital-twin data/dashboard/deal_sim_summary.json (200k paths)"
+      "src": "DASH live twin (sync15): deal_sim_summary.json (200k paths)"
      },
      {
       "label": "Company target, net synergies",
@@ -638,7 +639,7 @@
       "label": "FY29 accretion after stock comp, median if closed",
       "value": "9%",
       "basis": "T",
-      "src": "digital-twin data/dashboard/deal_sim_summary.json (200k paths)"
+      "src": "DASH live twin (sync15): deal_sim_summary.json (200k paths)"
      }
     ],
     "assumption": "Extra run-rate synergy from bigger combined baskets and ads on them, $mm (draft; not in the deal simulator).",
@@ -675,15 +676,17 @@
   ]
  },
  "_sources": {
-  "data/dashboard_meta/ads_engine.json": "015b408a374add345062acaf6eaae7f5458bf9d5a1cfcb66b414448a56ef7acd",
-  "data/dashboard_meta/ai_recsys.json": "112b4a63b36cc92553d0bd4fb2ea5062f41e319b4aefb1800c5d964129df082c",
-  "data/dashboard_meta/ai_bridge.json": "4ce7e795aa31d65edd6e996db034e7cb1f7ab7578fde88fb0e7423e602d0d085",
-  "data/dashboard_meta/muse.json": "42d02757e33a29a9f210f1f46e54822c373d526ede8d57a232c099daa55da464",
-  "data/dashboard_googl_search/search_fan.json": "97de6d9c4c9418950a5758311f17a7e31d010175f1576636abc73c8ae031e362",
-  "data/dashboard_googl_search/search_grid.json": "3febed55d21192bee702486dc412deb20bbb0cc00c90807f3512a909aa8e6c68",
-  "data/dashboard_googl_search/search_surface.json": "2c5ce4a3ee04fb845adde88b0e0bf67f2df51b3dcf8d87ea49b141b89606f4cf",
-  "data/dashboard_googl_search/search_hindcast.json": "d4dc0498a1cf4377bbf34ab94bd380f8b1522311a9d3ab44562c2ec8297d30db",
-  "data/forecasts/DASH_ads_2026-11-06.json": "59db7a40810d5d9f8fdb131021bd04329e0dbdf10caa3fe591db7e5a372bb732",
-  "data/dashboard/deal_sim_summary.json": "e8c16bdbdc5a536e3ae7f8bfc482423f5737064b60518eb6993060873584c1d8"
+  "sync15/data/dashboard_meta/ads_engine.json": "015b408a374add345062acaf6eaae7f5458bf9d5a1cfcb66b414448a56ef7acd",
+  "sync15/data/dashboard_meta/ai_recsys.json": "112b4a63b36cc92553d0bd4fb2ea5062f41e319b4aefb1800c5d964129df082c",
+  "sync15/data/dashboard_meta/ai_bridge.json": "4ce7e795aa31d65edd6e996db034e7cb1f7ab7578fde88fb0e7423e602d0d085",
+  "sync15/data/dashboard_meta/muse.json": "42d02757e33a29a9f210f1f46e54822c373d526ede8d57a232c099daa55da464",
+  "sync15/data/dashboard_googl/nowcast.json": "b0b79820a08fd8acb04aafc06b5856a2bd1f5b90573dc3a937352b0b9d6de522",
+  "sync15/data/dashboard_googl/search_fan.json": "97de6d9c4c9418950a5758311f17a7e31d010175f1576636abc73c8ae031e362",
+  "sync15/data/dashboard_googl/search_grid.json": "3febed55d21192bee702486dc412deb20bbb0cc00c90807f3512a909aa8e6c68",
+  "sync15/data/dashboard_googl/search_surface.json": "2c5ce4a3ee04fb845adde88b0e0bf67f2df51b3dcf8d87ea49b141b89606f4cf",
+  "sync15/data/dashboard_googl/search_hindcast.json": "d4dc0498a1cf4377bbf34ab94bd380f8b1522311a9d3ab44562c2ec8297d30db",
+  "sync15/data/dashboard_dash/ads_sim_fan.json": "46b47332e7bdbb862d30537930c47a512a6838ab72d84aeedb100f7650e8998a",
+  "sync15/data/dashboard_dash/deal_sim_summary.json": "e8c16bdbdc5a536e3ae7f8bfc482423f5737064b60518eb6993060873584c1d8",
+  "sync15/data/dashboard_dash/series.json": "d6cb4e46993d251832f870bc9e208ff2d70c4656e97907e93932486baab2c7d8"
  }
 }

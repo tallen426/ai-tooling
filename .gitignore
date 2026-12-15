@@ -14,3 +14,4 @@ site/src/data/
 data/postprint_run.log
 data/spn_q4_run.log
 site/src/models/
+.DS_Store

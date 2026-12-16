@@ -19,3 +19,7 @@ html, body { margin: 0; background: var(--color-bg); color: var(--color-fg); fon
 .rt-bar .rt-meta { color: #aab6c8; }
 .rt-bar .rt-dl { margin-left: auto; }
 .rt-missing { color: var(--color-fg-muted); font-style: italic; }
+
+/* Inactive tabs carry the hidden attribute; page styles such as .tw-page { display: flex } would otherwise override it
+   (the dashboard runtime on claude.ai hides them the same way). */
+[hidden] { display: none !important; }

@@ -123,7 +123,7 @@
         card('tor-card', 'What moves value per share', 'Median value on the paths where each driver sits in its lowest fifth and in its highest fifth. This reads the twin as it stands, drivers moving together; Scenarios moves one driver with the rest held, so the two can differ.', [tor]));
       const dh = el('h2', 'tw-sim-title', 'The debates'); dh.id = 'db-head';
       const ptiles = el('div', 'twf-tiles'); ptiles.id = 'pt-tiles'; ptiles.dataset.source = 'price28';
-      const pd = el('div', 'tw-chart'); pd.id = 'pd-chart'; pd.dataset.source = 'price28_dist price28';
+      const pd = el('div', 'tw-chart'); pd.id = 'pd-chart-tier'; pd.dataset.source = 'price28_dist price28';
       const ptor = el('div', 'tw-chart'); ptor.id = 'ptor-chart'; ptor.dataset.source = 'price28_tornado';
       const sc = el('table', 'tw-table'); sc.id = 'sc-table'; sc.dataset.source = 'street';
       const scbox = el('div', 'tw-table-box'); scbox.append(sc);
@@ -359,7 +359,7 @@
   }
 
   nav(); shells();
-  const PD = { box: 'pd-chart', card: 'pd-card', ds: 'price28_dist', hd: 'price28', k: ['price_end27_p10', 'price_end27_p50', 'price_end27_p90'] };
+  const PD = { box: 'pd-chart-tier', card: 'pd-card', ds: 'price28_dist', hd: 'price28', k: ['price_end27_p10', 'price_end27_p50', 'price_end27_p90'] };
   const PT = { box: 'ptor-chart', card: 'ptor-card', ds: 'price28_tornado' };
   const charts = () => { drawValueDist(); drawTornado(); drawValueDist(PD); drawTornado(PT); };
   const all = () => [arrange, drawStance, drawTiles, drawPriceTiles, drawStreet, charts, drawDebates, drawPrint, drawMiss].forEach((f) => { try { f(); } catch (e) { console.error('front tier: ' + f.name, e); } });

@@ -120,6 +120,9 @@ def redact(obj, removed: set[str], evidence: bool = False):
 EVIDENCE = re.compile(r"^(datapoints|debates|search_evidence|evidence|notes|claims|reference|muse|ai_evidence|print_q\d|preview|market|mkt_main|rx_main|mm_attr|ranges)$")
 
 
+ID_FIXES = {"DASH": [("front.js", "pd-chart")]}
+
+
 def dashboard_bundle(t: str, d: Path) -> dict:
     """A twin from a sync bundle folder: the live page, its scripts (page files and _blob/) and every dataset."""
     dest = OUT / "twins" / t.lower()
@@ -136,14 +139,23 @@ def dashboard_bundle(t: str, d: Path) -> dict:
         txt = f.read_text().replace("'/_blob/'", "'_blob/'").replace('"/_blob/', '"_blob/').replace("'/_blob/", "'_blob/")
         texts.append(txt)
         (dest / ("page.html" if rel == "index.html" else rel)).write_text(txt)
+    # Hosting fix for a confirmed bug in the live page: the newer tier creates an element whose id the page already uses
+    # (DASH: 'pd-chart' is both the Peers chart and the end-2027 price chart), so the Peers chart stays blank on claude.ai
+    # too. The tier's copy gets its own id in the hosted page.
+    patches = []
+    for fname, ident in ID_FIXES.get(t, []):
+        f = dest / fname
+        txt = f.read_text()
+        n = txt.count(f"'{ident}'")
+        f.write_text(txt.replace(f"'{ident}'", f"'{ident}-tier'"))
+        patches.append(f"{fname}: id {ident} -> {ident}-tier ({n} references)")
+    texts = [f.read_text() for f in dest.rglob("*") if f.is_file()]
     alltext = "\n".join(texts)
     recs = json.loads((d / "_datasets.json").read_text())
     data, sources, removed, missing, upd = {}, {}, set(), [], []
     for r in recs:
         k, src = r["id"], (r["data"].get("source") or {})
         upd.append(r.get("updatedAt", "")[:10])
-        if f"'{k}'" not in alltext and f'"{k}"' not in alltext:
-            continue
         f = d / f"{k}.json" if (d / f"{k}.json").exists() else d / src.get("name", f"{k}.json")
         if not f.exists():
             missing.append(k)
@@ -156,7 +168,7 @@ def dashboard_bundle(t: str, d: Path) -> dict:
     ds_blobs = {(r["data"].get("source") or {}).get("url", "").rsplit("/", 1)[-1] for r in recs}
     loaded = set(re.findall(r"_blob/([a-f0-9]{32})", alltext)) | {i for grp in re.findall(r"\bU = \[([^\]]*)\]", alltext) for i in re.findall(r"[a-f0-9]{32}", grp)}
     missing_scripts = sorted(loaded - have - ds_blobs)
-    return {"ticker": t, "missing_scripts": missing_scripts, "page": {"path": f"{d.parent.parent.name}/{(d / 'index.html').relative_to(d.parent.parent)}", "sha256": sha(d / "index.html")},
+    return {"ticker": t, "missing_scripts": missing_scripts, "patches": patches, "page": {"path": f"{d.parent.parent.name}/{(d / 'index.html').relative_to(d.parent.parent)}", "sha256": sha(d / "index.html")},
             "datasets": sources, "missing": sorted(missing), "removed": sorted(removed), "as_of": max(u for u in upd if u) if upd else None,
             "source": "bundle"}
 
@@ -190,10 +202,21 @@ def dashboard(t: str, html_rel: str, dirs: list[str]) -> dict:
             "missing": missing, "removed": sorted(removed), "as_of": asof.date().isoformat() if asof else None}
 
 
+# Variants that are not the name's main forecast workbook: previews, evidence-only and single-engine side builds, work files.
+SKIP_VARIANT = re.compile(r"PREVIEW|_ev\.xlsx$|_search_engine|^work_|~\$", re.I)
+
+
+def latest_forecast(t: str) -> Path | None:
+    """The newest forecast workbook for a name: refreshed copies are saved as '<T>_model_forecast (Q3 26 actuals, 10-Q).xlsx',
+    '<T>_model_forecast_scenarios (...)', '<T>_model_forecast (rebuilt ...)' and so on beside the original."""
+    c = [p for p in (SMB / t).glob(f"{t}_model_forecast*.xlsx") if not SKIP_VARIANT.search(p.name)]
+    return max(c, key=lambda p: (p.stat().st_mtime, len(p.name))) if c else None
+
+
 def workbook(t: str) -> dict | None:
     import openpyxl
-    src = SMB / t / f"{t}_model_forecast.xlsx"
-    if not src.exists():
+    src = latest_forecast(t)
+    if src is None:
         return None
     wb = openpyxl.load_workbook(src)
     dropped = [s for s in wb.sheetnames if s not in KEEP_SHEETS]
@@ -236,13 +259,13 @@ def main(argv):
         man["dashboards"][t] = dashboard_bundle(t, twins[t]) if t in twins else dashboard(t, *DASHBOARDS[t])
         m = man["dashboards"][t]
         print(f"twin  {t:6s} {len(m['datasets']):3d} datasets  missing={m['missing']}  removed={len(m['removed'])}")
-    for f in sorted(SMB.glob("*/*_model_forecast.xlsx")):
-        t = f.parent.name
-        if f.name != f"{t}_model_forecast.xlsx":
-            continue
+    for d in sorted(p for p in SMB.iterdir() if p.is_dir() and p.name.isupper() and p.name != "TEST"):
+        t = d.name
         w = workbook(t)
+        if w is None:
+            continue
         man["workbooks"][t] = w
-        print(f"model {t:6s} sheets={w['sheets']} blanked={len(w['blanked_cells'])}")
+        print(f"model {t:6s} {Path(w['source']['path']).name}  sheets={w['sheets']} blanked={len(w['blanked_cells'])}")
     from . import thesis
     from .thesis import build as theses
     thesis.BUNDLE = bundle

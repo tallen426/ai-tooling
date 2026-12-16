@@ -35,3 +35,5 @@ The site now leads with what the research stack does; the forecast record is kep
   GOOGL Q4 26 Search nowcast 7.8% -> 12.3% (run of 30 Nov), so the held-stack Q4 27 growth is 12.2% (was 16.9%); DASH new verticals
   19.2% of US GOV at Q3 26 (was 11.8%, Q4 26 in the older run), so +35% adds 6.7 points (was 4.1). Members' share of orders and
   penetration now also come from the twin series rather than hand-copied values. META inputs and the deal simulator are unchanged.
+- Workbooks: the snapshot now takes each name's newest forecast workbook (e.g. `(Q3 26 actuals, 10-Q)`, `_scenarios (...)`, `(rebuilt ...)`), skipping PREVIEW, `_ev`, `_search_engine` and work files. 16 of 22 were refreshed.
+- DASH twin: the live page's newer tier reuses the id `pd-chart`, which blanks the Peers chart (on claude.ai too); the hosted copy gives the tier's chart its own id. Every live dataset is now included in each snapshot.

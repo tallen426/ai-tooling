@@ -1,9 +1,10 @@
 {
- "generated": "2026-12-15T23:45:33+00:00",
+ "generated": "2026-12-16T00:04:42+00:00",
  "dashboards": {
   "AAPL": {
    "ticker": "AAPL",
    "missing_scripts": [],
+   "patches": [],
    "page": {
     "path": "sync15/data/dashboard_aapl/index.html",
     "sha256": "d637c3e0fa9633786153cb21934ea622c7c7dd4b3af765a81ed9950bee691ca3"
@@ -158,6 +159,7 @@
   "ABNB": {
    "ticker": "ABNB",
    "missing_scripts": [],
+   "patches": [],
    "page": {
     "path": "sync15/data/dashboard_abnb/index.html",
     "sha256": "3df89eb37de98d3c275021689cd8ddffc182c4b4021e891e4494e06a5255d238"
@@ -348,6 +350,7 @@
   "ADMKT": {
    "ticker": "ADMKT",
    "missing_scripts": [],
+   "patches": [],
    "page": {
     "path": "sync15/data/dashboard_admkt/index.html",
     "sha256": "b1a9ac58d4d4e6739b2b610d856083092549265200c1510510eaf896301b25c6"
@@ -446,6 +449,7 @@
   "AMZN": {
    "ticker": "AMZN",
    "missing_scripts": [],
+   "patches": [],
    "page": {
     "path": "sync15/data/dashboard_amzn/index.html",
     "sha256": "31a8bc54653f7fc2a04c36a3344dad8aa025dd53c54e3d0ec18387df03ca1f5d"
@@ -600,6 +604,7 @@
   "ANT": {
    "ticker": "ANT",
    "missing_scripts": [],
+   "patches": [],
    "page": {
     "path": "sync15/data/dashboard_ant/index.html",
     "sha256": "111a564d8a88a8f0d315ea7a7b5633e40c08572720b4b32d8d713e928fdf04de"
@@ -734,6 +739,7 @@
   "APP": {
    "ticker": "APP",
    "missing_scripts": [],
+   "patches": [],
    "page": {
     "path": "sync15/data/dashboard_app/index.html",
     "sha256": "2417aac37919738ce27372a2a9624e714b23e6209e1748cb8a83457308409cb5"
@@ -924,6 +930,7 @@
   "BABA": {
    "ticker": "BABA",
    "missing_scripts": [],
+   "patches": [],
    "page": {
     "path": "sync15/data/dashboard_baba/index.html",
     "sha256": "d394e76796ed089368f45a82eb3e57344177debe52af3ca323e467a742b47724"
@@ -989,6 +996,7 @@
     "b2892729ddec6880a2327eccdc273d39",
     "bdeb87deafbce13547da4de007762267"
    ],
+   "patches": [],
    "page": {
     "path": "sync15/data/dashboard_bkng/index.html",
     "sha256": "8a40f411527b67162d169bfafa68f840d5bea6a2a04db342c855ef8739dedaca"
@@ -1002,6 +1010,10 @@
      "path": "sync15/data/dashboard_bkng/backtest.json",
      "sha256": "50cdf4fe965871bef10dbae5058e7d92b924a7e75ca2f3971dc443d59d957d44"
     },
+    "backtest_h": {
+     "path": "sync15/data/dashboard_bkng/backtest_h.json",
+     "sha256": "87823b06bc0b2551c06bbec6cf2c810a5bb5111e161a604bb4271ddfac6c11a3"
+    },
     "debates": {
      "path": "sync15/data/dashboard_bkng/debates.json",
      "sha256": "096e9501a90626465b01538677a7b866ee4485a33ed0840d9b4701e19c283641"
@@ -1013,6 +1025,10 @@
     "evidence": {
      "path": "sync15/data/dashboard_bkng/evidence.json",
      "sha256": "db8392f21e85c31423fe90eb6cd3f6bf33f2ad831de5e7d288447422d28297d5"
+    },
+    "headline": {
+     "path": "sync15/data/dashboard_bkng/headline.json",
+     "sha256": "7b7ba2bbeed5a97eaf6072501e24967e2d2855fc8e488cd4f3eec97217131f51"
     },
     "history": {
      "path": "sync15/data/dashboard_bkng/history.json",
@@ -1026,6 +1042,38 @@
      "path": "sync15/data/dashboard_bkng/market.json",
      "sha256": "4558a7445c8bf46faaf60be8c76e9e4336ea7e2cac05cb33c287cd6253a4a9d6"
     },
+    "miss": {
+     "path": "sync15/data/dashboard_bkng/miss.json",
+     "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "mm_attr": {
+     "path": "sync15/data/dashboard_bkng/mm_attr.json",
+     "sha256": "74263b12ba79aa99f2923d8925774a24d2984e6b1fb86d3308993ffebf5bb3b2"
+    },
+    "mm_meta": {
+     "path": "sync15/data/dashboard_bkng/mm_meta.json",
+     "sha256": "bfc922e5d2a490831525153d72e4daea43fd6d7b126f380b2143a93f6f252d8e"
+    },
+    "mm_prints": {
+     "path": "sync15/data/dashboard_bkng/mm_prints.json",
+     "sha256": "46f8a05b2cd958469275d970b76f3f5ba11da5a94be777a70e22bacc73cba021"
+    },
+    "mm_rates": {
+     "path": "sync15/data/dashboard_bkng/mm_rates.json",
+     "sha256": "d38d6b54a93de9e4cb527f96101dad9cdd055b40c36c78855cecf25721fe3791"
+    },
+    "mm_recent": {
+     "path": "sync15/data/dashboard_bkng/mm_recent.json",
+     "sha256": "e42d4b951ff7ab1b2080137d3310b61ff217fd15c036008a7e54ffdf317b9d93"
+    },
+    "mm_roll": {
+     "path": "sync15/data/dashboard_bkng/mm_roll.json",
+     "sha256": "516b22545bfc45757ead9e83ca49b947245c731b75ac67509696823b1478d0a2"
+    },
+    "mm_series": {
+     "path": "sync15/data/dashboard_bkng/mm_series.json",
+     "sha256": "02daff9468dc7260f9b30c09125de5e7922752567eb8b4b9cb035dfcb25f5d5d"
+    },
     "moved": {
      "path": "sync15/data/dashboard_bkng/moved.json",
      "sha256": "7fae273cb69b992c3160cb250860846a3e2ee0e5648c1d997e1baac18dadedee"
@@ -1037,6 +1085,18 @@
     "nowcast": {
      "path": "sync15/data/dashboard_bkng/nowcast.json",
      "sha256": "50d79476591125d33dedd26a92daa79154eb5b2d972a43f006d394f9be5222c4"
+    },
+    "price28": {
+     "path": "sync15/data/dashboard_bkng/price28.json",
+     "sha256": "9a5c5d9ccb5730204539adaaa7234f588bc97ea10f77134be9a78af4c2a8e69e"
+    },
+    "price28_dist": {
+     "path": "sync15/data/dashboard_bkng/price28_dist.json",
+     "sha256": "573fec1d5dbdc386a5a1d483bcb37995905d598d055970b47b3b6fbdec8195ab"
+    },
+    "price28_tornado": {
+     "path": "sync15/data/dashboard_bkng/price28_tornado.json",
+     "sha256": "adb042cd0bb7fb474602ffb6c0109e169d935af70988e468007b7566117bfcc7"
     },
     "printsetup": {
      "path": "sync15/data/dashboard_bkng/printsetup.json",
@@ -1062,6 +1122,10 @@
      "path": "sync15/data/dashboard_bkng/series.json",
      "sha256": "7f30e6a249c9f474d08f0ee6229ea5a473e4f9b7d983b04525f1cf102ccfd890"
     },
+    "street": {
+     "path": "sync15/data/dashboard_bkng/street.json",
+     "sha256": "a78eaa3f49696ea3d34542d698bbf1ced65e521878a8d8a42819cca1354a4caf"
+    },
     "tornado": {
      "path": "sync15/data/dashboard_bkng/tornado.json",
      "sha256": "25661df46941ec6ff2e0c61923746176cfe2d919254fc1090a105f02f8976581"
@@ -1069,6 +1133,10 @@
     "tree": {
      "path": "sync15/data/dashboard_bkng/tree.json",
      "sha256": "12d32b62948227f703a07b8faf7c1c2ddb1a01553072c135b39a993b813a548e"
+    },
+    "value_dist": {
+     "path": "sync15/data/dashboard_bkng/value_dist.json",
+     "sha256": "cb94f9c811080e852a7e9d9c0a791865ca8577dbf94b389715c48f1b15f0b64b"
     },
     "whatif": {
      "path": "sync15/data/dashboard_bkng/whatif.json",
@@ -1087,6 +1155,7 @@
   "CART": {
    "ticker": "CART",
    "missing_scripts": [],
+   "patches": [],
    "page": {
     "path": "sync15/data/dashboard_cart/index.html",
     "sha256": "790e45dc58340fdf22ec82802d4bdf94f25cc82bd45b19f25b93ad37505496e5"
@@ -1309,6 +1378,7 @@
   "COST": {
    "ticker": "COST",
    "missing_scripts": [],
+   "patches": [],
    "page": {
     "path": "sync15/data/dashboard_cost/index.html",
     "sha256": "bc0e619bda327632fe67b4601660b432132b4cce0b3cc5bfc25d7cadb516707a"
@@ -1467,6 +1537,9 @@
   "DASH": {
    "ticker": "DASH",
    "missing_scripts": [],
+   "patches": [
+    "front.js: id pd-chart -> pd-chart-tier (2 references)"
+   ],
    "page": {
     "path": "sync15/data/dashboard_dash/index.html",
     "sha256": "7a920eb66207034895e386642d69f3ce3a0efe0ae4bd66110e33bcc839f43356"
@@ -1705,6 +1778,7 @@
   "EXPE": {
    "ticker": "EXPE",
    "missing_scripts": [],
+   "patches": [],
    "page": {
     "path": "sync15/data/dashboard_expe/index.html",
     "sha256": "6ffbed573b4f8defe2f8cf4a0d5b7c9fb179f85f635c42948618e1b84daa7511"
@@ -1795,6 +1869,7 @@
   "GOOGL": {
    "ticker": "GOOGL",
    "missing_scripts": [],
+   "patches": [],
    "page": {
     "path": "sync15/data/dashboard_googl/index.html",
     "sha256": "1e9665542ca393dc449e164ac48f71849591e664f8f6b06992206141925d1a14"
@@ -2005,6 +2080,7 @@
   "MELI": {
    "ticker": "MELI",
    "missing_scripts": [],
+   "patches": [],
    "page": {
     "path": "sync15/data/dashboard_meli/index.html",
     "sha256": "76dbe82546e7e1b808ec4f5261f886b839abf2d6bec04bb6635f7b19e423d75b"
@@ -2149,6 +2225,7 @@
   "META": {
    "ticker": "META",
    "missing_scripts": [],
+   "patches": [],
    "page": {
     "path": "sync15/data/dashboard_meta/index.html",
     "sha256": "827445072acdc78cbc143b64923c54db6b71123efa2f636d4804d5fc73ade1a7"
@@ -2363,6 +2440,7 @@
   "MSFT": {
    "ticker": "MSFT",
    "missing_scripts": [],
+   "patches": [],
    "page": {
     "path": "sync15/data/dashboard_msft/index.html",
     "sha256": "b7e189c97dbd4530817cdc31b1dfa87d5fd32e476a2942051c45dca62ce59721"
@@ -2525,6 +2603,7 @@
   "NFLX": {
    "ticker": "NFLX",
    "missing_scripts": [],
+   "patches": [],
    "page": {
     "path": "sync15/data/dashboard_nflx/index.html",
     "sha256": "d609fd3ec8ea9f60d9075fdb70f05482b774b06e55608d0b3f9a0d5bf875c33d"
@@ -2627,6 +2706,7 @@
   "PINS": {
    "ticker": "PINS",
    "missing_scripts": [],
+   "patches": [],
    "page": {
     "path": "sync15/data/dashboard_pins/index.html",
     "sha256": "de1e30f2de86dc435ad1946305d3ecf76464abb3ee0c89564e6f3edfcb0d7aa3"
@@ -2809,6 +2889,7 @@
   "RBLX": {
    "ticker": "RBLX",
    "missing_scripts": [],
+   "patches": [],
    "page": {
     "path": "sync15/data/dashboard_rblx/index.html",
     "sha256": "659c4a379f01f2004c94a12eda438ae6bb22d4747b13fa17ae4884813ebe180e"
@@ -2887,6 +2968,7 @@
   "RDDT": {
    "ticker": "RDDT",
    "missing_scripts": [],
+   "patches": [],
    "page": {
     "path": "sync15/data/dashboard_rddt/index.html",
     "sha256": "364f8098d375f8adbb3349767703c62b7468f42330f48803673c519b2d4518e6"
@@ -3049,6 +3131,7 @@
   "SHOP": {
    "ticker": "SHOP",
    "missing_scripts": [],
+   "patches": [],
    "page": {
     "path": "sync15/data/dashboard_shop/index.html",
     "sha256": "391a986896e8a147c8348eccc8694e7aa347c79601329df012a4f7232afc9c86"
@@ -3111,6 +3194,7 @@
   "TOST": {
    "ticker": "TOST",
    "missing_scripts": [],
+   "patches": [],
    "page": {
     "path": "sync15/data/dashboard_tost/index.html",
     "sha256": "cf34e5d7cc296eec297d8d76aafa1be44a9c420416ffc39e96d74a9f09e001da"
@@ -3265,6 +3349,7 @@
   "TTD": {
    "ticker": "TTD",
    "missing_scripts": [],
+   "patches": [],
    "page": {
     "path": "sync15/data/dashboard_ttd/index.html",
     "sha256": "f8f0868b2192e3dd6ac37ae7be050c3ed446625f403154e58ba3f9478590a039"
@@ -3329,6 +3414,7 @@
   "U": {
    "ticker": "U",
    "missing_scripts": [],
+   "patches": [],
    "page": {
     "path": "sync15/data/dashboard_u/index.html",
     "sha256": "75bbc7e6e28e36e6a9a3c0d36d655ff51061b2f23be1a4a4c0ba00b6fa99f987"
@@ -3495,6 +3581,7 @@
   "UBER": {
    "ticker": "UBER",
    "missing_scripts": [],
+   "patches": [],
    "page": {
     "path": "sync15/data/dashboard_uber/index.html",
     "sha256": "d38f366226acd3c135bc758c5154a10cff9d12b453c38a0cf9296bd8b4645605"
@@ -3665,6 +3752,7 @@
   "WMT": {
    "ticker": "WMT",
    "missing_scripts": [],
+   "patches": [],
    "page": {
     "path": "sync15/data/dashboard_wmt/index.html",
     "sha256": "a3b0c7aaef238a73b9f907e3e6041d28c80d5a715f09e979fd7adfd5cc62ee0d"
@@ -3825,12 +3913,13 @@
   "AAPL": {
    "ticker": "AAPL",
    "source": {
-    "path": "output/AAPL/AAPL_model_forecast.xlsx",
-    "sha256": "b36a786a2f768264314a98e3ae93e288616413609b0e05085c9af99dc96f896e"
+    "path": "output/AAPL/AAPL_model_forecast_scenarios (Q4 26 actuals, 10-K).xlsx",
+    "sha256": "5d5c1eb4a9703f0ec69f1cc13440be815da114ee8488d025191367ac44eacf95"
    },
    "sheets": [
     "MODEL",
     "DRIVERS",
+    "SCENARIOS",
     "FORECAST PLAN",
     "GUIDANCE",
     "SOURCES"
@@ -3840,14 +3929,14 @@
     "REVIEW"
    ],
    "blanked_cells": [],
-   "as_of": "2026-10-13",
-   "bytes": 823582
+   "as_of": "2026-12-08",
+   "bytes": 864615
   },
   "ABNB": {
    "ticker": "ABNB",
    "source": {
-    "path": "output/ABNB/ABNB_model_forecast.xlsx",
-    "sha256": "eb0a057122f5b54ead80fb546001ea93163ac99baf31e7f101a479ef2575d313"
+    "path": "output/ABNB/ABNB_model_forecast (Q3 26 actuals, 10-Q).xlsx",
+    "sha256": "5e7c3c6806ab9cf0081f34832f5c9c2fa478a1ceba7886f20376641251bf02bf"
    },
    "sheets": [
     "MODEL",
@@ -3861,18 +3950,19 @@
     "REVIEW"
    ],
    "blanked_cells": [],
-   "as_of": "2026-10-21",
-   "bytes": 503823
+   "as_of": "2026-12-08",
+   "bytes": 516392
   },
   "AMZN": {
    "ticker": "AMZN",
    "source": {
-    "path": "output/AMZN/AMZN_model_forecast.xlsx",
-    "sha256": "ff6b12c0bbf1327315fd204ff6748a29402b1ec5b921f7ac4e10a297cb9fbd1e"
+    "path": "output/AMZN/AMZN_model_forecast_scenarios (Q3 26 actuals, 10-Q).xlsx",
+    "sha256": "f2217eacf5d586426c505c9e8631f4c1c6402b93d2960d8e6df9a54826a14a0f"
    },
    "sheets": [
     "MODEL",
     "DRIVERS",
+    "SCENARIOS",
     "FORECAST PLAN",
     "GUIDANCE",
     "SOURCES"
@@ -3882,14 +3972,14 @@
     "REVIEW"
    ],
    "blanked_cells": [],
-   "as_of": "2026-10-15",
-   "bytes": 545812
+   "as_of": "2026-12-08",
+   "bytes": 576825
   },
   "ANT": {
    "ticker": "ANT",
    "source": {
-    "path": "output/ANT/ANT_model_forecast.xlsx",
-    "sha256": "f9ab80a7dbb4ce148df216e63e4c0fb648ca67b751df37c4f841d989b44ff064"
+    "path": "output/ANT/ANT_model_forecast_S-1A_2026-11-02.xlsx",
+    "sha256": "5e96d746d96fcb9a04aaee4f5af7926ebd51cf0f9ce5cdda94b12775a722acd9"
    },
    "sheets": [
     "MODEL",
@@ -3903,14 +3993,14 @@
     "REVIEW"
    ],
    "blanked_cells": [],
-   "as_of": "2026-10-26",
-   "bytes": 198518
+   "as_of": "2026-11-02",
+   "bytes": 235338
   },
   "APP": {
    "ticker": "APP",
    "source": {
-    "path": "output/APP/APP_model_forecast.xlsx",
-    "sha256": "824062f14f8ff74eb6e68cf145570dfec37bb71598002e3241a88d34adf4c57d"
+    "path": "output/APP/APP_model_forecast (Q3 26 actuals, 10-Q).xlsx",
+    "sha256": "cabffd5b8dc7457a7aa56b30bc4ab9177c11a6a341f4fb66008145b89dda71d8"
    },
    "sheets": [
     "MODEL",
@@ -3935,8 +4025,8 @@
     "SCENARIOS!U178",
     "SCENARIOS!U180"
    ],
-   "as_of": "2026-10-21",
-   "bytes": 438510
+   "as_of": "2026-11-05",
+   "bytes": 447312
   },
   "BABA": {
    "ticker": "BABA",
@@ -3956,18 +4046,17 @@
    ],
    "blanked_cells": [],
    "as_of": "2026-11-25",
-   "bytes": 644356
+   "bytes": 644358
   },
   "CART": {
    "ticker": "CART",
    "source": {
-    "path": "output/CART/CART_model_forecast.xlsx",
-    "sha256": "2cf35cbf70bd15ee206b90754e612175c2d9c816fbe391639dda9709e46d6c1c"
+    "path": "output/CART/CART_model_forecast (rebuilt 2026-10-22 1206) (Q3 26 actuals, 10-Q).xlsx",
+    "sha256": "a4f8bc1b4a3744e2f2995e5e9d00da2d9515c60fe78920c38b48651eab3b5a58"
    },
    "sheets": [
     "MODEL",
     "DRIVERS",
-    "SCENARIOS",
     "FORECAST PLAN",
     "GUIDANCE",
     "SOURCES"
@@ -3976,12 +4065,9 @@
     "EVIDENCE",
     "REVIEW"
    ],
-   "blanked_cells": [
-    "SCENARIOS!B229",
-    "SCENARIOS!D229"
-   ],
-   "as_of": "2026-10-19",
-   "bytes": 365663
+   "blanked_cells": [],
+   "as_of": "2026-12-08",
+   "bytes": 354464
   },
   "COST": {
    "ticker": "COST",
@@ -4003,13 +4089,13 @@
    ],
    "blanked_cells": [],
    "as_of": "2026-10-21",
-   "bytes": 585761
+   "bytes": 585760
   },
   "DASH": {
    "ticker": "DASH",
    "source": {
-    "path": "output/DASH/DASH_model_forecast.xlsx",
-    "sha256": "cd6279f1a2787edb4f11940953c5cf91689ad6bdd1ea517c8deec78e7aef0ea7"
+    "path": "output/DASH/DASH_model_forecast (Q3 26 actuals, 10-Q).xlsx",
+    "sha256": "bd6c7e1d72f5dac5cc6c99607154c664166e8942dfe9f864c5f6673afec4ed9e"
    },
    "sheets": [
     "MODEL",
@@ -4023,14 +4109,14 @@
     "REVIEW"
    ],
    "blanked_cells": [],
-   "as_of": "2026-10-12",
-   "bytes": 625135
+   "as_of": "2026-12-08",
+   "bytes": 641271
   },
   "EXPE": {
    "ticker": "EXPE",
    "source": {
-    "path": "output/EXPE/EXPE_model_forecast.xlsx",
-    "sha256": "780cc912db03dc5ce06b4b4b81db2925108fdd5182d6fa114063d9cade3874fe"
+    "path": "output/EXPE/EXPE_model_forecast (Q3 26 actuals, 10-Q).xlsx",
+    "sha256": "bb90a007d59457e8cca2c4288cce82fc1a195bb3a7aff058e5946dc2166ac45d"
    },
    "sheets": [
     "MODEL",
@@ -4045,14 +4131,14 @@
     "REVIEW"
    ],
    "blanked_cells": [],
-   "as_of": "2026-10-27",
-   "bytes": 833656
+   "as_of": "2026-11-05",
+   "bytes": 851552
   },
   "GOOGL": {
    "ticker": "GOOGL",
    "source": {
-    "path": "output/GOOGL/GOOGL_model_forecast.xlsx",
-    "sha256": "ac43abec3a5fdeb6974c024760482f12247417a14f128770dac931d4488159cc"
+    "path": "output/GOOGL/GOOGL_model_forecast (rebuilt 2026-10-29 1316).xlsx",
+    "sha256": "5df21fb9172659314259b4b636e7e12e0fbcb979a29416e4d34c661f4090310c"
    },
    "sheets": [
     "MODEL",
@@ -4066,14 +4152,14 @@
     "REVIEW"
    ],
    "blanked_cells": [],
-   "as_of": "2026-10-15",
-   "bytes": 554808
+   "as_of": "2026-10-29",
+   "bytes": 564746
   },
   "MELI": {
    "ticker": "MELI",
    "source": {
-    "path": "output/MELI/MELI_model_forecast.xlsx",
-    "sha256": "2c67922db9c210bdb45c559f88410973896de1c0d76dad7a6edf0a709fdcc318"
+    "path": "output/MELI/MELI_model_forecast (Q3 26 actuals, 10-Q).xlsx",
+    "sha256": "102e6b4335296ffd37924d67b459d15ec33e19b15dcb834a63295e2465549800"
    },
    "sheets": [
     "MODEL",
@@ -4087,14 +4173,14 @@
     "REVIEW"
    ],
    "blanked_cells": [],
-   "as_of": "2026-10-21",
-   "bytes": 846011
+   "as_of": "2026-12-08",
+   "bytes": 870904
   },
   "META": {
    "ticker": "META",
    "source": {
-    "path": "output/META/META_model_forecast.xlsx",
-    "sha256": "d86b256e6649b91910480b460243813275a0df85f30c3794428deb37c528577c"
+    "path": "output/META/META_model_forecast (Q3 26 actuals, 10-Q).xlsx",
+    "sha256": "b72cb4db6fdc443b4bda42c7465c8b6b376e471eba0e6826b7e2c2d9998cccbe"
    },
    "sheets": [
     "MODEL",
@@ -4108,14 +4194,14 @@
     "REVIEW"
    ],
    "blanked_cells": [],
-   "as_of": "2026-10-12",
-   "bytes": 671516
+   "as_of": "2026-12-08",
+   "bytes": 690280
   },
   "MSFT": {
    "ticker": "MSFT",
    "source": {
-    "path": "output/MSFT/MSFT_model_forecast.xlsx",
-    "sha256": "9ce2528f966d7c7864fbeb47b74b51354cfa583f1e967ad94b2f022009867bef"
+    "path": "output/MSFT/MSFT_model_forecast (Q1 27 actuals, 10-Q).xlsx",
+    "sha256": "35982267e8e71b56c7da6e4d86704d9af0c9596a9760c9717a656fca84ecf7a1"
    },
    "sheets": [
     "MODEL",
@@ -4128,14 +4214,14 @@
     "REVIEW"
    ],
    "blanked_cells": [],
-   "as_of": "2026-10-19",
-   "bytes": 482549
+   "as_of": "2026-10-28",
+   "bytes": 490899
   },
   "PINS": {
    "ticker": "PINS",
    "source": {
-    "path": "output/PINS/PINS_model_forecast.xlsx",
-    "sha256": "ed37e08ecde1f5103042d8b718d5d4c05b4c4b7e82e06332caaf5da146e377c9"
+    "path": "output/PINS/PINS_model_forecast (Q3 26 actuals, 10-Q).xlsx",
+    "sha256": "c5e617f756629f4687deaa162bc15da8ee1a73feff81250f027466d0f828287b"
    },
    "sheets": [
     "MODEL",
@@ -4150,14 +4236,14 @@
     "REVIEW"
    ],
    "blanked_cells": [],
-   "as_of": "2026-10-20",
-   "bytes": 506456
+   "as_of": "2026-12-08",
+   "bytes": 518352
   },
   "RBLX": {
    "ticker": "RBLX",
    "source": {
-    "path": "output/RBLX/RBLX_model_forecast.xlsx",
-    "sha256": "60b3f3e961888ac9502a3d52cf1bb79f6e57aab9539ef2b60078b17995c22fcf"
+    "path": "output/RBLX/RBLX_model_forecast (Q3 26 actuals, 10-Q).xlsx",
+    "sha256": "f3e4a07c4b9fb1e58697a954dba4f99a837c083c319f8140ff659fa5521a11cf"
    },
    "sheets": [
     "MODEL",
@@ -4172,14 +4258,14 @@
     "REVIEW"
    ],
    "blanked_cells": [],
-   "as_of": "2026-10-27",
-   "bytes": 617567
+   "as_of": "2026-12-08",
+   "bytes": 631199
   },
   "RDDT": {
    "ticker": "RDDT",
    "source": {
-    "path": "output/RDDT/RDDT_model_forecast.xlsx",
-    "sha256": "ab06444a3cd66af13828557964d7cef4e8d8e0fbb6e112130bb17c5a8b1a209d"
+    "path": "output/RDDT/RDDT_model_forecast (Q3 26 actuals, 10-Q).xlsx",
+    "sha256": "bb6d6a20b80565306d01faa251b68461753d92f8b664ccc9401eb148e315fa71"
    },
    "sheets": [
     "MODEL",
@@ -4193,8 +4279,8 @@
     "REVIEW"
    ],
    "blanked_cells": [],
-   "as_of": "2026-10-13",
-   "bytes": 562750
+   "as_of": "2026-12-08",
+   "bytes": 591269
   },
   "SHOP": {
    "ticker": "SHOP",
@@ -4291,13 +4377,13 @@
     "SCENARIOS!U197"
    ],
    "as_of": "2026-11-05",
-   "bytes": 643297
+   "bytes": 643296
   },
   "WMT": {
    "ticker": "WMT",
    "source": {
-    "path": "output/WMT/WMT_model_forecast.xlsx",
-    "sha256": "22dd345d554729fc52a07bcfbd9480a9da1e6bd1efd2f15e3f6b2d94d347740e"
+    "path": "output/WMT/WMT_model_forecast (Q3 27 actuals, 10-Q).xlsx",
+    "sha256": "683d536382c3425d2863f770abef98408564e5d2b8ab9078c9f41b495d1b3fdd"
    },
    "sheets": [
     "MODEL",
@@ -4311,8 +4397,8 @@
     "REVIEW"
    ],
    "blanked_cells": [],
-   "as_of": "2026-10-13",
-   "bytes": 1012519
+   "as_of": "2026-12-08",
+   "bytes": 1038436
   }
  },
  "bundle_sha256": "f27875e2cb2a619365163dec1035433daa9975aa1334b503f077406eb179cb3b",

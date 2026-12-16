@@ -16,6 +16,10 @@ PUB = ROOT / "published"
 DIST = ROOT / "site" / "dist"
 RT = ROOT / "site" / "twins_rt"
 
+# Content tag for the runtime files, so a browser holding an older copy picks up changes at once.
+import hashlib
+RTV = hashlib.sha256((RT / "rt.css").read_bytes() + (RT / "rt.js").read_bytes()).hexdigest()[:10]
+
 TITLES = {"ADMKT": "US advertising market", "ANT": "Anthropic"}
 
 
@@ -35,8 +39,8 @@ def wrap(t: str, m: dict, model: str | None) -> str:
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(name)} twin · Thomas Allen</title>
-<link rel="stylesheet" href="../_rt/rt.css">
-<script src="../_rt/d3.min.js"></script><script src="./data.js"></script><script src="../_rt/rt.js"></script>
+<link rel="stylesheet" href="../_rt/rt.css?v={RTV}">
+<script src="../_rt/d3.min.js"></script><script src="./data.js?v={m.get("as_of")}"></script><script src="../_rt/rt.js?v={RTV}"></script>
 </head><body>
 <div class="rt-bar"><a href="../../coverage.html">← Coverage</a><span><b>{html.escape(name)}</b> digital twin</span>
 <span class="rt-meta">Read-only snapshot as of {m["as_of"]}{gaps} · Personal research, not investment advice</span>{dl}</div>

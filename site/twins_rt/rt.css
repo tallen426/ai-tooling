@@ -23,3 +23,9 @@ html, body { margin: 0; background: var(--color-bg); color: var(--color-fg); fon
 /* Inactive tabs carry the hidden attribute; page styles such as .tw-page { display: flex } would otherwise override it
    (the dashboard runtime on claude.ai hides them the same way). */
 [hidden] { display: none !important; }
+
+/* Hosted copies show every tab in the bar. On claude.ai the newer tier tucks the engine views (Nowcast, Unit economics,
+   Peers, ...) into an "Engine: every model view" menu; here they sit beside the main tabs and the menu is dropped. */
+.tw-tabs .tw-tab.twf-hidden { display: inline-block !important; }
+.tw-tabs .twf-engine { display: none !important; }
+.tw-tabs { flex-wrap: wrap; }
